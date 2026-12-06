@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png">
+  <link rel="mask-icon" href="/images/logo-mine.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"devloong.com","root":"/","images":"/images","scheme":"Pisces","darkmode":"auto","version":"8.29.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":"always","style":"mac","show_result":true},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":true,"color":"#fc6423","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"gitalk","storage":true,"lazyload":false,"nav":null,"activeClass":"gitalk"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="2026年11月12日 Anthropic 在 Claude Code v2.1.323 推出 Code Mode（实验性），团队容易把「一段脚本编排多个工具调用」听成「可以自主执行」。这是错误的决策单元——真正要定的是 auto 模式下 classifier 审查的是整段 JS 代码、看不到运行时算出的值，hook 和 deny&#x2F;ask 规则仍对 Bash&#x2F;REPL 生效，sandbox 只限制">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Claude Code 的 Code Mode：auto 模式审的是整段脚本，看不到运行时算出的值">
+<meta property="og:url" content="https://devloong.com/2026/11/30/Claude%20Code%20%E7%9A%84%20Code%20Mode%EF%BC%9Aauto%20%E6%A8%A1%E5%BC%8F%E5%AE%A1%E7%9A%84%E6%98%AF%E6%95%B4%E6%AE%B5%E8%84%9A%E6%9C%AC%EF%BC%8C%E7%9C%8B%E4%B8%8D%E5%88%B0%E8%BF%90%E8%A1%8C%E6%97%B6%E7%AE%97%E5%87%BA%E7%9A%84%E5%80%BC/index.html">
+<meta property="og:site_name" content="Loong&#39;s Blog">
+<meta property="og:description" content="2026年11月12日 Anthropic 在 Claude Code v2.1.323 推出 Code Mode（实验性），团队容易把「一段脚本编排多个工具调用」听成「可以自主执行」。这是错误的决策单元——真正要定的是 auto 模式下 classifier 审查的是整段 JS 代码、看不到运行时算出的值，hook 和 deny&#x2F;ask 规则仍对 Bash&#x2F;REPL 生效，sandbox 只限制">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://devloong.com/images/claude-code-mode-hero.jpg">
+<meta property="og:image" content="https://devloong.com/images/claude-code-mode-flow.jpg">
+<meta property="og:image" content="https://devloong.com/images/claude-code-mode-permissions.jpg">
+<meta property="article:published_time" content="2026-11-30T02:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-06T08:43:53.325Z">
+<meta property="article:author" content="八块腹肌的孙先生">
+<meta property="article:tag" content="Claude Code">
+<meta property="article:tag" content="Code Mode">
+<meta property="article:tag" content="REPL">
+<meta property="article:tag" content="技术负责人">
+<meta property="article:tag" content="权限粒度">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://devloong.com/images/claude-code-mode-hero.jpg">
+
+
+<link rel="canonical" href="https://devloong.com/2026/11/30/Claude%20Code%20%E7%9A%84%20Code%20Mode%EF%BC%9Aauto%20%E6%A8%A1%E5%BC%8F%E5%AE%A1%E7%9A%84%E6%98%AF%E6%95%B4%E6%AE%B5%E8%84%9A%E6%9C%AC%EF%BC%8C%E7%9C%8B%E4%B8%8D%E5%88%B0%E8%BF%90%E8%A1%8C%E6%97%B6%E7%AE%97%E5%87%BA%E7%9A%84%E5%80%BC/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://devloong.com/2026/11/30/Claude%20Code%20%E7%9A%84%20Code%20Mode%EF%BC%9Aauto%20%E6%A8%A1%E5%BC%8F%E5%AE%A1%E7%9A%84%E6%98%AF%E6%95%B4%E6%AE%B5%E8%84%9A%E6%9C%AC%EF%BC%8C%E7%9C%8B%E4%B8%8D%E5%88%B0%E8%BF%90%E8%A1%8C%E6%97%B6%E7%AE%97%E5%87%BA%E7%9A%84%E5%80%BC/","path":"2026/11/30/Claude Code 的 Code Mode：auto 模式审的是整段脚本，看不到运行时算出的值/","title":"Claude Code 的 Code Mode：auto 模式审的是整段脚本，看不到运行时算出的值"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>Claude Code 的 Code Mode：auto 模式审的是整段脚本，看不到运行时算出的值 | Loong's Blog</title>
+  
+
+
+
+
+
+
+
+
+  
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/bookmark.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Loong's Blog</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%88%E6%8B%86%E6%B8%85%E5%9B%9B%E5%B1%82%EF%BC%9A%E7%BC%96%E6%8E%92%E8%83%BD%E5%8A%9B%E3%80%81%E6%9D%83%E9%99%90-%E5%AE%A1%E6%89%B9%E7%B2%92%E5%BA%A6%E3%80%81%E5%AE%89%E5%85%A8%E8%BE%B9%E7%95%8C%E3%80%81%E5%8F%AF%E7%94%A8%E8%8C%83%E5%9B%B4%E4%B8%8D%E8%83%BD%E6%B7%B7%E4%B8%BA%E4%B8%80%E8%B0%88"><span class="nav-number">1.</span> <span class="nav-text">先拆清四层：编排能力、权限&#x2F;审批粒度、安全边界、可用范围不能混为一谈</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC%E4%B8%80%E5%B1%82%EF%BC%9ACode-Mode-%E6%98%AF%E7%BC%96%E6%8E%92%E8%83%BD%E5%8A%9B%E7%9A%84%E6%94%B9%E5%8F%98%EF%BC%8C%E4%B8%8D%E6%98%AF%E6%A8%A1%E5%9E%8B%E8%83%BD%E5%8A%9B%E7%9A%84%E8%B7%83%E5%8D%87"><span class="nav-number">1.1.</span> <span class="nav-text">第一层：Code Mode 是编排能力的改变，不是模型能力的跃升</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC%E4%BA%8C%E5%B1%82%EF%BC%9Aauto-%E6%A8%A1%E5%BC%8F%E4%B8%8B-classifier-%E5%AE%A1%E6%9F%A5%E7%9A%84%E6%98%AF%E6%95%B4%E6%AE%B5%E8%84%9A%E6%9C%AC%EF%BC%8C%E7%9C%8B%E4%B8%8D%E5%88%B0%E8%BF%90%E8%A1%8C%E6%97%B6%E7%AE%97%E5%87%BA%E7%9A%84%E5%80%BC"><span class="nav-number">1.2.</span> <span class="nav-text">第二层：auto 模式下 classifier 审查的是整段脚本，看不到运行时算出的值</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC%E4%B8%89%E5%B1%82%EF%BC%9Ahook-%E5%92%8C-deny-ask-%E8%A7%84%E5%88%99%E5%AF%B9-Bash-REPL-MCP-%E5%B7%A5%E5%85%B7%E5%90%8D%E4%BB%8D%E7%94%9F%E6%95%88%EF%BC%8C%E4%BD%86%E5%91%BD%E4%BB%A4%E5%8F%AF%E8%83%BD%E6%8B%BC%E6%88%90%E7%BB%84%E5%90%88%E5%BD%A2%E5%BC%8F"><span class="nav-number">1.3.</span> <span class="nav-text">第三层：hook 和 deny&#x2F;ask 规则对 Bash &#x2F; REPL &#x2F; MCP 工具名仍生效，但命令可能拼成组合形式</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC%E5%9B%9B%E5%B1%82%EF%BC%9Asandbox-%E5%8F%AA%E9%99%90%E5%88%B6-shell-%E5%91%BD%E4%BB%A4%EF%BC%8CJS-%E6%9C%AC%E8%BA%AB%E5%92%8C%E6%96%87%E4%BB%B6-MCP-%E8%B0%83%E7%94%A8%E5%9C%A8-sandbox-%E5%A4%96"><span class="nav-number">1.4.</span> <span class="nav-text">第四层：sandbox 只限制 shell 命令，JS 本身和文件&#x2F;MCP 调用在 sandbox 外</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%AF%E7%94%A8%E8%8C%83%E5%9B%B4%EF%BC%9Av2-1-323-%EF%BC%8C%E4%BA%91%E6%8F%90%E4%BE%9B%E5%95%86%E9%9C%80-v2-1-331-%EF%BC%8Cterminal-only%EF%BC%8C%E5%AE%9E%E9%AA%8C%E6%80%A7"><span class="nav-number">2.</span> <span class="nav-text">可用范围：v2.1.323+，云提供商需 v2.1.331+，terminal only，实验性</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%89%88%E6%9C%AC"><span class="nav-number">2.1.</span> <span class="nav-text">版本</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%B4%A6%E6%88%B7%E6%88%96%E6%8F%90%E4%BE%9B%E5%95%86"><span class="nav-number">2.2.</span> <span class="nav-text">账户或提供商</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%BB%84%E7%BB%87"><span class="nav-number">2.3.</span> <span class="nav-text">组织</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A8%A1%E5%9E%8B"><span class="nav-number">2.4.</span> <span class="nav-text">模型</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%A1%A8%E9%9D%A2%EF%BC%88Surface%EF%BC%89"><span class="nav-number">2.5.</span> <span class="nav-text">表面（Surface）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%B6%E4%BB%96%E8%A6%81%E6%B1%82"><span class="nav-number">2.6.</span> <span class="nav-text">其他要求</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%81%A2%E5%A4%8D%EF%BC%88Resume%EF%BC%89"><span class="nav-number">2.7.</span> <span class="nav-text">恢复（Resume）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%99%90%E5%88%B6"><span class="nav-number">2.8.</span> <span class="nav-text">限制</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Code-Mode-%E7%9A%84%E5%B7%A5%E4%BD%9C%E6%B5%81%EF%BC%9A%E4%BB%8E%E5%90%AF%E7%94%A8%E5%88%B0-subagent%E3%80%81%E5%85%B3%E9%97%AD%E3%80%81%E7%BB%84%E7%BB%87%E7%BA%A7%E5%B1%8F%E8%94%BD"><span class="nav-number">3.</span> <span class="nav-text">Code Mode 的工作流：从启用到 subagent、关闭、组织级屏蔽</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%90%AF%E7%94%A8-Code-Mode"><span class="nav-number">3.1.</span> <span class="nav-text">启用 Code Mode</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9C%A8-subagent-%E9%87%8C%E7%94%A8-Code-Mode"><span class="nav-number">3.2.</span> <span class="nav-text">在 subagent 里用 Code Mode</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%B3%E9%97%AD-Code-Mode"><span class="nav-number">3.3.</span> <span class="nav-text">关闭 Code Mode</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%BB%84%E7%BB%87%E7%BA%A7%E5%B1%8F%E8%94%BD-Code-Mode"><span class="nav-number">3.4.</span> <span class="nav-text">组织级屏蔽 Code Mode</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E9%95%BF%E6%97%B6%E9%97%B4%E8%BF%90%E8%A1%8C%E4%BB%A3%E7%A0%81%E3%80%81%E5%90%8E%E5%8F%B0%E8%BF%90%E8%A1%8C%E3%80%81%E6%9D%83%E9%99%90-prompt-%E4%B8%8E-countdown"><span class="nav-number">4.</span> <span class="nav-text">长时间运行代码、后台运行、权限 prompt 与 countdown</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%95%BF%E6%97%B6%E9%97%B4%E8%BF%90%E8%A1%8C"><span class="nav-number">4.1.</span> <span class="nav-text">长时间运行</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9D%83%E9%99%90-prompt-%E4%B8%8E-countdown"><span class="nav-number">4.2.</span> <span class="nav-text">权限 prompt 与 countdown</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%81%9C%E6%AD%A2%E6%AD%A3%E5%9C%A8%E8%B7%91%E7%9A%84%E4%BB%A3%E7%A0%81"><span class="nav-number">4.3.</span> <span class="nav-text">停止正在跑的代码</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#OpenTelemetry-%E7%9B%91%E6%8E%A7%EF%BC%9Atool-decision-tool-result-%E4%BA%8B%E4%BB%B6%EF%BC%8Cclassifier-verdict%EF%BC%8C%E4%BB%A5%E5%8F%8A%E7%A7%98%E5%AF%86%E5%80%BC"><span class="nav-number">5.</span> <span class="nav-text">OpenTelemetry 监控：tool_decision &#x2F; tool_result 事件，classifier_verdict，以及秘密值</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Hooks%EF%BC%9A%E6%A3%80%E6%9F%A5%E4%BB%A3%E7%A0%81%E6%9C%AC%E8%BA%AB%E3%80%81%E6%A3%80%E6%9F%A5%E4%BB%A3%E7%A0%81%E8%BE%93%E5%87%BA%E3%80%81redact-%E6%95%8F%E6%84%9F%E5%80%BC"><span class="nav-number">6.</span> <span class="nav-text">Hooks：检查代码本身、检查代码输出、redact 敏感值</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A3%80%E6%9F%A5%E4%BB%A3%E7%A0%81%E6%9C%AC%E8%BA%AB%EF%BC%88PreToolUse-hook-on-REPL%EF%BC%89"><span class="nav-number">6.1.</span> <span class="nav-text">检查代码本身（PreToolUse hook on REPL）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A3%80%E6%9F%A5%E4%BB%A3%E7%A0%81%E8%BE%93%E5%87%BA%EF%BC%88PostToolUse-hook-on-REPL%EF%BC%89"><span class="nav-number">6.2.</span> <span class="nav-text">检查代码输出（PostToolUse hook on REPL）</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Troubleshooting%EF%BC%9ACode-Mode-doesn%E2%80%99t-start%E3%80%81hook-%E6%8B%92%E8%B0%83%E7%94%A8%E3%80%81hook-%E5%A4%B1%E8%B4%A5%E5%90%8E%E8%B0%83%E7%94%A8%E8%BF%98%E8%B7%91"><span class="nav-number">7.</span> <span class="nav-text">Troubleshooting：Code Mode doesn’t start、hook 拒调用、hook 失败后调用还跑</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#Code-Mode-doesn%E2%80%99t-start"><span class="nav-number">7.1.</span> <span class="nav-text">Code Mode doesn’t start</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Tool-call-refused-by-a-hook"><span class="nav-number">7.2.</span> <span class="nav-text">Tool call refused by a hook</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Tool-call-ran-after-a-hook-failed"><span class="nav-number">7.3.</span> <span class="nav-text">Tool call ran after a hook failed</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%8A%80%E6%9C%AF%E8%B4%9F%E8%B4%A3%E4%BA%BA%E5%8F%AF%E6%89%A7%E8%A1%8C%E7%9A%84%E8%BE%B9%E7%95%8C%E6%B8%85%E5%8D%95"><span class="nav-number">8.</span> <span class="nav-text">技术负责人可执行的边界清单</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E5%85%88%E7%A1%AE%E8%AE%A4%E7%89%88%E6%9C%AC%E3%80%81%E5%B9%B3%E5%8F%B0%E3%80%81%E8%A1%A8%E9%9D%A2%E3%80%81%E7%BB%84%E7%BB%87%E9%85%8D%E7%BD%AE"><span class="nav-number">8.1.</span> <span class="nav-text">1. 先确认版本、平台、表面、组织配置</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E6%98%8E%E7%A1%AE-auto-%E6%A8%A1%E5%BC%8F%E4%B8%8B-classifier-%E5%AE%A1%E6%9F%A5%E7%B2%92%E5%BA%A6%EF%BC%9A%E7%9C%8B%E4%BB%A3%E7%A0%81%E3%80%81%E7%9C%8B%E4%B8%8D%E5%88%B0%E8%BF%90%E8%A1%8C%E6%97%B6%E5%80%BC%EF%BC%8C%E4%BF%9D%E7%95%99-rules-hooks"><span class="nav-number">8.2.</span> <span class="nav-text">2. 明确 auto 模式下 classifier 审查粒度：看代码、看不到运行时值，保留 rules&#x2F;hooks</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E6%A3%80%E6%9F%A5%E7%8E%B0%E6%9C%89-hook-%E5%92%8C-rules%EF%BC%9ABash-rules-%E8%A6%81%E5%8C%B9%E9%85%8D%E7%BB%84%E5%90%88%E5%BD%A2%E5%BC%8F%EF%BC%8C%E8%A6%81%E6%8E%A7%E5%88%B6%E4%BB%A3%E7%A0%81%E6%9C%AC%E8%BA%AB%E5%B0%B1-hook-REPL"><span class="nav-number">8.3.</span> <span class="nav-text">3. 检查现有 hook 和 rules：Bash rules 要匹配组合形式，要控制代码本身就 hook REPL</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-%E6%98%8E%E7%A1%AE-sandbox-%E8%BE%B9%E7%95%8C%EF%BC%9A%E5%8F%AA%E9%99%90%E5%88%B6-shell-%E5%91%BD%E4%BB%A4%EF%BC%8CJS-%E5%92%8C%E6%96%87%E4%BB%B6-MCP-%E8%B0%83%E7%94%A8%E5%9C%A8%E5%A4%96"><span class="nav-number">8.4.</span> <span class="nav-text">4. 明确 sandbox 边界：只限制 shell 命令，JS 和文件&#x2F;MCP 调用在外</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-%E5%AE%9E%E9%AA%8C%E6%80%A7%E5%8A%9F%E8%83%BD%EF%BC%9A%E5%85%88%E5%9C%A8%E9%9D%9E%E7%94%9F%E4%BA%A7%E7%8E%AF%E5%A2%83%E8%AF%95%EF%BC%8C%E5%87%86%E5%A4%87%E5%A5%BD%E5%8F%AF%E8%83%BD%E6%92%A4%E5%9B%9E%E6%88%96%E5%8F%98%E6%9B%B4"><span class="nav-number">8.5.</span> <span class="nav-text">5. 实验性功能：先在非生产环境试，准备好可能撤回或变更</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#6-%E7%BB%84%E7%BB%87%E7%BA%A7%E5%B1%8F%E8%94%BD%E7%AD%96%E7%95%A5%EF%BC%9Amanaged-settings-%E8%AE%BE-0%EF%BC%8CMDM-%E9%83%A8%E7%BD%B2%EF%BC%8C%E6%B3%A8%E6%84%8F%E4%BA%91%E6%8F%90%E4%BE%9B%E5%95%86%E7%BB%95%E8%BF%87"><span class="nav-number">8.6.</span> <span class="nav-text">6. 组织级屏蔽策略：managed settings 设 0，MDM 部署，注意云提供商绕过</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#7-OpenTelemetry-%E7%9B%91%E6%8E%A7%EF%BC%9Afilter-tool-use-id-%E5%89%8D%E7%BC%80%EF%BC%8C%E6%89%BE-classifier-verdict-on-REPL%EF%BC%8Cunset-OTEL-LOG-TOOL-DETAILS"><span class="nav-number">8.7.</span> <span class="nav-text">7. OpenTelemetry 监控：filter tool_use_id 前缀，找 classifier_verdict on REPL，unset OTEL_LOG_TOOL_DETAILS</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-%E6%98%8E%E7%A1%AE%E5%91%8A%E8%AF%89%E5%9B%A2%E9%98%9F%EF%BC%9A%E8%BF%99%E6%98%AF%E7%BC%96%E6%8E%92%E6%94%B9%E5%8F%98%EF%BC%8C%E4%B8%8D%E6%98%AF%E8%87%AA%E4%B8%BB%E6%89%A7%E8%A1%8C%E5%BC%80%E5%85%B3"><span class="nav-number">8.8.</span> <span class="nav-text">8. 明确告诉团队：这是编排改变，不是自主执行开关</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%A0%B8%E9%AA%8C%E9%93%BE%E6%8E%A5%EF%BC%88%E5%8F%91%E5%B8%83%E5%89%8D%E8%AF%B7%E5%86%8D%E6%AC%A1%E7%A1%AE%E8%AE%A4%EF%BC%89"><span class="nav-number">9.</span> <span class="nav-text">核验链接（发布前请再次确认）</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="八块腹肌的孙先生"
+      src="/images/icon.jpeg">
+  <p class="site-author-name" itemprop="name">八块腹肌的孙先生</p>
+  <div class="site-description" itemprop="description">永远相信，美好的事情即将发生</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">32</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">7</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">107</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/SSLoong" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;SSLoong" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://weibo.com/u/5043118685" title="Weibo → https:&#x2F;&#x2F;weibo.com&#x2F;u&#x2F;5043118685" rel="noopener me" target="_blank"><i class="fab fa-weibo fa-fw"></i>Weibo</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://devloong.com/2026/11/30/Claude%20Code%20%E7%9A%84%20Code%20Mode%EF%BC%9Aauto%20%E6%A8%A1%E5%BC%8F%E5%AE%A1%E7%9A%84%E6%98%AF%E6%95%B4%E6%AE%B5%E8%84%9A%E6%9C%AC%EF%BC%8C%E7%9C%8B%E4%B8%8D%E5%88%B0%E8%BF%90%E8%A1%8C%E6%97%B6%E7%AE%97%E5%87%BA%E7%9A%84%E5%80%BC/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/icon.jpeg">
+      <meta itemprop="name" content="八块腹肌的孙先生">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Loong's Blog">
+      <meta itemprop="description" content="永远相信，美好的事情即将发生">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="Claude Code 的 Code Mode：auto 模式审的是整段脚本，看不到运行时算出的值 | Loong's Blog">
+      <meta itemprop="description" content="2026年11月12日 Anthropic 在 Claude Code v2.1.323 推出 Code Mode（实验性），团队容易把「一段脚本编排多个工具调用」听成「可以自主执行」。这是错误的决策单元——真正要定的是 auto 模式下 classifier 审查的是整段 JS 代码、看不到运行时算出的值，hook 和 deny&#x2F;ask 规则仍对 Bash&#x2F;REPL 生效，sandbox 只限制 shell 命令。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Claude Code 的 Code Mode：auto 模式审的是整段脚本，看不到运行时算出的值
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-11-30 10:00:00" itemprop="dateCreated datePublished" datetime="2026-11-30T10:00:00+08:00">2026-11-30</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-06 16:43:53" itemprop="dateModified" datetime="2026-12-06T16:43:53+08:00">2026-12-06</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/AI%E7%BC%96%E7%A8%8B/" itemprop="url" rel="index"><span itemprop="name">AI编程</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+            <div class="post-description">2026年11月12日 Anthropic 在 Claude Code v2.1.323 推出 Code Mode（实验性），团队容易把「一段脚本编排多个工具调用」听成「可以自主执行」。这是错误的决策单元——真正要定的是 auto 模式下 classifier 审查的是整段 JS 代码、看不到运行时算出的值，hook 和 deny/ask 规则仍对 Bash/REPL 生效，sandbox 只限制 shell 命令。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>2026 年 11 月 12 日，Anthropic 在 <strong>Claude Code v2.1.323</strong> 推出了 <strong>Code Mode（实验性功能）</strong>。官方说法是：Claude writes JavaScript that makes several tool calls in one step。团队容易把这句话听成「Claude 可以自主执行任务」，问「我们要不要开 Code Mode」。<strong>这是错误的决策单元。</strong></p>
+<p>真正要问的是：<strong>Code Mode 是编排能力的改变（用 JS 一次编排多个工具调用）还是模型能力的跃升？auto 模式下 classifier 审查的粒度是什么、能看到哪些信息？hook 和 deny&#x2F;ask 规则对哪些工具名生效？sandbox 限制的边界在哪里？以及这个实验性功能在哪些版本、平台、表面可用、哪些还不能用。</strong> 把这些混在一起，就是把 Agent 能力、权限&#x2F;审批粒度、安全边界、可用范围搅成一锅粥，最后上线发现「开了 Code Mode，hook 拦不住运行时拼出来的命令」或者「Bedrock 上跑不起来」。</p>
+<p>本文依据截至 <strong>2026-11-30</strong> 的 Anthropic 官方文档（<a target="_blank" rel="noopener" href="https://code.claude.com/docs/en/code-mode">https://code.claude.com/docs/en/code-mode</a> 与 changelog）解读，<strong>不是</strong>本团队实测。我会在文末列出官方链接供核验。</p>
+<p><img src="/images/claude-code-mode-hero.jpg" alt="封面:Code Mode改变的是编排和审批粒度，不是自主执行开关"></p>
+<p><em>概念配图：Code Mode 不是「自主执行」开关，而是把审批粒度从逐个工具调用改成整段脚本；左侧传统模式每个调用分别审批，右侧 Code Mode 对整段脚本审批一次。</em></p>
+<span id="more"></span>
+
+<h2 id="先拆清四层：编排能力、权限-审批粒度、安全边界、可用范围不能混为一谈"><a href="#先拆清四层：编排能力、权限-审批粒度、安全边界、可用范围不能混为一谈" class="headerlink" title="先拆清四层：编排能力、权限&#x2F;审批粒度、安全边界、可用范围不能混为一谈"></a>先拆清四层：编排能力、权限&#x2F;审批粒度、安全边界、可用范围不能混为一谈</h2><p>技术负责人选型时最常见的错误，是把 <strong>Agent 编排能力</strong>、<strong>权限&#x2F;审批粒度</strong>、<strong>安全边界（hook&#x2F;rule&#x2F;sandbox）</strong>、<strong>可用版本与平台</strong> 当成一回事。Code Mode 这次推出让这个问题更明显：同一个「Code Mode」名称同时出现在编排能力（写 JS 编排工具调用）、审批粒度（auto 模式 classifier 审查整段代码）、工具名（hook&#x2F;rule 对 <code>REPL</code> 生效）、版本要求（v2.1.323+）四个层面，每个层面有自己的决策边界。</p>
+<p><img src="/images/claude-code-mode-flow.jpg" alt="分层:编排、审批粒度、安全边界、可用范围四层决策不可混为一谈"></p>
+<p><em>分层示意：Code Mode 在四个层面同时存在——编排能力（JS 一次编排多个调用）、审批粒度（classifier 审整段脚本）、安全边界（hook&#x2F;rule&#x2F;sandbox）、可用范围（版本&#x2F;平台&#x2F;表面）。</em></p>
+<h3 id="第一层：Code-Mode-是编排能力的改变，不是模型能力的跃升"><a href="#第一层：Code-Mode-是编排能力的改变，不是模型能力的跃升" class="headerlink" title="第一层：Code Mode 是编排能力的改变，不是模型能力的跃升"></a>第一层：Code Mode 是编排能力的改变，不是模型能力的跃升</h3><p>从官方文档的定位看（<a target="_blank" rel="noopener" href="https://code.claude.com/docs/en/code-mode">Code Mode 文档</a>）：</p>
+<p><strong>无 Code Mode</strong>：Claude asks for tool calls such as Bash, Read, or Edit directly and reads each result before it decides what to do next。</p>
+<p><strong>有 Code Mode</strong>：Claude writes a piece of JavaScript that makes the tool calls, and Claude Code runs that code in your session。</p>
+<p>官方给了一个例子：如果你让 Claude 提升重试上限，Claude 可能写这段代码来查找文件、编辑、跑测试，最后一行返回文件路径和测试输出给 Claude：</p>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> files = <span class="keyword">await</span> $<span class="string">`rg -l &quot;function retryPolicy&quot; src`</span>.<span class="title function_">text</span>();</span><br><span class="line"><span class="keyword">const</span> target = files.<span class="title function_">trim</span>().<span class="title function_">split</span>(<span class="string">&quot;\n&quot;</span>)[<span class="number">0</span>];</span><br><span class="line"><span class="keyword">await</span> <span class="title function_">edit</span>(target, <span class="string">&quot;maxAttempts: 3&quot;</span>, <span class="string">&quot;maxAttempts: 5&quot;</span>);</span><br><span class="line">(&#123; <span class="attr">edited</span>: target, <span class="attr">tests</span>: $<span class="string">`npm test -- retryPolicy`</span>.<span class="title function_">nothrow</span>() &#125;);</span><br></pre></td></tr></table></figure>
+
+<p><strong>重点在于</strong>：Code Mode 让 Claude 写 JavaScript 来 <strong>编排</strong> 多个工具调用（parallel、chaining、只返回 Claude 需要的部分），而不是让 Claude <strong>能做更多事</strong>。这是 <strong>Agent &#x2F; 编排能力</strong> 的改变，不是模型推理能力的跃升。官方文档写得很清楚：<strong>In the conversation, you see the tool calls, such as the edit’s diff, and not the code. To read the code, press <code>Ctrl+O</code> to open the transcript viewer.</strong></p>
+<p>也就是说：用户在对话里看到的还是工具调用（例如 edit 的 diff），只是这些调用是由一段 JS 编排出来的，而不是 Claude 一次问一个。要看 JS 代码本身，要按 <code>Ctrl+O</code> 打开 transcript viewer。</p>
+<h3 id="第二层：auto-模式下-classifier-审查的是整段脚本，看不到运行时算出的值"><a href="#第二层：auto-模式下-classifier-审查的是整段脚本，看不到运行时算出的值" class="headerlink" title="第二层：auto 模式下 classifier 审查的是整段脚本，看不到运行时算出的值"></a>第二层：auto 模式下 classifier 审查的是整段脚本，看不到运行时算出的值</h3><p>这是本文的核心：<strong>Code Mode 改变了审批&#x2F;权限的粒度</strong>。</p>
+<p>官方文档明确写（<a target="_blank" rel="noopener" href="https://code.claude.com/docs/en/code-mode#permissions-and-long-running-code">Permissions and long-running code</a>）：</p>
+<blockquote>
+<p><strong>Auto mode</strong>: the classifier reviews each piece of code before it runs, <strong>not each tool call</strong>. It <strong>doesn’t see values computed at run time</strong>, such as a path taken from search output, so keep rules or hooks for calls you must control.</p>
+</blockquote>
+<p>翻译过来就是：</p>
+<ul>
+<li><strong>Auto 模式下，classifier 审查的是每段代码，不是每个工具调用。</strong></li>
+<li><strong>Classifier 看不到运行时算出的值</strong>（例如从搜索结果里取的路径）。</li>
+<li><strong>所以，对于必须控制的调用，要保留 rules 或 hooks。</strong></li>
+</ul>
+<p><strong>这不是「Code Mode 可以&#x2F;不能自主执行」的能力问题，而是审批粒度的改变：</strong></p>
+<ul>
+<li><strong>传统模式</strong>：每个工具调用单独提交给 classifier（如果在 auto 模式）或单独 prompt 用户（如果在其他模式）。Classifier &#x2F; 用户看到的是 <code>Bash(&quot;rm -rf /data&quot;)</code>、<code>Edit(&quot;config.json&quot;, ...)</code>。</li>
+<li><strong>Code Mode auto 模式</strong>：Classifier 审查的是这段 JS 代码：<code>const target = ...; await $\</code>rm -rf ${target}`<code>，**但看不到 </code>target&#96; 在运行时会是什么值**。</li>
+</ul>
+<p><strong>决策相关的差异是：在 auto 模式下，一个命令可以通过 classifier 审查，但它运行时拼出来的实际路径、实际命令可能是 classifier 没看到的。</strong> 这就是为什么官方文档强调「keep rules or hooks for calls you must control」。</p>
+<h3 id="第三层：hook-和-deny-ask-规则对-Bash-REPL-MCP-工具名仍生效，但命令可能拼成组合形式"><a href="#第三层：hook-和-deny-ask-规则对-Bash-REPL-MCP-工具名仍生效，但命令可能拼成组合形式" class="headerlink" title="第三层：hook 和 deny&#x2F;ask 规则对 Bash &#x2F; REPL &#x2F; MCP 工具名仍生效，但命令可能拼成组合形式"></a>第三层：hook 和 deny&#x2F;ask 规则对 <code>Bash</code> &#x2F; <code>REPL</code> &#x2F; MCP 工具名仍生效，但命令可能拼成组合形式</h3><p>官方文档写得很清楚（<a target="_blank" rel="noopener" href="https://code.claude.com/docs/en/code-mode#permission-checks">Permission checks</a>）：</p>
+<blockquote>
+<p>To control tool calls in the code, write <code>deny</code> and <code>ask</code> permission rules and <code>PreToolUse</code> hooks <strong>under the tool’s usual name</strong>, such as <code>Bash</code> or an MCP tool’s name.</p>
+</blockquote>
+<p>也就是说：<strong>Code Mode 并没有绕过 hook 和 rules，它们仍对 <code>Bash</code>、<code>REPL</code>、MCP 工具名生效。</strong></p>
+<p><strong>但有一个关键变化</strong>：</p>
+<blockquote>
+<p>If you have a <code>PreToolUse</code> hook that allows or blocks shell commands, make it check <strong>each part of a command, as Bash rules do</strong>. In Code Mode, a <code>git push</code> in a folder named <code>app</code> can reach your hook as <strong><code>cd &#39;app&#39; &amp;&amp; git push</code></strong>.</p>
+</blockquote>
+<p>翻译过来就是：<strong>在 Code Mode 下，一个 <code>git push</code> 可能会以 <code>cd &#39;app&#39; &amp;&amp; git push</code> 的形式到达你的 hook。</strong> 如果你的 hook 只匹配 <code>git push</code>，它可能拦不住 <code>cd &#39;app&#39; &amp;&amp; git push</code>。</p>
+<p><strong>要检查代码本身</strong>（而不是代码运行的工具调用），官方建议：</p>
+<blockquote>
+<p>To check the code itself, write a <code>PreToolUse</code> hook that matches <strong><code>REPL</code></strong>, the tool that runs the code, and read the JavaScript from <code>tool_input.code</code>.</p>
+</blockquote>
+<p><strong>也就是说</strong>：如果你想在代码运行前审查代码本身，要 hook <code>REPL</code> 这个工具名，并从 <code>tool_input.code</code> 读取 JavaScript。</p>
+<p><strong>另一个重要提醒（官方 WARNING）</strong>：</p>
+<blockquote>
+<p>Bash rules match command text, so Claude can run a denied command in a form the rule doesn’t match, with or without Code Mode. For limits that don’t depend on command text, see sandboxing.</p>
+</blockquote>
+<p>这说明：<strong>即使没有 Code Mode，依赖命令文本匹配的 Bash rules 也可能被绕过</strong>（例如换个写法）。Code Mode 只是让这个问题更明显。要做不依赖命令文本的限制，要用 sandbox。</p>
+<h3 id="第四层：sandbox-只限制-shell-命令，JS-本身和文件-MCP-调用在-sandbox-外"><a href="#第四层：sandbox-只限制-shell-命令，JS-本身和文件-MCP-调用在-sandbox-外" class="headerlink" title="第四层：sandbox 只限制 shell 命令，JS 本身和文件&#x2F;MCP 调用在 sandbox 外"></a>第四层：sandbox 只限制 shell 命令，JS 本身和文件&#x2F;MCP 调用在 sandbox 外</h3><p>官方文档明确写（<a target="_blank" rel="noopener" href="https://code.claude.com/docs/en/code-mode#limit-shell-commands-with-the-sandbox">Limit shell commands with the sandbox</a>）：</p>
+<blockquote>
+<p>Your sandbox settings apply to <strong>the shell commands that code runs</strong>. The <strong>JavaScript itself</strong> and its <strong>file, web, and MCP tool calls</strong> run <strong>outside the sandbox</strong>. To isolate the JavaScript and those calls too, run Claude Code in a container or virtual machine.</p>
+</blockquote>
+<p>翻译过来就是：</p>
+<ul>
+<li><strong>Sandbox 设置只应用于代码运行的 shell 命令。</strong></li>
+<li><strong>JavaScript 本身、以及它的文件&#x2F;web&#x2F;MCP 工具调用，运行在 sandbox 外。</strong></li>
+<li><strong>要隔离 JavaScript 和这些调用，需要在容器或虚拟机里跑 Claude Code。</strong></li>
+</ul>
+<p><strong>另一条</strong>：</p>
+<blockquote>
+<p>To keep commands in the sandbox when code requests to run them unsandboxed, turn on strict sandbox mode. In auto mode, the classifier reviews the code that makes the request, and the command has no separate review.</p>
+</blockquote>
+<p>这说明：<strong>在 auto 模式下，如果代码请求 unsandboxed 执行，classifier 审查的是请求的代码，命令本身没有单独审查。</strong></p>
+<p><img src="/images/claude-code-mode-permissions.jpg" alt="权限分层:classifier、hook&#x2F;rule、sandbox三层边界"></p>
+<p><em>权限分层示意：Classifier 审查整段脚本（看不到运行时值），hook&#x2F;rule 对 Bash&#x2F;REPL 工具名仍生效（但命令可能拼成组合形式），sandbox 只限制 shell 命令（JS 本身和文件&#x2F;MCP 调用在 sandbox 外）。</em></p>
+<h2 id="可用范围：v2-1-323-，云提供商需-v2-1-331-，terminal-only，实验性"><a href="#可用范围：v2-1-323-，云提供商需-v2-1-331-，terminal-only，实验性" class="headerlink" title="可用范围：v2.1.323+，云提供商需 v2.1.331+，terminal only，实验性"></a>可用范围：v2.1.323+，云提供商需 v2.1.331+，terminal only，实验性</h2><p>官方文档的 Requirements 部分写得很清楚（<a target="_blank" rel="noopener" href="https://code.claude.com/docs/en/code-mode#requirements">Requirements</a>），我逐条核对（2026-11-30）：</p>
+<h3 id="版本"><a href="#版本" class="headerlink" title="版本"></a>版本</h3><ul>
+<li><strong>Claude Code v2.1.323 or later</strong>，on either release channel。</li>
+<li><strong>云提供商（Amazon Bedrock、Google Cloud’s Agent Platform、Microsoft Foundry）需 v2.1.331 or later</strong>（2026-11-23 添加）。</li>
+<li>老版本会 start without Code Mode，可能带或不带 <code>it isn&#39;t open to your account yet</code> 的原因。</li>
+</ul>
+<p><strong>重点</strong>：早期有二手报道说「Code Mode 在 Bedrock 上不工作」。那是因为 v2.1.323 只支持直连 Anthropic API 或 Console account。<strong>v2.1.331（2026-11-23）才添加了云提供商支持。</strong> 不要用过时的二手报道。</p>
+<h3 id="账户或提供商"><a href="#账户或提供商" class="headerlink" title="账户或提供商"></a>账户或提供商</h3><ul>
+<li>Claude subscription、Console account、或云提供商（Amazon Bedrock、Google Cloud’s Agent Platform、Microsoft Foundry）。</li>
+<li><strong>不可用</strong>：gateway、Claude for Government。</li>
+<li>如果通过 Enterprise Admin Console 登录到云提供商，需要 Agent Platform，或 Amazon Bedrock without the Mantle endpoint。</li>
+</ul>
+<h3 id="组织"><a href="#组织" class="headerlink" title="组织"></a>组织</h3><ul>
+<li>组织不能用 <strong>HIPAA configuration</strong> 或 <strong>zero data retention</strong>。</li>
+</ul>
+<h3 id="模型"><a href="#模型" class="headerlink" title="模型"></a>模型</h3><ul>
+<li><strong>Claude Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable 5.2</strong>。</li>
+<li>如果通过 deployment name 或 application inference profile 选模型，要问管理员这个名字指向的是否是这些模型之一。</li>
+</ul>
+<h3 id="表面（Surface）"><a href="#表面（Surface）" class="headerlink" title="表面（Surface）"></a>表面（Surface）</h3><ul>
+<li><strong>只支持 terminal 里的交互 <code>claude</code> session</strong>。</li>
+<li><strong>不支持</strong>：VS Code panel、Desktop app、cloud sessions、<code>claude -p</code>（Agent SDK 里除非明确写支持）。</li>
+</ul>
+<p><strong>也就是说</strong>：这是 <strong>native terminal only</strong> 的实验性功能，不是所有 Claude Code 表面都可用。</p>
+<h3 id="其他要求"><a href="#其他要求" class="headerlink" title="其他要求"></a>其他要求</h3><ul>
+<li><strong>Agent teams</strong>：要用 Code Mode with agent teams on，需 v2.1.326 or later。Teammates 在默认 in-process display mode 下跑 Code Mode，在 split panes 里不跑。</li>
+<li><strong>Mods</strong>：要用 Code Mode with a mod that hooks tool calls，需 v2.1.327 or later。</li>
+<li><strong>Telemetry settings</strong>：要用 Code Mode with feature-flag fetching off or OpenTelemetry events and metrics on，需 v2.1.329 or later。Keep tracing off on any version。</li>
+</ul>
+<h3 id="恢复（Resume）"><a href="#恢复（Resume）" class="headerlink" title="恢复（Resume）"></a>恢复（Resume）</h3><ul>
+<li><strong>只能在 Code Mode on 的情况下恢复 Code Mode session</strong>。</li>
+<li>如果在 Claude subscription 或 Console account 上跑过 Code Mode session，<strong>不能在云提供商（如 Bedrock）上恢复</strong>。</li>
+</ul>
+<h3 id="限制"><a href="#限制" class="headerlink" title="限制"></a>限制</h3><ul>
+<li><strong>Unavailable features</strong>：Remote Control、Claude in Chrome、computer use。</li>
+<li><strong>Moving the session</strong>：不能移到 Desktop app、不能变成 background session、<code>/fork</code> 不能 start background copy。</li>
+</ul>
+<h2 id="Code-Mode-的工作流：从启用到-subagent、关闭、组织级屏蔽"><a href="#Code-Mode-的工作流：从启用到-subagent、关闭、组织级屏蔽" class="headerlink" title="Code Mode 的工作流：从启用到 subagent、关闭、组织级屏蔽"></a>Code Mode 的工作流：从启用到 subagent、关闭、组织级屏蔽</h2><h3 id="启用-Code-Mode"><a href="#启用-Code-Mode" class="headerlink" title="启用 Code Mode"></a>启用 Code Mode</h3><p>官方文档的步骤（<a target="_blank" rel="noopener" href="https://code.claude.com/docs/en/code-mode#try-code-mode">Try Code Mode</a>）：</p>
+<ol>
+<li><strong>检查版本</strong>：<code>claude --version</code>，如果老于 v2.1.323（云提供商需 v2.1.331），运行 <code>claude update</code>。</li>
+<li><strong>设置环境变量</strong>：<code>CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1</code>。可以在 shell 里设（试用），或在 <code>~/.claude/settings.json</code> 的 <code>env</code> block 里设（每次都开）。</li>
+<li><strong>确认</strong>：第一次启用时，Claude Code 会问你确认。选 <strong>Yes, turn on Code Mode</strong>。</li>
+<li><strong>检查状态</strong>：session 顶部附近应该看到这行：<code>Code Mode (experimental) is on · this session can be resumed only with Code Mode on</code>。</li>
+<li><strong>试用任务</strong>：给 Claude 一个需要多次工具调用的任务，例如「读项目里所有 Markdown 文件，列出指向不存在本地文件的链接」。</li>
+<li><strong>查看代码</strong>：按 <code>Ctrl+O</code> 打开 transcript viewer，展开 Code row 看 JavaScript。</li>
+</ol>
+<p><strong>重点</strong>：<strong>项目的 settings 文件不能开启 Code Mode</strong>（官方原话：Claude Code ignores this variable in a project’s settings files, so a repository you clone can’t turn on Code Mode for you）。这是安全设计：克隆的仓库不能替你开启 Code Mode。</p>
+<h3 id="在-subagent-里用-Code-Mode"><a href="#在-subagent-里用-Code-Mode" class="headerlink" title="在 subagent 里用 Code Mode"></a>在 subagent 里用 Code Mode</h3><p>官方文档写（<a target="_blank" rel="noopener" href="https://code.claude.com/docs/en/code-mode#use-code-mode-in-subagents">Use Code Mode in subagents</a>）：</p>
+<blockquote>
+<p>If your subagent has a <code>tools</code> list, add <strong><code>REPL</code></strong> to the list so that the subagent uses Code Mode:</p>
+</blockquote>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">tools:</span> <span class="string">Read,</span> <span class="string">Bash,</span> <span class="string">REPL</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>也就是说</strong>：要让 subagent 用 Code Mode，要在 <code>tools</code> 列表里加 <code>REPL</code>。</p>
+<h3 id="关闭-Code-Mode"><a href="#关闭-Code-Mode" class="headerlink" title="关闭 Code Mode"></a>关闭 Code Mode</h3><ul>
+<li>从 shell、<code>~/.claude/settings.json</code>、任何 <code>--settings</code> 文件里移除 <code>CLAUDE_CODE_EXPERIMENTAL_CODE_MODE</code>，然后 start new session。</li>
+<li>或者保留变量，但改成 <code>0</code>。<strong>有一处是 <code>0</code> 就会关，即使另一处是 <code>1</code>。</strong></li>
+</ul>
+<h3 id="组织级屏蔽-Code-Mode"><a href="#组织级屏蔽-Code-Mode" class="headerlink" title="组织级屏蔽 Code Mode"></a>组织级屏蔽 Code Mode</h3><p>管理员可以在 managed settings 里设 <code>CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=0</code>，这样组织里没人能用 Code Mode：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;env&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;CLAUDE_CODE_EXPERIMENTAL_CODE_MODE&quot;</span><span class="punctuation">:</span> <span class="string">&quot;0&quot;</span></span><br><span class="line">  <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>重点</strong>：</p>
+<ul>
+<li>如果用户能通过云提供商连接，要通过 MDM 或 managed settings file 部署这个设置。<strong>如果用户在 shell 或 user settings 里设了云提供商变量（如 <code>CLAUDE_CODE_USE_BEDROCK</code>），可能在不接收 server-managed settings 的情况下启动 Code Mode。</strong></li>
+<li>已经在 Code Mode session 里的用户会留在里面，直到退出或重启 Claude Code。之后，用户会启动在无 Code Mode 状态，并且不能恢复 Code Mode sessions，只要 <code>0</code> 还在。</li>
+<li><strong>不能从 managed settings 给用户开启 Code Mode</strong>（只能屏蔽，不能开启）。</li>
+</ul>
+<h2 id="长时间运行代码、后台运行、权限-prompt-与-countdown"><a href="#长时间运行代码、后台运行、权限-prompt-与-countdown" class="headerlink" title="长时间运行代码、后台运行、权限 prompt 与 countdown"></a>长时间运行代码、后台运行、权限 prompt 与 countdown</h2><h3 id="长时间运行"><a href="#长时间运行" class="headerlink" title="长时间运行"></a>长时间运行</h3><p>官方文档写（<a target="_blank" rel="noopener" href="https://code.claude.com/docs/en/code-mode#long-running-code">Long-running code</a>）：</p>
+<ul>
+<li><strong>等待模式（Waiting）</strong>：Claude 在代码完成后才回复，代码在 10 分钟后停止。在 Manual 和 <code>acceptEdits</code> 模式下，权限 prompt 时花的时间不计入 10 分钟（v2.1.328 之前会计入）。</li>
+<li><strong>后台模式（Background）</strong>：可以继续和 Claude 对话，代码可以跑最多 2 小时。</li>
+</ul>
+<p><strong>要后台运行，session 要在 auto 或 <code>bypassPermissions</code> 模式启动。</strong> 如果 Claude 还在等，检查：</p>
+<ul>
+<li>在 v2.1.328 之前的版本，并且从 <code>claude --resume</code> 列表选的 session：退出，更新 Claude Code，然后用 Code Mode on 跑同样的 <code>claude --resume</code> 命令。要留在当前版本，把 <code>--resume</code> 换成 <code>--continue</code>。</li>
+<li>传了工具名给 <code>--tools</code>：在 auto 模式启动新 session，Code Mode on，不带那个 flag。</li>
+<li>Session 最初在 auto 或 <code>bypassPermissions</code> 模式启动：按 <code>Shift+Tab</code> 回到那个模式。如果还不行，退出，然后 <code>claude --continue --permission-mode auto</code> with Code Mode on。</li>
+<li>Session 最初在其他模式启动：如果 auto 模式对你可用，退出，然后 <code>claude --permission-mode auto</code> with Code Mode on 启动新 session。在 v2.1.331 or later，如果你恢复老 session，Claude 还会等。</li>
+</ul>
+<h3 id="权限-prompt-与-countdown"><a href="#权限-prompt-与-countdown" class="headerlink" title="权限 prompt 与 countdown"></a>权限 prompt 与 countdown</h3><p>在 auto 模式下，如果你在 classifier 反复屏蔽后自己批准了代码，可能会被问到那段代码里的工具调用，以及更早还在跑的代码里的调用。在 auto 模式下，如果 <code>ask</code> rule 或 <code>PreToolUse</code> hook on <code>REPL</code> 让你批准代码，也会这样。</p>
+<p><strong>没连 IDE 时，prompt 可能显示倒计时</strong>：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Claude Code will automatically block this request in 1:59, to avoid holding up an unattended session</span><br></pre></td></tr></table></figure>
+
+<p>要在倒计时结束前回答。否则那个调用会被拒，后续会显示倒计时的调用会被拒而不 prompt。要再看到 prompt，给 Claude 发个消息。</p>
+<h3 id="停止正在跑的代码"><a href="#停止正在跑的代码" class="headerlink" title="停止正在跑的代码"></a>停止正在跑的代码</h3><ul>
+<li><strong>Claude 正在回复或等代码时</strong>：按 <code>Esc</code>。</li>
+<li><strong>后台代码，Claude 已经回复完</strong>：在 session 里运行 <code>/tasks</code>，选正在跑的 task，按 <code>x</code>。</li>
+</ul>
+<p>停止代码后，检查 <code>/tasks</code> 里有没有代码启动的 subagents、shell commands、MCP calls 还在跑。要停一个，选它，按 <code>x</code>。</p>
+<h2 id="OpenTelemetry-监控：tool-decision-tool-result-事件，classifier-verdict，以及秘密值"><a href="#OpenTelemetry-监控：tool-decision-tool-result-事件，classifier-verdict，以及秘密值" class="headerlink" title="OpenTelemetry 监控：tool_decision &#x2F; tool_result 事件，classifier_verdict，以及秘密值"></a>OpenTelemetry 监控：tool_decision &#x2F; tool_result 事件，classifier_verdict，以及秘密值</h2><p>官方文档写（<a target="_blank" rel="noopener" href="https://code.claude.com/docs/en/code-mode#monitor-code-mode-with-opentelemetry">Monitor Code Mode with OpenTelemetry</a>）：</p>
+<p>如果你收集 OpenTelemetry events，你的 backend 会收到代码里的工具调用的 <code>tool_decision</code> 和 <code>tool_result</code> 事件，在每个工具的常规名字下（如 <code>Bash</code>）。要更新你的查询和设置：</p>
+<ul>
+<li><strong>找出代码里的调用</strong>：filter on <code>tool_use_id</code> values that start with <code>repl_</code> or <code>toolu_cc_</code>。<code>REPL</code> 工具（运行代码的）有自己的事件，没有这两个前缀。</li>
+<li><strong>读 classifier verdicts</strong>：在 auto 模式下，被 classifier 对代码的审查覆盖的调用没有 <code>classifier_verdict</code>。要找 verdict，看 <code>REPL</code> 工具的 <code>tool_decision</code> events，它们有那个调用的 <code>request_id</code>。如果找到多个，events 不会显示是哪段代码做的调用。</li>
+<li><strong>把秘密值挡在 backend 外</strong>：代码可以读一个值（如文件里的 token），并传给另一个调用。如果你的 backend 不应该收到这些值，<strong>leave <code>OTEL_LOG_TOOL_DETAILS</code> unset</strong>。</li>
+</ul>
+<h2 id="Hooks：检查代码本身、检查代码输出、redact-敏感值"><a href="#Hooks：检查代码本身、检查代码输出、redact-敏感值" class="headerlink" title="Hooks：检查代码本身、检查代码输出、redact 敏感值"></a>Hooks：检查代码本身、检查代码输出、redact 敏感值</h2><h3 id="检查代码本身（PreToolUse-hook-on-REPL）"><a href="#检查代码本身（PreToolUse-hook-on-REPL）" class="headerlink" title="检查代码本身（PreToolUse hook on REPL）"></a>检查代码本身（PreToolUse hook on REPL）</h3><p>要在代码运行前审查代码，写一个 <code>PreToolUse</code> hook 匹配 <code>REPL</code>，从 <code>tool_input.code</code> 读 JavaScript：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;permissions&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;ask&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">&quot;REPL&quot;</span><span class="punctuation">]</span></span><br><span class="line">  <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<p>测试：启动新 session，给 Claude 一个任务。你会看到一个 prompt，里面没有代码。要在回答前读代码，按 <code>Ctrl+O</code>，展开 Code row，再按 <code>Ctrl+O</code> 回来。</p>
+<p><strong>如果在 auto 模式下批准，代码会启动，即使 classifier 会屏蔽它，并且它的项目编辑和只读命令会不经 prompt 就跑。</strong> 如果 Claude 报告代码不能启动 subagent，移除这条 rule。</p>
+<h3 id="检查代码输出（PostToolUse-hook-on-REPL）"><a href="#检查代码输出（PostToolUse-hook-on-REPL）" class="headerlink" title="检查代码输出（PostToolUse hook on REPL）"></a>检查代码输出（PostToolUse hook on REPL）</h3><p>要检查或 redact 代码返回的东西，写一个 <code>PostToolUse</code> hook 匹配 <code>REPL</code>。同一个 hook 在后台代码完成时和代码抛错时都会跑。</p>
+<p>在 hook 里，从 <code>tool_response</code> 读输出，它有这些字段：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;code&quot;</span><span class="punctuation">:</span> <span class="string">&quot;(await $`cat notes.txt`.text())&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;result&quot;</span><span class="punctuation">:</span> <span class="string">&quot;deploy token: abc123&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;stdout&quot;</span><span class="punctuation">:</span> <span class="string">&quot;&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;stderr&quot;</span><span class="punctuation">:</span> <span class="string">&quot;&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;toolsUsed&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">&quot;Bash&quot;</span><span class="punctuation">]</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>要隐藏部分输出</strong>，返回一个改过的 <code>tool_response</code> 副本作为 <code>updatedToolOutput</code>，这样构建：</p>
+<ul>
+<li><strong>改文本</strong>：redact <code>result</code>、<code>stdout</code>、<code>stderr</code>、<code>error</code>。Handle a <code>result</code> that’s missing or <code>null</code>，expect <code>error</code> only when the code failed or was stopped。</li>
+<li><strong>保持形状</strong>：return <code>code</code>、<code>stdout</code>、<code>stderr</code> as strings，return <code>error</code> as a string or leave it out。If you break this shape, Claude gets the original output。</li>
+<li><strong>移除图片、PDF、page errors</strong>：if the copy has <code>images</code>、<code>documents</code>、<code>imagePagesFailed</code> to hide，set that field to <code>[]</code>。</li>
+<li><strong>移除长输出的路径</strong>：on v2.1.331 or later，omit <code>uncutOutputNote</code> from the copy。The field gives Claude a path to the uncut text。</li>
+</ul>
+<p>例子：要隐藏 <code>notes.txt</code> 结果里的 deploy token，打印这个 JSON：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;hookSpecificOutput&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;hookEventName&quot;</span><span class="punctuation">:</span> <span class="string">&quot;PostToolUse&quot;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;updatedToolOutput&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;code&quot;</span><span class="punctuation">:</span> <span class="string">&quot;(await $`cat notes.txt`.text())&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;result&quot;</span><span class="punctuation">:</span> <span class="string">&quot;deploy token: REDACTED&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;stdout&quot;</span><span class="punctuation">:</span> <span class="string">&quot;&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;stderr&quot;</span><span class="punctuation">:</span> <span class="string">&quot;&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;toolsUsed&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">&quot;Bash&quot;</span><span class="punctuation">]</span></span><br><span class="line">    <span class="punctuation">&#125;</span></span><br><span class="line">  <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>WARNING</strong>：Don’t rely on this hook to hide a value in a <strong>refused tool call’s input</strong>, such as a Bash command. The <code>refusedCalls</code> field can repeat that input, and Claude reads it unchanged。</p>
+<h2 id="Troubleshooting：Code-Mode-doesn’t-start、hook-拒调用、hook-失败后调用还跑"><a href="#Troubleshooting：Code-Mode-doesn’t-start、hook-拒调用、hook-失败后调用还跑" class="headerlink" title="Troubleshooting：Code Mode doesn’t start、hook 拒调用、hook 失败后调用还跑"></a>Troubleshooting：Code Mode doesn’t start、hook 拒调用、hook 失败后调用还跑</h2><p>官方文档有一张很长的 troubleshooting 表（<a target="_blank" rel="noopener" href="https://code.claude.com/docs/en/code-mode#code-mode-doesnt-start">Code Mode doesn’t start</a>），我挑几条关键的：</p>
+<h3 id="Code-Mode-doesn’t-start"><a href="#Code-Mode-doesn’t-start" class="headerlink" title="Code Mode doesn’t start"></a>Code Mode doesn’t start</h3><p>如果 session 顶部附近看到 <code>Code Mode (experimental) isn&#39;t available</code>，原因会跟在同一行，<code>/status</code> 也会显示。找到原因，做改动，启动新 session。常见原因：</p>
+<table>
+<thead>
+<tr>
+<th>原因包含</th>
+<th>怎么办</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>it isn&#39;t open to your account in this version</code> or <code>it isn&#39;t open to your account yet</code></td>
+<td>如果版本老于 v2.1.323，更新。否则，检查网络连接，再试一次。如果原因还在，改天再试。</td>
+</tr>
+<tr>
+<td><code>it only works directly with the Anthropic API</code> or <code>it only works with the Anthropic API</code></td>
+<td>如果用云提供商 without gateway，更新 Claude Code 到 v2.1.331 or later。如果用 gateway，follow next row。</td>
+</tr>
+<tr>
+<td><code>it isn&#39;t offered yet through a gateway or proxy</code></td>
+<td>如果管理员设了 gateway、你需要它、或者用 Claude for Government，关掉 Code Mode 以停止看到这行。否则，移除 gateway 的 settings 和 key，直连。可以保留 <code>HTTPS_PROXY</code>。</td>
+</tr>
+<tr>
+<td><code>it doesn&#39;t work with an API key helper</code></td>
+<td>移除 <code>apiKeyHelper</code>、<code>ANTHROPIC_AUTH_TOKEN</code>、任何 <code>Authorization</code> or <code>X-Api-Key</code> header in <code>ANTHROPIC_CUSTOM_HEADERS</code>。然后 sign in or set <code>ANTHROPIC_API_KEY</code>。</td>
+</tr>
+<tr>
+<td><code>it only works with Opus 5.5, Sonnet 5.5 and later models</code></td>
+<td>传支持的模型的全名，例如 <code>--model claude-opus-5-5</code>。避免 aliases 如 <code>sonnet</code>，它们在某些提供商上选老模型。</td>
+</tr>
+<tr>
+<td><code>OpenTelemetry tracing is on</code></td>
+<td>Unset <code>CLAUDE_CODE_ENHANCED_TELEMETRY_BETA</code>、<code>ENABLE_ENHANCED_TELEMETRY_BETA</code>、<code>ENABLE_BETA_TRACING_DETAILED</code> if you can work without traces。</td>
+</tr>
+<tr>
+<td><code>it doesn&#39;t yet work with the plugin</code></td>
+<td>更新 Claude Code 以满足 mods requirement。要留在当前版本，运行 <code>/plugin</code>，disable 原因里提到的每个 plugin。</td>
+</tr>
+<tr>
+<td><code>your organization&#39;s settings don&#39;t allow it</code></td>
+<td>问管理员关于 managed setting。</td>
+</tr>
+</tbody></table>
+<p>如果看不到 Code Mode 的行，运行 <code>claude --version</code>。如果版本老于 v2.1.323，更新。然后检查 <code>CLAUDE_CODE_EXPERIMENTAL_CODE_MODE</code> 是否在 shell 或 user settings 里是 <code>1</code>，并从那些和任何 <code>--settings</code> file 里移除任何 <code>0</code>。</p>
+<h3 id="Tool-call-refused-by-a-hook"><a href="#Tool-call-refused-by-a-hook" class="headerlink" title="Tool call refused by a hook"></a>Tool call refused by a hook</h3><p>如果 Claude 报告 refused call，问它要 error text。这些错误意味着你的 <code>PreToolUse</code> hook 没给 decision：</p>
+<ul>
+<li><strong><code>the hook did not finish</code></strong>：hook 超时了，或 agent hook 结束时没 decision。提高 hook 的 <code>timeout</code>，或在 <code>command</code> 或 <code>http</code> hook 上设 <code>&quot;onFailure&quot;: &quot;continue&quot;</code>。</li>
+<li><strong><code>the hook failed</code></strong>：hook 在代码里的调用上失败了，例如因为它启动不了。在 debug log 里找失败，修它。预期这个错误在 v2.1.329 之前。在更新版本上，在 session 期间关掉 feature-flag fetching 后可以看到它。</li>
+</ul>
+<h3 id="Tool-call-ran-after-a-hook-failed"><a href="#Tool-call-ran-after-a-hook-failed" class="headerlink" title="Tool call ran after a hook failed"></a>Tool call ran after a hook failed</h3><p>要在 hook 失败时停止代码里的调用，用 <code>command</code> 或 <code>http</code> hook 并设 <code>&quot;onFailure&quot;: &quot;block&quot;</code>。如果几个 settings files 有那个 hook，在每个里给它同样的 <code>onFailure</code> value。</p>
+<p><strong>On v2.1.329 or later</strong>，对 <code>command</code> and <code>http</code> hooks 预期这些结果：</p>
+<table>
+<thead>
+<tr>
+<th><code>onFailure</code></th>
+<th>Hook 超时</th>
+<th>Hook 以其他方式失败，如 missing script</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Not set</td>
+<td>Refused</td>
+<td>Goes on to permission checks, with rare exceptions</td>
+</tr>
+<tr>
+<td><code>&quot;block&quot;</code></td>
+<td>Refused</td>
+<td>Refused</td>
+</tr>
+<tr>
+<td><code>&quot;continue&quot;</code></td>
+<td>Goes on to permission checks</td>
+<td>Goes on to permission checks</td>
+</tr>
+</tbody></table>
+<h2 id="技术负责人可执行的边界清单"><a href="#技术负责人可执行的边界清单" class="headerlink" title="技术负责人可执行的边界清单"></a>技术负责人可执行的边界清单</h2><p>如果你要评估 Code Mode 进生产，建议按以下顺序落地：</p>
+<h3 id="1-先确认版本、平台、表面、组织配置"><a href="#1-先确认版本、平台、表面、组织配置" class="headerlink" title="1. 先确认版本、平台、表面、组织配置"></a>1. 先确认版本、平台、表面、组织配置</h3><ul>
+<li><strong>版本</strong>：Claude Code v2.1.323+（直连 Anthropic API 或 Console account），或 v2.1.331+（云提供商）。</li>
+<li><strong>云提供商</strong>：Amazon Bedrock、Google Cloud’s Agent Platform、Microsoft Foundry。<strong>不支持</strong> gateway、Claude for Government、Amazon Bedrock Mantle endpoint。</li>
+<li><strong>组织</strong>：不能用 HIPAA configuration 或 zero data retention。</li>
+<li><strong>模型</strong>：Claude Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable 5.2。</li>
+<li><strong>表面</strong>：只 terminal 里的交互 <code>claude</code> session。<strong>不支持</strong> VS Code panel、Desktop app、cloud sessions。</li>
+</ul>
+<p><strong>如果团队用 Bedrock 或其他云提供商，检查版本是否 v2.1.331+（2026-11-23 添加）。</strong> 不要用过时的二手报道（早期说 Bedrock 不支持）。</p>
+<h3 id="2-明确-auto-模式下-classifier-审查粒度：看代码、看不到运行时值，保留-rules-hooks"><a href="#2-明确-auto-模式下-classifier-审查粒度：看代码、看不到运行时值，保留-rules-hooks" class="headerlink" title="2. 明确 auto 模式下 classifier 审查粒度：看代码、看不到运行时值，保留 rules&#x2F;hooks"></a>2. 明确 auto 模式下 classifier 审查粒度：看代码、看不到运行时值，保留 rules&#x2F;hooks</h3><ul>
+<li><strong>Classifier 审查整段代码，不审查每个工具调用。</strong></li>
+<li><strong>Classifier 看不到运行时算出的值</strong>（例如从搜索结果取的路径、从文件读的 token）。</li>
+<li><strong>对必须控制的调用，保留 <code>deny</code>&#x2F;<code>ask</code> rules 和 <code>PreToolUse</code> hooks。</strong></li>
+</ul>
+<p><strong>决策边界</strong>：在 auto 模式下，一个命令可以通过 classifier，但它运行时拼出来的实际路径、实际命令可能是 classifier 没看到的。<strong>这不是「Code Mode 可以&#x2F;不能自主执行」的能力问题，而是审批粒度的改变。</strong></p>
+<h3 id="3-检查现有-hook-和-rules：Bash-rules-要匹配组合形式，要控制代码本身就-hook-REPL"><a href="#3-检查现有-hook-和-rules：Bash-rules-要匹配组合形式，要控制代码本身就-hook-REPL" class="headerlink" title="3. 检查现有 hook 和 rules：Bash rules 要匹配组合形式，要控制代码本身就 hook REPL"></a>3. 检查现有 hook 和 rules：Bash rules 要匹配组合形式，要控制代码本身就 hook REPL</h3><ul>
+<li><strong>Bash rules 和 hooks 仍生效，但命令可能拼成组合形式</strong>（如 <code>cd &#39;app&#39; &amp;&amp; git push</code>）。</li>
+<li><strong>如果 hook 只匹配 <code>git push</code>，可能拦不住 <code>cd &#39;app&#39; &amp;&amp; git push</code>。</strong> Make it check each part of a command, as Bash rules do。</li>
+<li><strong>要检查代码本身</strong>，hook <code>REPL</code>，从 <code>tool_input.code</code> 读 JavaScript。</li>
+<li><strong>要检查代码输出或 redact 敏感值</strong>，写 <code>PostToolUse</code> hook on <code>REPL</code>，返回改过的 <code>tool_response</code> 副本作为 <code>updatedToolOutput</code>。</li>
+</ul>
+<p><strong>官方 WARNING</strong>：Bash rules match command text, so Claude can run a denied command in a form the rule doesn’t match, with or without Code Mode。For limits that don’t depend on command text, see sandboxing。</p>
+<h3 id="4-明确-sandbox-边界：只限制-shell-命令，JS-和文件-MCP-调用在外"><a href="#4-明确-sandbox-边界：只限制-shell-命令，JS-和文件-MCP-调用在外" class="headerlink" title="4. 明确 sandbox 边界：只限制 shell 命令，JS 和文件&#x2F;MCP 调用在外"></a>4. 明确 sandbox 边界：只限制 shell 命令，JS 和文件&#x2F;MCP 调用在外</h3><ul>
+<li><strong>Sandbox 设置只应用于代码运行的 shell 命令。</strong></li>
+<li><strong>JavaScript 本身、文件&#x2F;web&#x2F;MCP 工具调用，运行在 sandbox 外。</strong></li>
+<li><strong>要隔离 JavaScript 和这些调用，要在容器或虚拟机里跑 Claude Code。</strong></li>
+</ul>
+<p><strong>如果团队对敏感操作有严格隔离要求</strong>，只依赖 sandbox 不够——要在容器&#x2F;VM 里跑 Claude Code。</p>
+<h3 id="5-实验性功能：先在非生产环境试，准备好可能撤回或变更"><a href="#5-实验性功能：先在非生产环境试，准备好可能撤回或变更" class="headerlink" title="5. 实验性功能：先在非生产环境试，准备好可能撤回或变更"></a>5. 实验性功能：先在非生产环境试，准备好可能撤回或变更</h3><p>官方文档开头的 NOTE：</p>
+<blockquote>
+<p>Code Mode is experimental and <strong>off by default</strong>. It <strong>may change or be removed in any release</strong>. To share feedback, run <code>/feedback</code>.</p>
+</blockquote>
+<p><strong>也就是说</strong>：</p>
+<ul>
+<li>实验性功能，默认关闭。</li>
+<li><strong>可能在任何版本被改变或移除。</strong></li>
+<li>不要把它当成稳态功能部署到生产关键路径。</li>
+</ul>
+<p><strong>建议</strong>：</p>
+<ul>
+<li>先在非生产环境（开发、staging）试用。</li>
+<li>给团队准备好「如果 Anthropic 下个版本撤回 Code Mode」的降级路径。</li>
+<li>监控每次 Claude Code 更新的 changelog，看 Code Mode 是否有变更。</li>
+</ul>
+<h3 id="6-组织级屏蔽策略：managed-settings-设-0，MDM-部署，注意云提供商绕过"><a href="#6-组织级屏蔽策略：managed-settings-设-0，MDM-部署，注意云提供商绕过" class="headerlink" title="6. 组织级屏蔽策略：managed settings 设 0，MDM 部署，注意云提供商绕过"></a>6. 组织级屏蔽策略：managed settings 设 0，MDM 部署，注意云提供商绕过</h3><p><strong>如果组织决定暂不允许 Code Mode</strong>，管理员应：</p>
+<ul>
+<li>在 managed settings 里设 <code>CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=0</code>。</li>
+<li><strong>如果用户能通过云提供商连接</strong>，通过 MDM 或 managed settings file 部署这个设置。</li>
+<li><strong>注意</strong>：如果用户在 shell 或 user settings 里设了云提供商变量（如 <code>CLAUDE_CODE_USE_BEDROCK</code>），可能在不接收 server-managed settings 的情况下启动 Code Mode。</li>
+</ul>
+<p><strong>也就是说</strong>：组织级屏蔽不是万能的——用户可能通过云提供商绕过。要真屏蔽，要结合 MDM、网络策略、云提供商 IAM。</p>
+<h3 id="7-OpenTelemetry-监控：filter-tool-use-id-前缀，找-classifier-verdict-on-REPL，unset-OTEL-LOG-TOOL-DETAILS"><a href="#7-OpenTelemetry-监控：filter-tool-use-id-前缀，找-classifier-verdict-on-REPL，unset-OTEL-LOG-TOOL-DETAILS" class="headerlink" title="7. OpenTelemetry 监控：filter tool_use_id 前缀，找 classifier_verdict on REPL，unset OTEL_LOG_TOOL_DETAILS"></a>7. OpenTelemetry 监控：filter tool_use_id 前缀，找 classifier_verdict on REPL，unset OTEL_LOG_TOOL_DETAILS</h3><p><strong>如果团队收集 OpenTelemetry events</strong>：</p>
+<ul>
+<li><strong>找代码里的调用</strong>：filter <code>tool_use_id</code> starts with <code>repl_</code> or <code>toolu_cc_</code>。</li>
+<li><strong>读 classifier verdicts</strong>：看 <code>REPL</code> 工具的 <code>tool_decision</code> events。</li>
+<li><strong>挡秘密值</strong>：leave <code>OTEL_LOG_TOOL_DETAILS</code> unset if your backend shouldn’t receive those values。</li>
+</ul>
+<h3 id="8-明确告诉团队：这是编排改变，不是自主执行开关"><a href="#8-明确告诉团队：这是编排改变，不是自主执行开关" class="headerlink" title="8. 明确告诉团队：这是编排改变，不是自主执行开关"></a>8. 明确告诉团队：这是编排改变，不是自主执行开关</h3><p><strong>避免误解</strong>：</p>
+<ul>
+<li><strong>不要说「Code Mode 让 Claude 可以自主执行」。</strong> 应该说「Code Mode 让 Claude 写 JS 编排多个工具调用，审批粒度从逐个调用变成整段脚本」。</li>
+<li><strong>不要说「Code Mode 在 auto 模式下不经审查就跑」。</strong> 应该说「auto 模式下 classifier 审查代码本身，但看不到运行时算出的值，所以要保留 rules&#x2F;hooks」。</li>
+<li><strong>不要说「Bedrock 不支持 Code Mode」。</strong> 应该说「v2.1.331+（2026-11-23）支持 Bedrock 等云提供商，早期版本不支持」。</li>
+</ul>
+<h2 id="核验链接（发布前请再次确认）"><a href="#核验链接（发布前请再次确认）" class="headerlink" title="核验链接（发布前请再次确认）"></a>核验链接（发布前请再次确认）</h2><p>以下链接核对日期：<strong>2026-11-30</strong></p>
+<ol>
+<li><a target="_blank" rel="noopener" href="https://code.claude.com/docs/en/code-mode">Run tool calls from code with Code Mode（官方文档）</a></li>
+<li><a target="_blank" rel="noopener" href="https://code.claude.com/docs/en/changelog">Claude Code Changelog</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/anthropics/claude-code/releases/tag/v2.1.323">Claude Code v2.1.323 Release（GitHub）</a></li>
+</ol>
+<hr>
+<p><strong>孙升隆（SSLoong）</strong>，devloong.com，技术负责人。本文依据截至 2026-11-30 的官方文档解读，不是本团队实测。如官方页与本文有出入，以官方最新页为准。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/%E6%8A%80%E6%9C%AF%E8%B4%9F%E8%B4%A3%E4%BA%BA/" rel="tag"># 技术负责人</a>
+              <a href="/tags/Claude-Code/" rel="tag"># Claude Code</a>
+              <a href="/tags/Code-Mode/" rel="tag"># Code Mode</a>
+              <a href="/tags/REPL/" rel="tag"># REPL</a>
+              <a href="/tags/%E6%9D%83%E9%99%90%E7%B2%92%E5%BA%A6/" rel="tag"># 权限粒度</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/11/27/Google%20AI%20Studio%20%E8%AF%B4%E8%83%BD%E4%BB%8E%E4%B8%80%E5%8F%A5%E8%AF%9D%E5%8F%91%E5%B8%83%20Android%20%E5%BA%94%E7%94%A8%EF%BC%9A%E6%8A%80%E6%9C%AF%E8%B4%9F%E8%B4%A3%E4%BA%BA%E8%AF%A5%E6%80%8E%E4%B9%88%E5%AE%9A%E5%8F%91%E5%B8%83%E8%BE%B9%E7%95%8C/" rel="prev" title="Google AI Studio 说能从一句话发布 Android 应用：发布边界还在商店和签名这边">
+                  <i class="fa fa-angle-left"></i> Google AI Studio 说能从一句话发布 Android 应用：发布边界还在商店和签名这边
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/11/30/AI%20%E8%AE%A2%E6%88%BF%E8%BF%98%E6%B2%A1%E6%9C%89%E6%B8%85%E6%99%B0%E7%94%9F%E6%84%8F%E6%A8%A1%E5%BC%8F%EF%BC%9A%E5%85%88%E6%88%90%E4%B8%BA%E5%8F%AF%E8%A2%AB%E4%BC%98%E9%80%89%E7%9A%84%E5%B1%A5%E7%BA%A6%E5%B1%82%EF%BC%8C%E4%B8%8B%E5%8D%95%E4%BB%8D%E9%A1%BB%E5%9B%9E%20App/" rel="next" title="AI 订房还没有清晰生意模式：先成为可被优选的履约层，下单仍须回 App">
+                  AI 订房还没有清晰生意模式：先成为可被优选的履约层，下单仍须回 App <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments gitalk-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">八块腹肌的孙先生</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/pisces/" rel="noopener" target="_blank">NexT.Pisces</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+  <a role="button" class="book-mark-link book-mark-link-fixed"></a>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.css" integrity="sha256-AJnUHL7dBv6PGaeyPQJcgQPDjt/Hn/PvYZde1iqfp8U=" crossorigin="anonymous">
+
+<script class="next-config" data-name="gitalk" type="application/json">{"enable":true,"github_id":"SSLoong","repo":"blog-comments","client_id":"Ov23liv7PxlsFOW0hJb5","client_secret":"a01e6c6817e6a0c9b0025a23dff6b69f940e1d29","admin_user":"SSLoong","distraction_free_mode":true,"proxy":"https://cors-anywhere.azm.workers.dev/https://github.com/login/oauth/access_token","language":"zh-CN","body":null,"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.min.js","integrity":"sha256-MVK9MGD/XJaGyIghSVrONSnoXoGh3IFxLw0zfvzpxR4="},"path_md5":"2317dd9e0e97dc0c3c0356152f6915df"}</script>
+<script src="/js/third-party/comments/gitalk.js" defer></script>
+
+<script src="/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05"></script><script>L2Dwidget.init({"pluginRootPath":"live2dw/","pluginJsPath":"lib/","pluginModelPath":"assets/","tagMode":false,"model":{"jsonPath":"/live2dw/assets/wanko.model.json"},"display":{"position":"right","width":150,"height":300},"mobile":{"show":false},"log":false});</script></body>
+</html>

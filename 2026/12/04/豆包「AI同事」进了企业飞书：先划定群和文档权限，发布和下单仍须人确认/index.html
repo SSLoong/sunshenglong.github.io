@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png">
+  <link rel="mask-icon" href="/images/logo-mine.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"devloong.com","root":"/","images":"/images","scheme":"Pisces","darkmode":"auto","version":"8.29.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":"always","style":"mac","show_result":true},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":true,"color":"#fc6423","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"gitalk","storage":true,"lazyload":false,"nav":null,"activeClass":"gitalk"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="北京商报与央广网于 2026 年 12 月 3 日报道，豆包工作向企业客户正式开放「AI同事」。按官方帮助中心，可先划定它能进哪些飞书群、能改哪些文档；同步、纪要和初稿可以先交给它。发布说明、线上变更，以及登录、支付和下单，仍须由人确认。14 天是计费豁免期，不是永久免费。本文是评估建议稿，不是团队实测。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="豆包「AI同事」进了企业飞书：先划定群和文档权限，发布和下单仍须人确认">
+<meta property="og:url" content="https://devloong.com/2026/12/04/%E8%B1%86%E5%8C%85%E3%80%8CAI%E5%90%8C%E4%BA%8B%E3%80%8D%E8%BF%9B%E4%BA%86%E4%BC%81%E4%B8%9A%E9%A3%9E%E4%B9%A6%EF%BC%9A%E5%85%88%E5%88%92%E5%AE%9A%E7%BE%A4%E5%92%8C%E6%96%87%E6%A1%A3%E6%9D%83%E9%99%90%EF%BC%8C%E5%8F%91%E5%B8%83%E5%92%8C%E4%B8%8B%E5%8D%95%E4%BB%8D%E9%A1%BB%E4%BA%BA%E7%A1%AE%E8%AE%A4/index.html">
+<meta property="og:site_name" content="Loong&#39;s Blog">
+<meta property="og:description" content="北京商报与央广网于 2026 年 12 月 3 日报道，豆包工作向企业客户正式开放「AI同事」。按官方帮助中心，可先划定它能进哪些飞书群、能改哪些文档；同步、纪要和初稿可以先交给它。发布说明、线上变更，以及登录、支付和下单，仍须由人确认。14 天是计费豁免期，不是永久免费。本文是评估建议稿，不是团队实测。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://devloong.com/images/doubao-ai-colleague-hero.jpg">
+<meta property="og:image" content="https://devloong.com/images/doubao-ai-colleague-task-boundary.jpg">
+<meta property="og:image" content="https://devloong.com/images/doubao-ai-colleague-scope-map.jpg">
+<meta property="article:published_time" content="2026-12-04T02:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-06T08:43:53.327Z">
+<meta property="article:author" content="八块腹肌的孙先生">
+<meta property="article:tag" content="AI同事">
+<meta property="article:tag" content="大前端">
+<meta property="article:tag" content="权限">
+<meta property="article:tag" content="豆包工作">
+<meta property="article:tag" content="飞书">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://devloong.com/images/doubao-ai-colleague-hero.jpg">
+
+
+<link rel="canonical" href="https://devloong.com/2026/12/04/%E8%B1%86%E5%8C%85%E3%80%8CAI%E5%90%8C%E4%BA%8B%E3%80%8D%E8%BF%9B%E4%BA%86%E4%BC%81%E4%B8%9A%E9%A3%9E%E4%B9%A6%EF%BC%9A%E5%85%88%E5%88%92%E5%AE%9A%E7%BE%A4%E5%92%8C%E6%96%87%E6%A1%A3%E6%9D%83%E9%99%90%EF%BC%8C%E5%8F%91%E5%B8%83%E5%92%8C%E4%B8%8B%E5%8D%95%E4%BB%8D%E9%A1%BB%E4%BA%BA%E7%A1%AE%E8%AE%A4/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://devloong.com/2026/12/04/%E8%B1%86%E5%8C%85%E3%80%8CAI%E5%90%8C%E4%BA%8B%E3%80%8D%E8%BF%9B%E4%BA%86%E4%BC%81%E4%B8%9A%E9%A3%9E%E4%B9%A6%EF%BC%9A%E5%85%88%E5%88%92%E5%AE%9A%E7%BE%A4%E5%92%8C%E6%96%87%E6%A1%A3%E6%9D%83%E9%99%90%EF%BC%8C%E5%8F%91%E5%B8%83%E5%92%8C%E4%B8%8B%E5%8D%95%E4%BB%8D%E9%A1%BB%E4%BA%BA%E7%A1%AE%E8%AE%A4/","path":"2026/12/04/豆包「AI同事」进了企业飞书：先划定群和文档权限，发布和下单仍须人确认/","title":"豆包「AI同事」进了企业飞书：先划定群和文档权限，发布和下单仍须人确认"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>豆包「AI同事」进了企业飞书：先划定群和文档权限，发布和下单仍须人确认 | Loong's Blog</title>
+  
+
+
+
+
+
+
+
+
+  
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/bookmark.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Loong's Blog</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%88%E6%8C%89%E5%AE%98%E6%96%B9%E5%8F%A3%E5%BE%84%E7%9C%8B%E8%83%BD%E5%8A%9B%EF%BC%8C%E6%8A%A5%E9%81%93%E5%A4%9A%E5%86%99%E7%9A%84%E9%83%A8%E5%88%86%E5%8D%95%E7%8B%AC%E6%A0%87%E6%B3%A8"><span class="nav-number">1.</span> <span class="nav-text">先按官方口径看能力，报道多写的部分单独标注</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BC%81%E4%B8%9A%E8%83%BD%E7%AE%A1%E6%9D%83%E9%99%90%EF%BC%8C%E5%B9%B6%E4%B8%8D%E7%AD%89%E4%BA%8E%E5%AE%83%E4%B8%8D%E8%83%BD%E8%87%AA%E4%B8%BB%E6%89%A7%E8%A1%8C"><span class="nav-number">2.</span> <span class="nav-text">企业能管权限，并不等于它不能自主执行</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#14-%E5%A4%A9%E6%98%AF%E8%AE%A1%E8%B4%B9%E8%B1%81%E5%85%8D%E6%9C%9F%EF%BC%8C%E4%B8%8D%E6%98%AF%E9%95%BF%E6%9C%9F%E5%85%8D%E8%B4%B9"><span class="nav-number">3.</span> <span class="nav-text">14 天是计费豁免期，不是长期免费</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%90%8C%E6%AD%A5%E3%80%81%E7%BA%AA%E8%A6%81%E3%80%81%E5%88%9D%E7%A8%BF%E5%8F%AF%E4%BB%A5%E5%85%88%E4%BA%A4%EF%BC%9B%E4%B8%8D%E8%A6%81%E8%BF%9B%E5%85%A8%E9%83%A8%E7%BE%A4%EF%BC%8C%E4%B9%9F%E4%B8%8D%E8%A6%81%E6%8A%8A%E6%AF%8F%E6%AC%A1%E8%8D%89%E7%A8%BF%E9%83%BD%E5%B9%BF%E6%92%AD"><span class="nav-number">4.</span> <span class="nav-text">同步、纪要、初稿可以先交；不要进全部群，也不要把每次草稿都广播</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%91%E5%B8%83%E8%AF%B4%E6%98%8E%E3%80%81%E7%BA%BF%E4%B8%8A%E5%8F%98%E6%9B%B4%E3%80%81%E7%99%BB%E5%BD%95%E6%94%AF%E4%BB%98%E4%B8%8B%E5%8D%95%EF%BC%8C%E7%BB%A7%E7%BB%AD%E7%94%B1%E4%BA%BA%E7%A1%AE%E8%AE%A4"><span class="nav-number">5.</span> <span class="nav-text">发布说明、线上变更、登录支付下单，继续由人确认</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5-%E4%BA%BA%E5%9B%A2%E9%98%9F%E5%85%88%E5%88%92%E5%AE%9A%E5%AE%83%E8%83%BD%E8%BF%9B%E5%93%AA%E4%BA%9B%E7%BE%A4%E3%80%81%E8%83%BD%E6%94%B9%E5%93%AA%E4%BA%9B%E6%96%87%E6%A1%A3"><span class="nav-number">6.</span> <span class="nav-text">5 人团队先划定它能进哪些群、能改哪些文档</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%A0%B8%E9%AA%8C%E9%93%BE%E6%8E%A5%EF%BC%88%E5%8F%91%E5%B8%83%E5%89%8D%E8%AF%B7%E5%86%8D%E6%AC%A1%E7%A1%AE%E8%AE%A4%EF%BC%89"><span class="nav-number">7.</span> <span class="nav-text">核验链接（发布前请再次确认）</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="八块腹肌的孙先生"
+      src="/images/icon.jpeg">
+  <p class="site-author-name" itemprop="name">八块腹肌的孙先生</p>
+  <div class="site-description" itemprop="description">永远相信，美好的事情即将发生</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">32</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">7</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">107</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/SSLoong" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;SSLoong" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://weibo.com/u/5043118685" title="Weibo → https:&#x2F;&#x2F;weibo.com&#x2F;u&#x2F;5043118685" rel="noopener me" target="_blank"><i class="fab fa-weibo fa-fw"></i>Weibo</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://devloong.com/2026/12/04/%E8%B1%86%E5%8C%85%E3%80%8CAI%E5%90%8C%E4%BA%8B%E3%80%8D%E8%BF%9B%E4%BA%86%E4%BC%81%E4%B8%9A%E9%A3%9E%E4%B9%A6%EF%BC%9A%E5%85%88%E5%88%92%E5%AE%9A%E7%BE%A4%E5%92%8C%E6%96%87%E6%A1%A3%E6%9D%83%E9%99%90%EF%BC%8C%E5%8F%91%E5%B8%83%E5%92%8C%E4%B8%8B%E5%8D%95%E4%BB%8D%E9%A1%BB%E4%BA%BA%E7%A1%AE%E8%AE%A4/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/icon.jpeg">
+      <meta itemprop="name" content="八块腹肌的孙先生">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Loong's Blog">
+      <meta itemprop="description" content="永远相信，美好的事情即将发生">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="豆包「AI同事」进了企业飞书：先划定群和文档权限，发布和下单仍须人确认 | Loong's Blog">
+      <meta itemprop="description" content="北京商报与央广网于 2026 年 12 月 3 日报道，豆包工作向企业客户正式开放「AI同事」。按官方帮助中心，可先划定它能进哪些飞书群、能改哪些文档；同步、纪要和初稿可以先交给它。发布说明、线上变更，以及登录、支付和下单，仍须由人确认。14 天是计费豁免期，不是永久免费。本文是评估建议稿，不是团队实测。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          豆包「AI同事」进了企业飞书：先划定群和文档权限，发布和下单仍须人确认
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-04 10:00:00" itemprop="dateCreated datePublished" datetime="2026-12-04T10:00:00+08:00">2026-12-04</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-06 16:43:53" itemprop="dateModified" datetime="2026-12-06T16:43:53+08:00">2026-12-06</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/AI%E7%BC%96%E7%A8%8B/" itemprop="url" rel="index"><span itemprop="name">AI编程</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+            <div class="post-description">北京商报与央广网于 2026 年 12 月 3 日报道，豆包工作向企业客户正式开放「AI同事」。按官方帮助中心，可先划定它能进哪些飞书群、能改哪些文档；同步、纪要和初稿可以先交给它。发布说明、线上变更，以及登录、支付和下单，仍须由人确认。14 天是计费豁免期，不是永久免费。本文是评估建议稿，不是团队实测。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>2026 年 12 月 3 日，<a target="_blank" rel="noopener" href="https://www.bbtnews.com.cn/2026/1203/613003.shtml">北京商报</a> 与 <a target="_blank" rel="noopener" href="https://www.cnr.cn/mspd/jrhm/20261203/t20261203_527891413.shtml">央广网</a> 均报道：豆包工作宣布向企业客户正式开放「AI同事」功能，企业可在飞书中创建团队共用的 AI 智能体，以独立身份参与协作、执行任务；企业客户开通后可获赠 14 天免费试用额度。两篇都写到，该功能由今年 9 月发布的「豆包工作伙伴」升级更名而来。央广网页面标注发布时间为 <strong>2026-12-03 17:30:53</strong>（未另标时区，按国内媒体惯例理解为北京时间，Asia&#x2F;Shanghai）。</p>
+<p>先把产品和口径分开。这里说的是飞书里的豆包工作「AI同事」，不是 Grok Bot，也不是 Grok Build。对大约 5 人的大前端团队，这条消息很容易被听成：进全部飞书群、打开全部文档协作，再把发布说明和线上变更也交给它。官方帮助中心并没有这样写。判断可以先写清楚：<strong>先划定它能进哪些飞书群、能改哪些文档；同步、纪要和初稿可以先交给它；发布说明、线上变更，以及涉及登录、支付和下单的步骤，仍须由人确认。</strong> 14 天也不是永久免费。按截至 2026-12-04 的<a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/071094041699-quota-rules">额度说明</a>，官方写的是「14 天计费豁免期」，并不是长期免费用。</p>
+<p>本文依据截至 <strong>2026-12-04</strong> 的<a target="_blank" rel="noopener" href="https://www.bbtnews.com.cn/2026/1203/613003.shtml">北京商报报道</a>、<a target="_blank" rel="noopener" href="https://www.cnr.cn/mspd/jrhm/20261203/t20261203_527891413.shtml">央广网报道</a>，以及豆包工作帮助中心的<a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/952349175787-ai-coworker-intro">了解 AI 同事</a>、<a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/888793451367-set-ai-coworker-admin">协作范围</a>、<a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/814444107547-ai-coworker-response">飞书协作方式</a>、<a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/947125781365-ai-coworker-in-docs">云文档协作</a>、<a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/256068369953-ai-coworker-privacy-settings">安全隐私</a>和<a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/071094041699-quota-rules">额度说明</a>整理。结合海星出游（北京智旅星途科技有限公司）大前端负责的核心场景——AI 对话、行程编辑、酒店与景区详情，以及 H5、Flutter 与 Native 混合的客户端——给出权限边界和试用建议。<strong>这不是已经落地的内部方案，也不包含未公开的权限策略或团队实测数据。</strong></p>
+<span id="more"></span>
+
+<p><img src="/images/doubao-ai-colleague-hero.jpg" alt="封面:先划定群和文档权限，发布和下单仍须人确认"></p>
+<p><em>概念配图：左侧是可先交给「AI同事」的同步、纪要和初稿；右侧是仍须由人确认的发布说明、线上变更，以及登录、支付和下单。图中卡片和文案为示意，不是产品截图，也不表示要一次性开放全部飞书协作。</em></p>
+<h2 id="先按官方口径看能力，报道多写的部分单独标注"><a href="#先按官方口径看能力，报道多写的部分单独标注" class="headerlink" title="先按官方口径看能力，报道多写的部分单独标注"></a>先按官方口径看能力，报道多写的部分单独标注</h2><p>截至 2026-12-04，<a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/952349175787-ai-coworker-intro">了解 AI 同事</a>（更新于 2026-12-02）把「AI同事」分成两类，这是新闻稿里没有展开、但评估时必须先分清的一点：</p>
+<ul>
+<li><strong>团队成员：</strong> 面向团队、业务或项目，官方写明可 7×24 小时在线；可以加入群聊、参加会议，操作文档、多维表格和日历，主动跟进并推动工作。可协作范围内的同事都可以布置任务。协作入口包括飞书私聊、群聊、会议和云文档。</li>
+<li><strong>个人助理：</strong> 面向个人。官方写明主要在飞书私聊里交办任务、验收结果，也可以在云文档和多维表格里 @ 它；<strong>不支持加入群聊或会议</strong>。它在授权范围内以创建者的身份办事，和「团队共用、独立组织身份」不是同一条路径。</li>
+</ul>
+<p>5 人前端团队如果是要共用一个协作对象，去整理同步、纪要和初稿，官方口径里更接近「团队成员」，而不是给每个人先开一个「个人助理」。群聊和云文档协作还要求飞书 <strong>V8.2 及以上</strong>，见<a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/176707751345-ai-coworker-in-chats">群聊协作</a>和<a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/947125781365-ai-coworker-in-docs">云文档协作</a>。官方举例也明确写到：可以在群里让它汇总本周已确认事项和未解决问题，或根据群聊内容生成项目周报、表格、多维表格和演示文稿；编辑已有文档前，需要先给它阅读或编辑权限。</p>
+<p>北京商报和央广网都写了跨群沟通，以及生成、修改文档、表格、演示文稿；也都写到，经授权后可接入制造执行系统（MES）、客户关系管理系统（CRM）等，完成数据查询和表单填报。这些点和官方并不冲突，但边界要以官方为准。<a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/516785454723-ai-coworker-plugins-skills">插件和技能</a>写明，插件用于在授权范围内查询或操作外部系统数据，并以查询 CRM、按规范生成文档作为例子；可用范围会随功能迭代调整，且可按群配置只读或读写凭证。MES、企业自研系统、单据制作和状态更新，是报道补充的表述，其中「企业自研系统」「单据制作和状态更新」只出现在央广网，不宜直接写成官方已列明的默认能力。</p>
+<p>央广网比北京商报多写了几项：图片、视频和网页的生成与修改；安排日程、参加会议、处理审批、收发企业邮件；以及「国内首个拥有独立身份和权限的团队智能体」。其中，参加会议、操作日历，官方介绍页已经写明；<a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/986365180939-ai-coworker-as-approver">将 AI 同事配置为审批人</a>也确实存在，而且写明可按规则直接审批低风险单据，或把高风险、高优先级单据转交人工。图片、视频、网页，以及收发企业邮件，截至 2026-12-04 查阅的官方介绍和协作文档里没有写成内置能力，文中只作为央广网表述，不当作已经核对过的默认功能。「国内首个」是报道口径，不是评估依据。央广网还称，已有包括康师傅、元气森林、博世中国在内的千余家企业接入，并列举了智己汽车、博世某研发团队、认养一头牛等案例和效果数字；这些都是报道口径，不是团队核实过的接入规模或实测结果。</p>
+<h2 id="企业能管权限，并不等于它不能自主执行"><a href="#企业能管权限，并不等于它不能自主执行" class="headerlink" title="企业能管权限，并不等于它不能自主执行"></a>企业能管权限，并不等于它不能自主执行</h2><p>北京商报和央广网都写：企业可统一管理其权限、协作范围与用量，对敏感信息进行隔离，并设置额度上限、关键操作由负责人确认。这句话要拆开看，不要听成「Agent 不能自己执行」。</p>
+<p>官方把可配置项写得更具体。按<a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/888793451367-set-ai-coworker-admin">协作范围</a>，团队成员类型可以指定「企业全员」或「指定范围」，并分别设置谁可以搜索到它、与它单聊、将它加入群，以及是否允许成员申请加入、是否允许应用把它拉进群。值得单独记住的一句是：<strong>如果它已经在某个群里，该群成员无需加入协作范围，也可以直接在这个群里和它协作。</strong> 真正的第一道闸，是它进哪些群，而不是进群之后再逐条授权。</p>
+<p>文档权限是第二条闸。按<a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/947125781365-ai-coworker-in-docs">云文档协作</a>，阅读权限可以在 @ 时授予；编辑或管理权限要在文档分享里单独邀请。它不能因为进了群，就自动获得全部云文档的编辑权。群聊协作文档还写明：任务方向有误时可以用 <code>/stop</code> 停止当前任务，<strong>但不会撤销此前已完成的操作</strong>。这正是发布说明和交易相关文档不能先给编辑权的原因之一。</p>
+<p>通知和隔离也可以分开设。按<a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/814444107547-ai-coworker-response">飞书协作方式</a>，默认回复方式可以设为「仅 @ 时回复」或「智能回复」，单个群还可以设成静默或始终回复；官方默认在话题中回复，以减少主会话打扰，并且默认不响应 @所有人和其他机器人消息。群信息隔离和静默不是一回事：静默只控制它是否在群里回复，隔离才限制跨群引用和写入团队记忆。已有群的隔离设置不会因为改了「新群默认值」而自动生效，需要在群聊列表里单独调整。<a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/256068369953-ai-coworker-privacy-settings">安全隐私</a>还提供安全指令，以及是否允许它在外部群发消息、在外部会议发言；平台默认不允许向外部披露内部组织架构信息。</p>
+<p><a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/972158235513-manage-ai-coworkers">企业管理后台的创建权限</a>更新于 2026-12-03，但正文标明「功能内测中」，且集中权限管理被写成高级功能，需订购指定用量套餐或订阅后才能使用。其中，加入已有部门的团队成员默认所有成员都不可创建，创建后默认需经直属上级和部门负责人审批才能加入组织；「不加入已有部门的团队成员」则处于小范围内测，默认人人可创建。这些审批点可以对上报道里的「关键操作由负责人确认」，但官方并没有把它写成一把总开关。相反，<a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/071094041699-quota-rules">额度说明</a>明确写了「豆包工作 AI 同事自主执行的任务暂不计费」。可见官方承认存在自主执行，只是计费规则不同；团队要限制的，是它被授权去执行哪些事。</p>
+<h2 id="14-天是计费豁免期，不是长期免费"><a href="#14-天是计费豁免期，不是长期免费" class="headerlink" title="14 天是计费豁免期，不是长期免费"></a>14 天是计费豁免期，不是长期免费</h2><p>北京商报和央广网的表述都是「企业客户开通后可获赠 14 天免费试用额度」。官方额度说明更精确，评估时以官方为准：</p>
+<ul>
+<li>2026 年 11 月 16 日起，以单次任务为单位，按 Token 用量计费。</li>
+<li><strong>仅对成员主动发起的任务计费；自主执行的任务暂不计费。</strong></li>
+<li>已创建并使用该功能的企业享有 14 天计费豁免期，豁免期结束后开始计费。</li>
+<li>2026 年 11 月 16 日及之前首次创建并使用的企业：豁免期自 2026 年 11 月 16 日起算，2026 年 11 月 30 日开始计费。</li>
+<li>2026 年 11 月 16 日之后首次创建并使用的企业：豁免期自创建首个豆包工作 AI 同事当日起算，为期 14 天。</li>
+<li>仅可消耗共享额度，不支持消耗豆包团队订阅（标准套餐）中的席位自带额度。</li>
+</ul>
+<p>也就是说，14 天对应的是计费豁免，不是功能永久免费，更不是用量没有上限。官方还提供用量趋势、按用户统计和消耗记录，企业管理后台也可以查看并设置限额。具体多少钱、哪种套餐适合 5 人团队，要以<a target="_blank" rel="noopener" href="https://www.doubao.com/work/pricing">定价页</a>和租户里实际开通的权益为准，本文不引用未完整核对的价格数字。试用阶段就把用量上限和共享额度来源看清楚，避免把豁免期当成可以先放开所有群、所有文档的理由。</p>
+<h2 id="同步、纪要、初稿可以先交；不要进全部群，也不要把每次草稿都广播"><a href="#同步、纪要、初稿可以先交；不要进全部群，也不要把每次草稿都广播" class="headerlink" title="同步、纪要、初稿可以先交；不要进全部群，也不要把每次草稿都广播"></a>同步、纪要、初稿可以先交；不要进全部群，也不要把每次草稿都广播</h2><p>结合海星出游大前端日常在飞书里协作的方式，先交给「AI同事」的，应是整理类、可撤回、不直接面对线上用户的文本，而不是变更本身。这是评估建议，不是团队已经这样用的记录。</p>
+<p>适合先试的，是这些事：把前端小群里本周已确认的 H5、Flutter、Native 事项和未解决问题汇总成同步稿；把行程编辑、酒店与景区详情相关的讨论整理成纪要初稿；在单独的草稿文档里，根据已有材料写一版需求说明或周报初稿。官方群聊协作和云文档协作说明里的例子，本来就是汇总已确认事项、生成项目周报和演示文稿。这些产出都应该先回到草稿文档或话题里，由人改完再往正式文档或更大的群里发。</p>
+<p>通知噪音是这条建议里必须写进去的约束：前端协作本身就不希望无谓增加飞书通知。按官方已提供的设置，评估阶段更稳妥的做法是：默认「仅 @ 时回复」，默认在话题中回复，先关闭入群打招呼，也不要一上来就向协作范围内所有人发送自我介绍卡片；不要把回复方式设成「始终回复」，也不要先打开「智能回复」让它自行判断何时插入。更不要把它拉进全员群或外部群去「顺便同步」。每次草稿都在群主会话里广播一次，比不用它更吵。</p>
+<p><img src="/images/doubao-ai-colleague-task-boundary.jpg" alt="概念图:同步纪要初稿可先交，发布和下单仍须人确认"></p>
+<p><em>概念配图：左侧是可先交给「AI同事」的会议同步、纪要初稿和需求整理；右侧是仍须由人确认的发布说明、线上变更，以及登录、支付和下单。底部提示不要把每次草稿都广播到群里。图中分区为评估示意，不是产品截图，也不是已经落地的工作流。</em></p>
+<h2 id="发布说明、线上变更、登录支付下单，继续由人确认"><a href="#发布说明、线上变更、登录支付下单，继续由人确认" class="headerlink" title="发布说明、线上变更、登录支付下单，继续由人确认"></a>发布说明、线上变更、登录支付下单，继续由人确认</h2><p>发布说明和线上变更可以直接被业务和客户看到，不能只因为「它会写文档」就交给它定稿或直接改正式页。评估建议是：可以让它在草稿文件夹里根据已确认事实整理一版发布说明初稿，但正式发布说明、变更清单和上线单仍由人确认后发出；也不要把它加到发布群里自动回复。涉及登录、支付和下单的步骤，更应继续留在正式 App 和既有发布流程里由人确认。海星出游的客户端是 H5、Flutter 与 Native 混合，这些步骤一旦写错或被误执行，影响的是真实用户，而不是一页内部草稿。</p>
+<p>这条边界不是在说产品「不能」做这些事。官方已经写了自主执行、插件接入和审批人能力；如果有人把它配成审批人，它甚至可以按规则直接通过低风险单据。正因为如此，评估阶段不要给它正式发布文档的编辑权，不要把它设为发布、支付或下单相关审批的审批人，也不要为了「先试试」就授权连接订单、支付或生产环境的业务系统。CRM、MES 这类接入，报道和官方都强调要先授权；对前端团队来说，第一次试用不必从这里开始。<code>/stop</code> 只能停下当前任务，不能撤销已经改掉的文档或已经发出的消息，所以关键操作必须事先不授予，而不是出了问题再停。</p>
+<h2 id="5-人团队先划定它能进哪些群、能改哪些文档"><a href="#5-人团队先划定它能进哪些群、能改哪些文档" class="headerlink" title="5 人团队先划定它能进哪些群、能改哪些文档"></a>5 人团队先划定它能进哪些群、能改哪些文档</h2><p>权限可以按「人、群、文档、用量」四层来划，全部都是评估建议，不是已经在海星出游落地的配置。</p>
+<p>人这一层，把可协作范围设成「指定范围」，只加这大约 5 位前端成员，而不是企业全员。申请加入协作范围可以先关掉，或保留给直属上级审批；「允许应用拉 AI 同事入群」建议先不要打开。如果租户已经开通企业管理后台的相关能力，创建「加入已有部门的团队成员」时走入职审批，比使用仍在小范围内测的「不加入已有部门」路径更可控。需要再核的是：集中权限管理仍标明内测，且可能要求特定订阅，不能默认每家企业当前都能在管理后台看到全部开关。</p>
+<p>群这一层，只先加入前端内部小群，或单独拉一个评估用的协作群。全员群、跨部门大群，以及有外部成员的群，先不加入。官方写得很清楚：进群后，群成员无需再授权就可以直接交办；外部群里它默认只在被 @ 时回复，且不会带入内部群或私聊上下文，但仍建议把外部群发送消息管控打开，需要隔离的群同时设成静默和群信息隔离。已经误加入的群，要在群聊列表里单独改，不能指望只改新群默认值。</p>
+<p>文档这一层，只给草稿目录编辑权，例如会议纪要初稿、周报草稿、需求整理稿。发布说明、线上变更单，以及涉及登录、支付、下单、凭证或用户数据的文档，不授予编辑权，必要时连阅读权也不先开。敏感信息隔离不只是一个宣传句：群信息隔离、安全指令、外部群发言管控，以及按群使用只读凭证，都是官方已经写出的工具。用量这一层，在豁免期结束前就设好上限，并看清它只能消耗共享额度。</p>
+<p><img src="/images/doubao-ai-colleague-scope-map.jpg" alt="概念图:5 人前端团队先划定群和文档权限"></p>
+<p><em>概念配图：左侧是可先加入的前端小群，以及建议先不加入的全员群、外部群；右侧是可给编辑权的草稿文档，以及不开放编辑的发布与交易文档。底部是指定协作范围、用量上限和敏感信息隔离。图中分区为评估示意，不是产品截图，也不是租户里的实际权限界面。</em></p>
+<p>对海星出游的大前端来说，这几天先交一份群和文档权限清单，再在小范围里试同步、纪要和初稿，而不是把「AI同事进了飞书」写成一次全面铺开协作。发布说明、线上变更，以及登录、支付和下单，仍须由人确认。</p>
+<p><strong>孙升隆（SSLoong）</strong>，devloong.com，技术负责人。本文依据截至 2026-12-04 的北京商报、央广网报道和豆包工作官方帮助中心整理，是面向出行客户端大前端的评估建议，不是海星出游已经落地的方案，也不是对豆包工作「AI同事」的团队实测。如官方原文与本文有出入，以官方文本为准。</p>
+<h2 id="核验链接（发布前请再次确认）"><a href="#核验链接（发布前请再次确认）" class="headerlink" title="核验链接（发布前请再次确认）"></a>核验链接（发布前请再次确认）</h2><p>以下链接核对日期：<strong>2026-12-04</strong></p>
+<ol>
+<li><a target="_blank" rel="noopener" href="https://www.bbtnews.com.cn/2026/1203/613003.shtml">豆包工作向企业开放“AI同事”功能（北京商报，2026-12-03；所见为短讯，发布前请再打开原页确认）</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.cnr.cn/mspd/jrhm/20261203/t20261203_527891413.shtml">豆包工作“AI同事”正式向企业开放，千余家企业已接入（央广网，页面标注 2026-12-03 17:30:53）</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/952349175787-ai-coworker-intro">了解 AI 同事（豆包工作帮助中心，更新于 2026-12-02）</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/492461989114-ai-coworker-admin-console">使用 AI 同事的管理后台（更新于 2026-12-02）</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/888793451367-set-ai-coworker-admin">为 AI 同事配置管理员和协作范围（更新于 2026-12-02）</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/814444107547-ai-coworker-response">为 AI 同事配置飞书协作方式（更新于 2026-12-02）</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/176707751345-ai-coworker-in-chats">在群聊中与 AI 同事协作（更新于 2026-12-02，飞书 V8.2+）</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/947125781365-ai-coworker-in-docs">在云文档中与 AI 同事协作（更新于 2026-12-02，飞书 V8.2+）</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/256068369953-ai-coworker-privacy-settings">管理 AI 同事的安全隐私设置（更新于 2026-12-02）</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/516785454723-ai-coworker-plugins-skills">管理 AI 同事的插件和技能（更新于 2026-12-02）</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/986365180939-ai-coworker-as-approver">将 AI 同事配置为审批人（更新于 2026-12-02）</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/972158235513-manage-ai-coworkers">配置 AI 同事创建权限进行集中管理（更新于 2026-12-03，正文标明功能内测中）</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.doubao.com/work/docs/zh-cn/articles/071094041699-quota-rules">豆包团队订阅、企业订阅额度使用说明（更新于 2026-12-02，含 14 天计费豁免期）</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.doubao.com/work/pricing">豆包工作定价</a></li>
+<li><a target="_blank" rel="noopener" href="https://huoban.doubao.com/">豆包工作 AI 同事产品页</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.feishu.cn/landing/feishu_aily_2026">飞书「豆包工作 AI 同事」落地页（当前主要是体验申请表）</a></li>
+</ol>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/%E5%A4%A7%E5%89%8D%E7%AB%AF/" rel="tag"># 大前端</a>
+              <a href="/tags/%E8%B1%86%E5%8C%85%E5%B7%A5%E4%BD%9C/" rel="tag"># 豆包工作</a>
+              <a href="/tags/AI%E5%90%8C%E4%BA%8B/" rel="tag"># AI同事</a>
+              <a href="/tags/%E9%A3%9E%E4%B9%A6/" rel="tag"># 飞书</a>
+              <a href="/tags/%E6%9D%83%E9%99%90/" rel="tag"># 权限</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/03/GPT-6%20%E5%9B%9E%E5%88%B0%20Grok%20Build%EF%BC%9A%E6%A8%A1%E5%9E%8B%E5%8F%AF%E6%8C%89%E5%AE%98%E6%96%B9%E5%AE%9A%E4%BD%8D%E5%88%86%E6%B5%81%E8%AF%84%E4%BC%B0%EF%BC%8C12%20%E6%9C%88%207%20%E6%97%A5%E5%89%8D%E5%BF%85%E9%A1%BB%E6%94%B9%E7%9A%84%E4%BB%8D%E6%98%AF%E6%8F%90%E5%8F%8A/" rel="prev" title="GPT-6 回到 Grok Build：模型可按官方定位分流评估，12 月 7 日前必须改的仍是提及">
+                  <i class="fa fa-angle-left"></i> GPT-6 回到 Grok Build：模型可按官方定位分流评估，12 月 7 日前必须改的仍是提及
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/04/Cursor%20%E5%B9%B6%E5%85%A5%20Grok%20Build%EF%BC%9A12%20%E6%9C%88%207%20%E6%97%A5%E8%B5%B7%E7%94%A8%20@Build%EF%BC%8C%E6%97%A7%E5%A5%97%E9%A4%90%E4%B8%8D%E5%BF%85%E4%B8%BA%E6%94%B9%E5%90%8D%E8%80%8C%E5%88%87%E8%B5%B0/" rel="next" title="Cursor 并入 Grok Build：12 月 7 日起用 @Build，旧套餐不必为改名而切走">
+                  Cursor 并入 Grok Build：12 月 7 日起用 @Build，旧套餐不必为改名而切走 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments gitalk-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">八块腹肌的孙先生</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/pisces/" rel="noopener" target="_blank">NexT.Pisces</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+  <a role="button" class="book-mark-link book-mark-link-fixed"></a>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.css" integrity="sha256-AJnUHL7dBv6PGaeyPQJcgQPDjt/Hn/PvYZde1iqfp8U=" crossorigin="anonymous">
+
+<script class="next-config" data-name="gitalk" type="application/json">{"enable":true,"github_id":"SSLoong","repo":"blog-comments","client_id":"Ov23liv7PxlsFOW0hJb5","client_secret":"a01e6c6817e6a0c9b0025a23dff6b69f940e1d29","admin_user":"SSLoong","distraction_free_mode":true,"proxy":"https://cors-anywhere.azm.workers.dev/https://github.com/login/oauth/access_token","language":"zh-CN","body":null,"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.min.js","integrity":"sha256-MVK9MGD/XJaGyIghSVrONSnoXoGh3IFxLw0zfvzpxR4="},"path_md5":"900e1bc061c4ab74218c61fcfe331225"}</script>
+<script src="/js/third-party/comments/gitalk.js" defer></script>
+
+<script src="/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05"></script><script>L2Dwidget.init({"pluginRootPath":"live2dw/","pluginJsPath":"lib/","pluginModelPath":"assets/","tagMode":false,"model":{"jsonPath":"/live2dw/assets/wanko.model.json"},"display":{"position":"right","width":150,"height":300},"mobile":{"show":false},"log":false});</script></body>
+</html>

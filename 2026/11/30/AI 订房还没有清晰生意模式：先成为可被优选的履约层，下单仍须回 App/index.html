@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png">
+  <link rel="mask-icon" href="/images/logo-mine.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"devloong.com","root":"/","images":"/images","scheme":"Pisces","darkmode":"auto","version":"8.29.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":"always","style":"mac","show_result":true},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":true,"color":"#fc6423","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"gitalk","storage":true,"lazyload":false,"nav":null,"activeClass":"gitalk"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="Agoda COO 称 AI 订房会冲击行业，但生意模式和商务条件还没人知道。出行客户端不必等商业条款先定，而应先做成可被 Agent 调用的履约层：查询和比价可以开放，下单、支付、改签和取消必须回到正式 App 由用户确认，再用稳定性、幂等和可观测性争取被优选。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI 订房还没有清晰生意模式：先成为可被优选的履约层，下单仍须回 App">
+<meta property="og:url" content="https://devloong.com/2026/11/30/AI%20%E8%AE%A2%E6%88%BF%E8%BF%98%E6%B2%A1%E6%9C%89%E6%B8%85%E6%99%B0%E7%94%9F%E6%84%8F%E6%A8%A1%E5%BC%8F%EF%BC%9A%E5%85%88%E6%88%90%E4%B8%BA%E5%8F%AF%E8%A2%AB%E4%BC%98%E9%80%89%E7%9A%84%E5%B1%A5%E7%BA%A6%E5%B1%82%EF%BC%8C%E4%B8%8B%E5%8D%95%E4%BB%8D%E9%A1%BB%E5%9B%9E%20App/index.html">
+<meta property="og:site_name" content="Loong&#39;s Blog">
+<meta property="og:description" content="Agoda COO 称 AI 订房会冲击行业，但生意模式和商务条件还没人知道。出行客户端不必等商业条款先定，而应先做成可被 Agent 调用的履约层：查询和比价可以开放，下单、支付、改签和取消必须回到正式 App 由用户确认，再用稳定性、幂等和可观测性争取被优选。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://devloong.com/images/agoda-ai-booking-hero.jpg">
+<meta property="og:image" content="https://devloong.com/images/agoda-ai-booking-boundary.jpg">
+<meta property="og:image" content="https://devloong.com/images/agoda-ai-booking-fulfillment.jpg">
+<meta property="article:published_time" content="2026-11-30T02:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-06T08:43:53.325Z">
+<meta property="article:author" content="八块腹肌的孙先生">
+<meta property="article:tag" content="AI Agent">
+<meta property="article:tag" content="Agoda">
+<meta property="article:tag" content="Meta Muse">
+<meta property="article:tag" content="出行客户端">
+<meta property="article:tag" content="履约层">
+<meta property="article:tag" content="技术负责人">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://devloong.com/images/agoda-ai-booking-hero.jpg">
+
+
+<link rel="canonical" href="https://devloong.com/2026/11/30/AI%20%E8%AE%A2%E6%88%BF%E8%BF%98%E6%B2%A1%E6%9C%89%E6%B8%85%E6%99%B0%E7%94%9F%E6%84%8F%E6%A8%A1%E5%BC%8F%EF%BC%9A%E5%85%88%E6%88%90%E4%B8%BA%E5%8F%AF%E8%A2%AB%E4%BC%98%E9%80%89%E7%9A%84%E5%B1%A5%E7%BA%A6%E5%B1%82%EF%BC%8C%E4%B8%8B%E5%8D%95%E4%BB%8D%E9%A1%BB%E5%9B%9E%20App/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://devloong.com/2026/11/30/AI%20%E8%AE%A2%E6%88%BF%E8%BF%98%E6%B2%A1%E6%9C%89%E6%B8%85%E6%99%B0%E7%94%9F%E6%84%8F%E6%A8%A1%E5%BC%8F%EF%BC%9A%E5%85%88%E6%88%90%E4%B8%BA%E5%8F%AF%E8%A2%AB%E4%BC%98%E9%80%89%E7%9A%84%E5%B1%A5%E7%BA%A6%E5%B1%82%EF%BC%8C%E4%B8%8B%E5%8D%95%E4%BB%8D%E9%A1%BB%E5%9B%9E%20App/","path":"2026/11/30/AI 订房还没有清晰生意模式：先成为可被优选的履约层，下单仍须回 App/","title":"AI 订房还没有清晰生意模式：先成为可被优选的履约层，下单仍须回 App"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>AI 订房还没有清晰生意模式：先成为可被优选的履约层，下单仍须回 App | Loong's Blog</title>
+  
+
+
+
+
+
+
+
+
+  
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/bookmark.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Loong's Blog</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%88%E5%88%86%E6%B8%85%E5%9B%9B%E5%B1%82%EF%BC%9A%E4%BA%A7%E5%93%81%E8%83%BD%E5%8A%9B%E3%80%81Agent-%E8%83%BD%E5%8A%9B%E3%80%81%E9%BB%98%E8%AE%A4%E6%9D%83%E9%99%90%E3%80%81%E5%95%86%E5%8A%A1%E6%9D%A1%E4%BB%B6%E4%B8%8D%E8%83%BD%E6%B7%B7"><span class="nav-number">1.</span> <span class="nav-text">先分清四层：产品能力、Agent 能力、默认权限、商务条件不能混</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%93%AA%E4%BA%9B%E6%9F%A5%E8%AF%A2%E5%92%8C%E6%AF%94%E4%BB%B7%E5%8F%AF%E4%BB%A5%E5%BC%80%E6%94%BE%E7%BB%99-Agent"><span class="nav-number">2.</span> <span class="nav-text">哪些查询和比价可以开放给 Agent</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%8B%E5%8D%95%E3%80%81%E6%94%AF%E4%BB%98%E3%80%81%E6%94%B9%E7%AD%BE%E3%80%81%E5%8F%96%E6%B6%88%E5%BF%85%E9%A1%BB%E5%9B%9E%E5%88%B0%E6%AD%A3%E5%BC%8F-App-%E7%A1%AE%E8%AE%A4"><span class="nav-number">3.</span> <span class="nav-text">下单、支付、改签、取消必须回到正式 App 确认</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%80%8E%E6%A0%B7%E6%8A%8A%E7%A8%B3%E5%AE%9A%E6%80%A7%E3%80%81%E5%B9%82%E7%AD%89%E5%92%8C%E5%8F%AF%E8%A7%82%E6%B5%8B%E6%80%A7%E5%81%9A%E6%88%90%E5%8F%AF%E8%A2%AB%E4%BC%98%E9%80%89%E7%9A%84%E5%B1%A5%E7%BA%A6%E5%B1%82"><span class="nav-number">4.</span> <span class="nav-text">怎样把稳定性、幂等和可观测性做成可被优选的履约层</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%BB%99%E6%B7%B7%E5%90%88%E5%AE%A2%E6%88%B7%E7%AB%AF%E7%9A%84%E8%90%BD%E5%9C%B0%E9%A1%BA%E5%BA%8F"><span class="nav-number">5.</span> <span class="nav-text">给混合客户端的落地顺序</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-number">6.</span> <span class="nav-text">小结</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%A0%B8%E9%AA%8C%E9%93%BE%E6%8E%A5%EF%BC%88%E5%8F%91%E5%B8%83%E5%89%8D%E8%AF%B7%E5%86%8D%E6%AC%A1%E7%A1%AE%E8%AE%A4%EF%BC%89"><span class="nav-number">7.</span> <span class="nav-text">核验链接（发布前请再次确认）</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="八块腹肌的孙先生"
+      src="/images/icon.jpeg">
+  <p class="site-author-name" itemprop="name">八块腹肌的孙先生</p>
+  <div class="site-description" itemprop="description">永远相信，美好的事情即将发生</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">32</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">7</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">107</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/SSLoong" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;SSLoong" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://weibo.com/u/5043118685" title="Weibo → https:&#x2F;&#x2F;weibo.com&#x2F;u&#x2F;5043118685" rel="noopener me" target="_blank"><i class="fab fa-weibo fa-fw"></i>Weibo</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://devloong.com/2026/11/30/AI%20%E8%AE%A2%E6%88%BF%E8%BF%98%E6%B2%A1%E6%9C%89%E6%B8%85%E6%99%B0%E7%94%9F%E6%84%8F%E6%A8%A1%E5%BC%8F%EF%BC%9A%E5%85%88%E6%88%90%E4%B8%BA%E5%8F%AF%E8%A2%AB%E4%BC%98%E9%80%89%E7%9A%84%E5%B1%A5%E7%BA%A6%E5%B1%82%EF%BC%8C%E4%B8%8B%E5%8D%95%E4%BB%8D%E9%A1%BB%E5%9B%9E%20App/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/icon.jpeg">
+      <meta itemprop="name" content="八块腹肌的孙先生">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Loong's Blog">
+      <meta itemprop="description" content="永远相信，美好的事情即将发生">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="AI 订房还没有清晰生意模式：先成为可被优选的履约层，下单仍须回 App | Loong's Blog">
+      <meta itemprop="description" content="Agoda COO 称 AI 订房会冲击行业，但生意模式和商务条件还没人知道。出行客户端不必等商业条款先定，而应先做成可被 Agent 调用的履约层：查询和比价可以开放，下单、支付、改签和取消必须回到正式 App 由用户确认，再用稳定性、幂等和可观测性争取被优选。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          AI 订房还没有清晰生意模式：先成为可被优选的履约层，下单仍须回 App
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-11-30 10:00:00" itemprop="dateCreated datePublished" datetime="2026-11-30T10:00:00+08:00">2026-11-30</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-06 16:43:53" itemprop="dateModified" datetime="2026-12-06T16:43:53+08:00">2026-12-06</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/AI%E7%BC%96%E7%A8%8B/" itemprop="url" rel="index"><span itemprop="name">AI编程</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+            <div class="post-description">Agoda COO 称 AI 订房会冲击行业，但生意模式和商务条件还没人知道。出行客户端不必等商业条款先定，而应先做成可被 Agent 调用的履约层：查询和比价可以开放，下单、支付、改签和取消必须回到正式 App 由用户确认，再用稳定性、幂等和可观测性争取被优选。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>上周四（2026 年 11 月 26 日），Agoda 首席运营官 Ittai Chorev 在曼谷的媒体圆桌会上说，AI 预订「definitely disruptive to our industry」（肯定会冲击我们这个行业），但「in terms of how the business model or commercials will look, nobody knows」（商业模式或商务条件会是什么样，还没人知道）。眼下这反而对 Agoda 有利：AI 平台仍「in the growth stage, so everything is free, which is great for us」（处在增长阶段，所以现在都是免费的，这对我们有利）。见 <a target="_blank" rel="noopener" href="https://skift.com/2026/11/27/agodas-coo-on-ai-booking-nobody-knows-the-business-model-yet/">Agoda’s COO on AI Booking: ‘Nobody Knows’ the Business Model Yet</a>。<a target="_blank" rel="noopener" href="https://travelwiredaily.com/article/2026-11-28-agodas-coo-on-ai-booking-nobody-knows-th/">TravelWire Daily 对同一话题的转述</a> 也依据这篇 Skift 报道做了综述，本文事实以 Skift 原文和 Agoda 官方通稿为准。</p>
+<p>生意模式还没人知道，不等于出行客户端可以空等商务条款。Agoda 的应对是先成为 AI Agent 愿意调用的供应商。据 Skift 报道，Chorev 的判断是：Agent 会按技术接入的质量和速度来选择供应商。对海星出游（北京智旅星途科技有限公司）这样的出行产品来说，大前端更该先问另一件事：<strong>怎样先做成一层可被 Agent 调用、也经得起优选的履约层。</strong> 查询和比价可以开放；下单、支付、改签和取消必须回到正式 App，由用户确认。这和此前「Agent 能做什么、哪些必须回 App 确认」是同一条线的落地，不是再开一条新话题。</p>
+<p>本文依据截至 <strong>2026-11-30</strong> 的公开报道整理，结合海星出游大前端负责的核心场景——AI 对话、行程编辑、酒店与景区详情，以及 H5、Flutter 与 Native 混合的客户端形态——给出架构与边界建议。<strong>这不是已经上线的内部方案，也不涉及未公开的接口、流量或商务细节。</strong></p>
+<p><img src="/images/agoda-ai-booking-hero.jpg" alt="封面:Agent 可调用履约层，确认仍落在正式 App"></p>
+<p><em>概念配图：Agent 可以打到履约层，但最终确认仍落在正式客户端。</em></p>
+<span id="more"></span>
+
+<h2 id="先分清四层：产品能力、Agent-能力、默认权限、商务条件不能混"><a href="#先分清四层：产品能力、Agent-能力、默认权限、商务条件不能混" class="headerlink" title="先分清四层：产品能力、Agent 能力、默认权限、商务条件不能混"></a>先分清四层：产品能力、Agent 能力、默认权限、商务条件不能混</h2><p>把「Agent 能订房」听成「Agent 可以在对话里直接完成支付」，是把四层边界搅在一起。Agoda 这次表态，正好把这四层拆开。</p>
+<p><strong>第一层是产品 &#x2F; 模型能力。</strong> Skift 写到，Meta 的 Muse 是一个可以代用户搜索并预订的 AI Agent；Agoda 是亚洲较早接入 Muse 的旅行合作伙伴之一。据 Skift 对同一篇报道的摘要，Agoda 还在做自己的助手，并把价格和酒店名接到与下单同一套实时库存，同时把 ChatGPT 和 Gemini 视为机会而非威胁。能力上，Agent 已经可以参与发现、比价甚至起草预订，不该再被看成只能聊天的入口。</p>
+<p><strong>第二层是 Agent 实际接得住的能力。</strong> Agoda <a target="_blank" rel="noopener" href="https://www.agoda.com/press/agoda-becomes-first-travel-platform-regionally-to-seamlessly-connect-with-metas-muse/">10 月的官方通稿</a> 写明：connector 把 Agoda 自己的 AI 旅行助手接到 Muse，用户可以在 Muse 里发现目的地、预订酒店、管理行程。通稿称自己是该地区首个上线 Muse connector 的旅行平台，并向新加坡和日本的 Muse 用户开放，入口是 iOS &#x2F; Android 上的 Muse 应用以及 muse.ai。Skift 在 <a target="_blank" rel="noopener" href="https://skift.com/2026/10/28/agoda-plugs-into-metas-muse-in-singapore-and-japan/">10 月 28 日的报道</a> 中也确认了这两个市场上线。<strong>「能搜、能订、能管行程」是 connector 暴露出来的能力，不等于这些动作都该在对话里静默完成。</strong></p>
+<p><strong>第三层是默认权限与审批。</strong> 同一份 Agoda 通稿里，Meta 新加坡董事总经理 Nicole Tan 说：「You choose what it can access and approve actions before they happen.」（你选择它能访问什么，并在动作发生前批准。）即便产品宣传是「代用户预订」，默认权限仍然把访问授权和动作批准留给用户。出行客户端如果把下单、支付、改签、取消做成 Agent 可直接执行的写操作，就是把第三层误写成了第二层。</p>
+<p><strong>第四层是商务与计费。</strong> Chorev 已经说了，商业模式和商务条件还没人知道；眼下 AI 平台仍处在增长阶段，接入是免费的。Skift 10 月那篇报道还写到，Agoda 接入 Muse 时双方并未公布商务条款。同一篇 11 月报道的要点中，Booking Holdings CEO Glenn Fogel 在 9 月 Skift Global Forum 上表示，他所看到的最新数据里，AI 推荐流量占 Booking.com 间夜量仍不到 1%。<strong>量还小、条款未定，正是把履约边界钉死的窗口，而不是按某个猜测中的分成模型去改客户端。</strong></p>
+<p>另外要分开写的是评论和原话。Skift 自己的评论（Skift Take）认为，Agoda 想像赢得旅客一样，凭价格、速度和可靠性去赢 Agent 的生意。这是编辑部的概括，不是 Chorev 的原话。Chorev 被 Skift 报道的判断，落在技术接入的质量和速度上。对客户端来说，可执行的含义更接近后者：先把接口做成 Agent 愿意调用、也调用得稳的履约层。</p>
+<p><img src="/images/agoda-ai-booking-boundary.jpg" alt="查询可开放，下单必须回 App 确认"></p>
+<p><em>分层示意：查询、比价和报价可以由 Agent 调用履约接口；下单、支付、改签和取消必须进入正式 App，经过用户确认。H5、Flutter 与 Native 共用同一道确认门。</em></p>
+<h2 id="哪些查询和比价可以开放给-Agent"><a href="#哪些查询和比价可以开放给-Agent" class="headerlink" title="哪些查询和比价可以开放给 Agent"></a>哪些查询和比价可以开放给 Agent</h2><p>先开放只读和可过期的报价，不开放会改库存、会扣款、会形成合同的写操作。结合海星出游的核心场景，适合先交给 Agent 调用的，主要是这几类：</p>
+<ol>
+<li><strong>目的地、酒店、景区的检索与详情。</strong> 这和现有的酒店详情、景区详情是同一类读模型：名称、位置、图文、设施、须知。Agent 需要的是稳定、可机读的结构，而不是再解析一套只为页面排版准备的 HTML。</li>
+<li><strong>可订状态和比价。</strong> 给出日期、人数、房型或票种后的价格与库存快照。比价可以开放，但必须带上币种、税费口径、取消政策摘要、报价编号和失效时间。过期报价不能再被当成可下单价格。</li>
+<li><strong>已授权范围内的行程只读。</strong> 用户明确授权后，Agent 可以读取行程里的酒店、景点和日期，用来继续对话或做方案对比。没有授权，就不应把行程详情当成默认可调用的上下文。</li>
+</ol>
+<p>这里有一条值得直接拿走的实践约束。据 Skift 对 11 月这篇报道的摘要，Agoda 把自己的助手接到与下单同一套实时库存，避免页面上的价格、酒店名和真正下单时用的数据不是同一份。<strong>对开放给 Agent 的查询来说，同样成立：对话里报出的价格，必须和正式 App 详情页、下单页来自同一条履约数据，而不是另做一份「给模型看的摘要价」。</strong></p>
+<p>开放查询时，还要把「能力」和「权限」分开：</p>
+<ul>
+<li>Agent <strong>可以</strong>发起检索、比价、生成报价单，不等于它默认拥有用户的全部行程和历史订单。</li>
+<li>报价是有时效的承诺候选，不是订单。不要在查询接口里悄悄做占房、锁库存，然后让用户在对话里以为已经订上。</li>
+<li>H5、Flutter、Native 如果各自拼一套查询结果，Agent 再走第三条口径，用户一旦回到正式 App，看到的价格和对话里就不一致。混合客户端要先收敛到同一组查询与报价接口。</li>
+</ul>
+<h2 id="下单、支付、改签、取消必须回到正式-App-确认"><a href="#下单、支付、改签、取消必须回到正式-App-确认" class="headerlink" title="下单、支付、改签、取消必须回到正式 App 确认"></a>下单、支付、改签、取消必须回到正式 App 确认</h2><p>下单、支付、改签、取消会改库存、动资金，并形成或变更合同。这四类动作可以在 Agent 侧被<strong>起草</strong>，但不能在对话里被<strong>完成</strong>。即使用户已经在 AI 对话或行程编辑里选定了酒店和日期，正式提交也必须回到官方 App 的确认界面，让用户看清价格、政策、支付方式和变更后果，再亲自确认。</p>
+<p>更具体的边界是：</p>
+<ul>
+<li><strong>下单：</strong> Agent 可以带着有效的 <code>quote_id</code> 拉起正式 App（或统一的确认页），展示房型或票种、入住离店、总价、取消政策。用户确认前，服务端不应生成已支付或已占库存的正式订单。</li>
+<li><strong>支付：</strong> 支付必须走正式 App 的支付链路。不要把支付凭证、快捷扣款或「在对话里确认即扣款」开放给外部 Agent 作为默认能力。即便未来某条渠道允许 Agent 代为发起支付，默认权限也应是关闭的，并且仍要在官方确认页完成授权。</li>
+<li><strong>改签与取消：</strong> 这两类动作常带罚金、退款周期和库存回收。Agent 可以查询变更规则、算出差额，但执行必须回到正式 App，展示规则和金额后再由用户确认。不要让 Agent 直接调用取消或改签接口。</li>
+</ul>
+<p>Meta 自己对 Muse 的表述已经把这道门留在了用户这边：访问要用户选，动作要事先批准。出行客户端没有理由比这更松。对 H5、Flutter、Native 混合的架构来说，关键不是每个端各自做一套「确认一下」，而是<strong>共用同一道确认门</strong>：同一份待确认单、同一组展示字段、同一次确认事件。无论用户从 AI 对话、行程编辑，还是酒店、景区详情进来，最后看到的都应是同一份官方确认，而不是 WebView 里一套规则、Native 里另一套规则。</p>
+<h2 id="怎样把稳定性、幂等和可观测性做成可被优选的履约层"><a href="#怎样把稳定性、幂等和可观测性做成可被优选的履约层" class="headerlink" title="怎样把稳定性、幂等和可观测性做成可被优选的履约层"></a>怎样把稳定性、幂等和可观测性做成可被优选的履约层</h2><p>Chorev 被报道的判断很直接：Agent 会按技术接入的质量和速度来选供应商。商务条款还没定，客户端能先做的，不是去猜分成，而是把履约层做成「调用得快、重试不出错、出了问题能被看见」。</p>
+<p><img src="/images/agoda-ai-booking-fulfillment.jpg" alt="稳定性、幂等和可观测性是可被优选的条件"></p>
+<p><em>概念配图：在生意模式还没人知道的阶段，稳定性、幂等和可观测性，才是履约层被 Agent 优选的条件。</em></p>
+<p><strong>稳定性。</strong> Agent 不像用户会手动再点一次。超时、不稳定的错误码、经常变的字段名，都会让它改选别的供应商，或把过期信息继续告诉用户。开放给 Agent 的查询和报价，应有明确的时延与错误语义：哪些错误可以重试，哪些必须换报价，哪些必须回到正式 App。schema 要稳定，版本要可演进，不能跟着某个页面改版一起改字段。</p>
+<p><strong>幂等。</strong> Agent 常见的行为是超时后重试。查询重试只应得到同一份或更新后的报价，不应旁产生占房；从报价到拉起确认页，必须带幂等键，避免同一意图生成多张待确认单；用户在正式 App 里确认下单、支付、改签、取消时，更要用幂等键保住「只生效一次」。没有幂等，所谓开放给 Agent，就是在放大重复下单的风险。</p>
+<p><strong>可观测性。</strong> 一条从 Agent 进来的请求，至少要能串起：是哪个 Agent 入口、哪次用户授权、哪份 <code>quote_id</code>、有没有进入正式 App、用户是确认还是放弃、最终有没有生成订单或完成支付。H5、Flutter、Native 和 Agent 入口应共用 <code>request_id</code> &#x2F; <code>quote_id</code>，并把「用户确认」做成一等事件。否则出了「对话里是这个价、App 里是那个价」或「取消到底成功没有」，客户端只能各查各的日志，无法对 Agent 侧解释，更谈不上被优选。</p>
+<p>这三件事都不依赖先谈清楚商务分成。它们是履约层本身的质量，也是以后无论和 Muse、ChatGPT、Gemini 还是别的 Agent 对接，都用得上的共同底盘。</p>
+<h2 id="给混合客户端的落地顺序"><a href="#给混合客户端的落地顺序" class="headerlink" title="给混合客户端的落地顺序"></a>给混合客户端的落地顺序</h2><p>如果要按这条线在出行客户端落地，建议按下面的顺序做，而不是一上来就谈「我们要接入某个 Agent」。</p>
+<ol>
+<li><strong>先画能力清单，再画权限清单。</strong> 列出 AI 对话、行程编辑、酒店详情、景区详情里，哪些是只读查询，哪些是报价，哪些会改订单或资金。默认权限应是：查询和比价需用户授权后可调用；下单、支付、改签、取消不可由 Agent 直接执行。</li>
+<li><strong>先收敛查询和报价口径。</strong> 让 H5、Flutter、Native 和未来的 Agent 入口走同一组检索、详情和报价接口，保证对话里的价格与正式 App 详情页、下单页同源，并给每份报价加上编号和失效时间。</li>
+<li><strong>先做正式 App 的确认门，再考虑对外暴露写操作。</strong> 确认页要能接住从对话或行程编辑带过来的 <code>quote_id</code>，完整展示价格、政策和支付方式。支付、改签、取消都只从这道门进去。</li>
+<li><strong>先把幂等和追踪打进接口，再谈开放范围扩得更大。</strong> 报价、待确认单、下单、支付、取消都要有幂等键；<code>request_id</code>、<code>quote_id</code> 和确认事件要能跨端、跨入口串联。</li>
+<li><strong>商务条款未定时，不要把客户端绑死在某一种分成假设上。</strong> 现在接入仍可能是免费的，但不等于以后也是。客户端先把履约层做稳，渠道费、分佣和结算可以后挂，不应倒过来改确认边界。</li>
+</ol>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>Agoda 的表态并不复杂：AI 订房会冲击行业，但生意模式和商务条件还没人知道；在条款尚未定型时，他们选择先成为 Agent 愿意调用的供应商，并把被选中的关键放在技术接入的质量和速度上。出行客户端可以顺着同一条判断行动，只是边界必须比「能订」更窄一截。</p>
+<p><strong>查询和比价可以开放给 Agent；下单、支付、改签和取消必须回到正式 App，由用户确认。</strong> 稳定性、幂等和可观测性，是这层履约能力能不能被优选的条件。产品已经能搜、能订，并不等于默认允许 Agent 直接完成这些动作，更不等于现在就要按某种尚未出现的商务模式去改客户端。</p>
+<h2 id="核验链接（发布前请再次确认）"><a href="#核验链接（发布前请再次确认）" class="headerlink" title="核验链接（发布前请再次确认）"></a>核验链接（发布前请再次确认）</h2><p>以下链接核对日期：<strong>2026-11-30</strong></p>
+<ol>
+<li><a target="_blank" rel="noopener" href="https://skift.com/2026/11/27/agodas-coo-on-ai-booking-nobody-knows-the-business-model-yet/">Agoda’s COO on AI Booking: ‘Nobody Knows’ the Business Model Yet（Skift，2026-11-27）</a></li>
+<li><a target="_blank" rel="noopener" href="https://travelwiredaily.com/article/2026-11-28-agodas-coo-on-ai-booking-nobody-knows-th/">TravelWire Daily 对同一篇报道的转述（2026-11-28）</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.agoda.com/press/agoda-becomes-first-travel-platform-regionally-to-seamlessly-connect-with-metas-muse/">Agoda becomes first travel platform regionally to seamlessly connect with Meta’s Muse（Agoda 官方通稿）</a></li>
+<li><a target="_blank" rel="noopener" href="https://skift.com/2026/10/28/agoda-plugs-into-metas-muse-in-singapore-and-japan/">Agoda Plugs Into Meta’s Muse in Singapore and Japan（Skift，2026-10-28）</a></li>
+</ol>
+<hr>
+<p><strong>孙升隆（SSLoong）</strong>，devloong.com，技术负责人。本文依据截至 2026-11-30 的公开报道整理，是面向出行客户端的架构与边界建议，不是海星出游已上线方案，也不是对 Agoda 或 Muse 接口的实测。如报道原文与本文有出入，以原始报道为准。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/%E6%8A%80%E6%9C%AF%E8%B4%9F%E8%B4%A3%E4%BA%BA/" rel="tag"># 技术负责人</a>
+              <a href="/tags/AI-Agent/" rel="tag"># AI Agent</a>
+              <a href="/tags/Agoda/" rel="tag"># Agoda</a>
+              <a href="/tags/Meta-Muse/" rel="tag"># Meta Muse</a>
+              <a href="/tags/%E5%87%BA%E8%A1%8C%E5%AE%A2%E6%88%B7%E7%AB%AF/" rel="tag"># 出行客户端</a>
+              <a href="/tags/%E5%B1%A5%E7%BA%A6%E5%B1%82/" rel="tag"># 履约层</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/11/30/Claude%20Code%20%E7%9A%84%20Code%20Mode%EF%BC%9Aauto%20%E6%A8%A1%E5%BC%8F%E5%AE%A1%E7%9A%84%E6%98%AF%E6%95%B4%E6%AE%B5%E8%84%9A%E6%9C%AC%EF%BC%8C%E7%9C%8B%E4%B8%8D%E5%88%B0%E8%BF%90%E8%A1%8C%E6%97%B6%E7%AE%97%E5%87%BA%E7%9A%84%E5%80%BC/" rel="prev" title="Claude Code 的 Code Mode：auto 模式审的是整段脚本，看不到运行时算出的值">
+                  <i class="fa fa-angle-left"></i> Claude Code 的 Code Mode：auto 模式审的是整段脚本，看不到运行时算出的值
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/02/Shared%20Kiro%20Crew%EF%BC%9A%E5%85%A8%E9%98%9F%E5%85%B1%E7%94%A8%E5%90%8C%E4%B8%80%E7%B3%BB%E7%BB%9F%E8%B4%A6%E6%88%B7%EF%BC%8C%E8%BF%99%E7%89%88%E8%BF%98%E6%B2%A1%E6%9C%89%E6%8C%89%E4%BA%BA%E6%8E%88%E6%9D%83/" rel="next" title="Shared Kiro Crew：全队共用同一系统账户，这版还没有按人授权">
+                  Shared Kiro Crew：全队共用同一系统账户，这版还没有按人授权 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments gitalk-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">八块腹肌的孙先生</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/pisces/" rel="noopener" target="_blank">NexT.Pisces</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+  <a role="button" class="book-mark-link book-mark-link-fixed"></a>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.css" integrity="sha256-AJnUHL7dBv6PGaeyPQJcgQPDjt/Hn/PvYZde1iqfp8U=" crossorigin="anonymous">
+
+<script class="next-config" data-name="gitalk" type="application/json">{"enable":true,"github_id":"SSLoong","repo":"blog-comments","client_id":"Ov23liv7PxlsFOW0hJb5","client_secret":"a01e6c6817e6a0c9b0025a23dff6b69f940e1d29","admin_user":"SSLoong","distraction_free_mode":true,"proxy":"https://cors-anywhere.azm.workers.dev/https://github.com/login/oauth/access_token","language":"zh-CN","body":null,"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.min.js","integrity":"sha256-MVK9MGD/XJaGyIghSVrONSnoXoGh3IFxLw0zfvzpxR4="},"path_md5":"fa65b394f63d5fd88368b7b2dc05218e"}</script>
+<script src="/js/third-party/comments/gitalk.js" defer></script>
+
+<script src="/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05"></script><script>L2Dwidget.init({"pluginRootPath":"live2dw/","pluginJsPath":"lib/","pluginModelPath":"assets/","tagMode":false,"model":{"jsonPath":"/live2dw/assets/wanko.model.json"},"display":{"position":"right","width":150,"height":300},"mobile":{"show":false},"log":false});</script></body>
+</html>
