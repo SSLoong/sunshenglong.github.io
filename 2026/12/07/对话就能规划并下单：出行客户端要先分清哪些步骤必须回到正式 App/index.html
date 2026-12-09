@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png">
+  <link rel="mask-icon" href="/images/logo-mine.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"devloong.com","root":"/","images":"/images","scheme":"Pisces","darkmode":"auto","version":"8.29.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":"always","style":"mac","show_result":true},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":true,"color":"#fc6423","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"gitalk","storage":true,"lazyload":false,"nav":null,"activeClass":"gitalk"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="NOL Universe 于 2026 年 12 月 4 日宣布上线对话式旅行管家 AI Nori。多家报道的操作口径是：用户可在不离开页面、不切换到其他平台的情况下进入预订和支付界面，这并不等于在对话气泡里静默完成支付。对海星出游的混合客户端来说，查询、比价和行程草稿可以留在对话里；登录、支付、正式下单和改签必须回到正式页面或正式 App，由用户确认。验收要能重复「打开页面、完成关键交互、核对状">
+<meta property="og:type" content="article">
+<meta property="og:title" content="对话就能规划并下单：出行客户端要先分清哪些步骤必须回到正式 App">
+<meta property="og:url" content="https://devloong.com/2026/12/07/%E5%AF%B9%E8%AF%9D%E5%B0%B1%E8%83%BD%E8%A7%84%E5%88%92%E5%B9%B6%E4%B8%8B%E5%8D%95%EF%BC%9A%E5%87%BA%E8%A1%8C%E5%AE%A2%E6%88%B7%E7%AB%AF%E8%A6%81%E5%85%88%E5%88%86%E6%B8%85%E5%93%AA%E4%BA%9B%E6%AD%A5%E9%AA%A4%E5%BF%85%E9%A1%BB%E5%9B%9E%E5%88%B0%E6%AD%A3%E5%BC%8F%20App/index.html">
+<meta property="og:site_name" content="Loong&#39;s Blog">
+<meta property="og:description" content="NOL Universe 于 2026 年 12 月 4 日宣布上线对话式旅行管家 AI Nori。多家报道的操作口径是：用户可在不离开页面、不切换到其他平台的情况下进入预订和支付界面，这并不等于在对话气泡里静默完成支付。对海星出游的混合客户端来说，查询、比价和行程草稿可以留在对话里；登录、支付、正式下单和改签必须回到正式页面或正式 App，由用户确认。验收要能重复「打开页面、完成关键交互、核对状">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://devloong.com/images/nol-ai-nori-hero.jpg">
+<meta property="og:image" content="https://devloong.com/images/nol-ai-nori-boundary.jpg">
+<meta property="og:image" content="https://devloong.com/images/nol-ai-nori-acceptance.jpg">
+<meta property="article:published_time" content="2026-12-07T02:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-09T07:16:00.502Z">
+<meta property="article:author" content="八块腹肌的孙先生">
+<meta property="article:tag" content="AI Agent">
+<meta property="article:tag" content="AI Nori">
+<meta property="article:tag" content="NOL">
+<meta property="article:tag" content="出行客户端">
+<meta property="article:tag" content="正式 App">
+<meta property="article:tag" content="验收">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://devloong.com/images/nol-ai-nori-hero.jpg">
+
+
+<link rel="canonical" href="https://devloong.com/2026/12/07/%E5%AF%B9%E8%AF%9D%E5%B0%B1%E8%83%BD%E8%A7%84%E5%88%92%E5%B9%B6%E4%B8%8B%E5%8D%95%EF%BC%9A%E5%87%BA%E8%A1%8C%E5%AE%A2%E6%88%B7%E7%AB%AF%E8%A6%81%E5%85%88%E5%88%86%E6%B8%85%E5%93%AA%E4%BA%9B%E6%AD%A5%E9%AA%A4%E5%BF%85%E9%A1%BB%E5%9B%9E%E5%88%B0%E6%AD%A3%E5%BC%8F%20App/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://devloong.com/2026/12/07/%E5%AF%B9%E8%AF%9D%E5%B0%B1%E8%83%BD%E8%A7%84%E5%88%92%E5%B9%B6%E4%B8%8B%E5%8D%95%EF%BC%9A%E5%87%BA%E8%A1%8C%E5%AE%A2%E6%88%B7%E7%AB%AF%E8%A6%81%E5%85%88%E5%88%86%E6%B8%85%E5%93%AA%E4%BA%9B%E6%AD%A5%E9%AA%A4%E5%BF%85%E9%A1%BB%E5%9B%9E%E5%88%B0%E6%AD%A3%E5%BC%8F%20App/","path":"2026/12/07/对话就能规划并下单：出行客户端要先分清哪些步骤必须回到正式 App/","title":"对话就能规划并下单：出行客户端要先分清哪些步骤必须回到正式 App"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>对话就能规划并下单：出行客户端要先分清哪些步骤必须回到正式 App | Loong's Blog</title>
+  
+
+
+
+
+
+
+
+
+  
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/bookmark.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Loong's Blog</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%88%E5%88%86%E6%B8%85%E5%9B%9B%E5%B1%82%EF%BC%9A%E4%BA%A7%E5%93%81%E8%83%BD%E5%8A%9B%E3%80%81Agent-%E8%83%BD%E5%8A%9B%E3%80%81%E9%BB%98%E8%AE%A4%E6%9D%83%E9%99%90%E3%80%81%E5%95%86%E5%8A%A1%E4%BD%8D%E7%BD%AE%E4%B8%8D%E8%83%BD%E6%B7%B7"><span class="nav-number">1.</span> <span class="nav-text">先分清四层：产品能力、Agent 能力、默认权限、商务位置不能混</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E3%80%8C%E8%BF%9B%E5%85%A5%E9%A2%84%E8%AE%A2%E5%92%8C%E6%94%AF%E4%BB%98%E7%8E%AF%E8%8A%82%E3%80%8D%E4%B8%8D%E7%AD%89%E4%BA%8E%E3%80%8C%E5%9C%A8%E5%AF%B9%E8%AF%9D%E6%B0%94%E6%B3%A1%E9%87%8C%E9%9D%99%E9%BB%98%E5%AE%8C%E6%88%90%E6%94%AF%E4%BB%98%E3%80%8D"><span class="nav-number">2.</span> <span class="nav-text">「进入预订和支付环节」不等于「在对话气泡里静默完成支付」</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%9F%A5%E8%AF%A2%E3%80%81%E6%AF%94%E4%BB%B7%E5%92%8C%E8%A1%8C%E7%A8%8B%E8%8D%89%E7%A8%BF%E5%8F%AF%E4%BB%A5%E7%95%99%E5%9C%A8%E5%AF%B9%E8%AF%9D%E9%87%8C"><span class="nav-number">3.</span> <span class="nav-text">查询、比价和行程草稿可以留在对话里</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%99%BB%E5%BD%95%E3%80%81%E6%94%AF%E4%BB%98%E3%80%81%E6%AD%A3%E5%BC%8F%E4%B8%8B%E5%8D%95%E5%92%8C%E6%94%B9%E7%AD%BE%E5%BF%85%E9%A1%BB%E5%9B%9E%E5%88%B0%E6%AD%A3%E5%BC%8F-App-%E7%A1%AE%E8%AE%A4"><span class="nav-number">4.</span> <span class="nav-text">登录、支付、正式下单和改签必须回到正式 App 确认</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E9%AA%8C%E6%94%B6%E8%A6%81%E8%83%BD%E9%87%8D%E5%A4%8D%E3%80%8C%E6%89%93%E5%BC%80%E9%A1%B5%E9%9D%A2%E3%80%81%E5%AE%8C%E6%88%90%E5%85%B3%E9%94%AE%E4%BA%A4%E4%BA%92%E3%80%81%E6%A0%B8%E5%AF%B9%E7%8A%B6%E6%80%81%E3%80%8D"><span class="nav-number">5.</span> <span class="nav-text">验收要能重复「打开页面、完成关键交互、核对状态」</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%BB%99%E6%B7%B7%E5%90%88%E5%AE%A2%E6%88%B7%E7%AB%AF%E7%9A%84%E8%90%BD%E5%9C%B0%E9%A1%BA%E5%BA%8F"><span class="nav-number">6.</span> <span class="nav-text">给混合客户端的落地顺序</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-number">7.</span> <span class="nav-text">小结</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%A0%B8%E9%AA%8C%E9%93%BE%E6%8E%A5%EF%BC%88%E5%8F%91%E5%B8%83%E5%89%8D%E8%AF%B7%E5%86%8D%E6%AC%A1%E7%A1%AE%E8%AE%A4%EF%BC%89"><span class="nav-number">8.</span> <span class="nav-text">核验链接（发布前请再次确认）</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="八块腹肌的孙先生"
+      src="/images/icon.jpeg">
+  <p class="site-author-name" itemprop="name">八块腹肌的孙先生</p>
+  <div class="site-description" itemprop="description">永远相信，美好的事情即将发生</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">36</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">7</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">122</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/SSLoong" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;SSLoong" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://weibo.com/u/5043118685" title="Weibo → https:&#x2F;&#x2F;weibo.com&#x2F;u&#x2F;5043118685" rel="noopener me" target="_blank"><i class="fab fa-weibo fa-fw"></i>Weibo</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://devloong.com/2026/12/07/%E5%AF%B9%E8%AF%9D%E5%B0%B1%E8%83%BD%E8%A7%84%E5%88%92%E5%B9%B6%E4%B8%8B%E5%8D%95%EF%BC%9A%E5%87%BA%E8%A1%8C%E5%AE%A2%E6%88%B7%E7%AB%AF%E8%A6%81%E5%85%88%E5%88%86%E6%B8%85%E5%93%AA%E4%BA%9B%E6%AD%A5%E9%AA%A4%E5%BF%85%E9%A1%BB%E5%9B%9E%E5%88%B0%E6%AD%A3%E5%BC%8F%20App/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/icon.jpeg">
+      <meta itemprop="name" content="八块腹肌的孙先生">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Loong's Blog">
+      <meta itemprop="description" content="永远相信，美好的事情即将发生">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="对话就能规划并下单：出行客户端要先分清哪些步骤必须回到正式 App | Loong's Blog">
+      <meta itemprop="description" content="NOL Universe 于 2026 年 12 月 4 日宣布上线对话式旅行管家 AI Nori。多家报道的操作口径是：用户可在不离开页面、不切换到其他平台的情况下进入预订和支付界面，这并不等于在对话气泡里静默完成支付。对海星出游的混合客户端来说，查询、比价和行程草稿可以留在对话里；登录、支付、正式下单和改签必须回到正式页面或正式 App，由用户确认。验收要能重复「打开页面、完成关键交互、核对状态」，而不是复述一则发布故事。本文是评估建议稿，不是团队实测。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          对话就能规划并下单：出行客户端要先分清哪些步骤必须回到正式 App
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-07 10:00:00" itemprop="dateCreated datePublished" datetime="2026-12-07T10:00:00+08:00">2026-12-07</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-09 15:16:00" itemprop="dateModified" datetime="2026-12-09T15:16:00+08:00">2026-12-09</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/AI%E7%BC%96%E7%A8%8B/" itemprop="url" rel="index"><span itemprop="name">AI编程</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+            <div class="post-description">NOL Universe 于 2026 年 12 月 4 日宣布上线对话式旅行管家 AI Nori。多家报道的操作口径是：用户可在不离开页面、不切换到其他平台的情况下进入预订和支付界面，这并不等于在对话气泡里静默完成支付。对海星出游的混合客户端来说，查询、比价和行程草稿可以留在对话里；登录、支付、正式下单和改签必须回到正式页面或正式 App，由用户确认。验收要能重复「打开页面、完成关键交互、核对状态」，而不是复述一则发布故事。本文是评估建议稿，不是团队实测。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>2026 年 12 月 4 日，运营旅行平台 NOL 的 NOL Universe（报道中也写作 Nol Universe）宣布正式上线对话式旅行管家 AI Nori。<a target="_blank" rel="noopener" href="https://www.digitaltoday.co.kr/en/view/135029/nol-launches-ai-travel-concierge-ai-nori-with-booking-and-payment-support">DigitalToday 英文报道</a> 写到，该服务会识别旅行意图和情境，把旅行产品库存、预订与购买数据以及旅行内容与 AI 结合起来；用户可以用对话探索目的地、景点、餐厅和交通，生成、编辑并保存体现同行人和出行风格的个性化行程，再据此获得海外机票、住宿和旅游门票等推荐。同一篇报道还写，生成的计划和当地旅行信息，可以在行程合集和详情页里一并查看和管理。</p>
+<p>对大约 5 人的大前端团队，这则发布很容易被听成：对话里就能把行程规划完，并在聊天里直接完成预订和支付。多家报道的操作口径并没有写成这一步。同一篇 DigitalToday 英文报道的表述是，用户会收到与行程匹配的海外机票、住宿和旅游门票等推荐，并「move to booking and payment screens without leaving the page」（在不离开当前页面的情况下进入预订和支付界面）；它同时写，该服务「handles the process through to a stage where actual bookings and payments can be made」（把流程推进到可以实际预订和支付的阶段）。<a target="_blank" rel="noopener" href="https://view.asiae.co.kr/en/article/distribution/2026120409381651773">Asiae 英文报道</a> 写的是「lets users go directly to the booking and payment screens」（让用户直接进入预订和支付界面）。<a target="_blank" rel="noopener" href="https://biz.heraldcorp.com/article/10958870">Herald Business</a> 的表述是「Users can proceed directly to booking and payment within NOL without switching to another platform」（用户可以在 NOL 内直接进行预订和支付，无需切换到其他平台）。<a target="_blank" rel="noopener" href="https://www.digitaltoday.co.kr/cn/view/135055/nol-launches-ai-travel-concierge-ai-nori-with-booking-and-payment-support">DigitalToday 中文报道</a> 译为「无需跳转页面即可直接进入预订和支付环节」。这些说法落在进入界面、进入环节，或在同一平台内继续预订和支付，并不是已经独立核实的「在对话气泡里完成付款」。</p>
+<p>判断可以先写清楚：<strong>查询、比价和行程草稿可以留在对话里；登录、支付、正式下单和改签，必须回到正式页面或正式 App，由用户确认。</strong> 验收也不能只复述一则「对话即预订」的发布故事，而要能重复做到「打开页面、完成关键交互、核对状态」。</p>
+<p>本文依据截至 <strong>2026-12-07</strong> 的 <a target="_blank" rel="noopener" href="https://www.digitaltoday.co.kr/cn/view/135055/nol-launches-ai-travel-concierge-ai-nori-with-booking-and-payment-support">DigitalToday 中文报道</a>、<a target="_blank" rel="noopener" href="https://www.digitaltoday.co.kr/en/view/135029/nol-launches-ai-travel-concierge-ai-nori-with-booking-and-payment-support">DigitalToday 英文报道</a>、<a target="_blank" rel="noopener" href="https://view.asiae.co.kr/en/article/distribution/2026120409381651773">Asiae 英文报道</a>，以及 <a target="_blank" rel="noopener" href="https://biz.heraldcorp.com/article/10958870">Herald Business</a>、<a target="_blank" rel="noopener" href="https://en.fnnews.com/news/202612040911293880">Financial News</a> 的旁证整理。结合海星出游（北京智旅星途科技有限公司）大前端负责的核心场景——AI 对话、行程编辑、酒店与景区详情，以及 H5、Flutter 与 Native 混合的客户端形态——给出客户端边界和验收建议。<strong>这不是已经落地的内部方案，也不包含未公开的接口、权限策略或团队实测。作者并未实测 AI Nori，文中事实来自 2026 年 12 月 4 日前后媒体对官方发布的转述。</strong></p>
+<p><img src="/images/nol-ai-nori-hero.jpg" alt="封面:对话可规划行程，确认仍落在正式 App"></p>
+<p><em>概念配图：对话里可以完成查询、比价和行程草稿，登录、支付和正式下单的确认仍落在正式 App。图中界面为示意，不是 NOL &#x2F; AI Nori 的产品截图。</em></p>
+<span id="more"></span>
+
+<h2 id="先分清四层：产品能力、Agent-能力、默认权限、商务位置不能混"><a href="#先分清四层：产品能力、Agent-能力、默认权限、商务位置不能混" class="headerlink" title="先分清四层：产品能力、Agent 能力、默认权限、商务位置不能混"></a>先分清四层：产品能力、Agent 能力、默认权限、商务位置不能混</h2><p>把「对话就能规划并进入预订」听成「可以在对话气泡里静默完成支付」，是把四层边界搅在一起。NOL 这次发布，正好把这四层拆开。</p>
+<p><strong>第一层是产品 &#x2F; 模型能力。</strong> 据 DigitalToday 报道，公司称 AI Nori 会识别旅行意图和情境，并把旅行产品库存、预订与购买数据以及旅行内容交给 AI 来用。能力上，它已经可以参与目的地、景点、餐厅和交通的对话式探索，生成、编辑并保存行程，再按行程给出机票、住宿和门票推荐；生成的计划和当地信息，还可以在行程合集与详情页里一起管理。这些不应再被看成只能闲聊的入口。DigitalToday 还转述了公司的后续计划：先把服务做稳，提升 AI 回复准确性和行程生成质量，再逐步扩大支持范围，并推出行程中和行程后也能使用的 AI 服务。这是产品侧已经宣布的能力与规划，不是客户端默认权限，也不等于支付已经在对话里完成。</p>
+<p><strong>第二层是报道实际写到的 Agent 能力。</strong> 几家报道共同落到的，是「进入预订和支付界面 &#x2F; 环节」，而不是「在对话气泡里完成扣款」。DigitalToday 英文报道用的是 booking and payment screens，以及「推进到可以实际预订和支付的阶段」；Asiae 同样写的是 booking and payment screens；中文报道是「进入预订和支付环节」。对出行客户端来说，这意味着对话可以把用户带到下单前的那一步，但「带到支付界面」和「在对话里完成支付」不是同一件事。不要把发布标题直接当成支付已经在聊天气泡里闭环的证据。</p>
+<p><strong>第三层是默认权限与审批。</strong> 即便产品希望去掉「查信息、做行程、再去预订」之间的断点，登录、支付、正式下单和改签仍然是会改账户状态、动资金、形成或变更合同的步骤。这些步骤可以在对话里被起草，也可以由对话拉起正式确认页；但生效必须回到正式页面或正式 App，让用户看清价格、政策和支付方式后再亲自确认。不要把「能进入预订和支付环节」写成默认允许在对话里完成扣款或生成正式订单。</p>
+<p><strong>第四层是计费与商务。</strong> 这和此前谈 Agoda 的那篇不能混为一谈。Agoda 的 COO 当时说，生意模式和商务条件还没人知道，所以先成为可被优选的履约层，下单仍须回官方 App。见<a href="https://devloong.com/2026/11/30/AI%20%E8%AE%A2%E6%88%BF%E8%BF%98%E6%B2%A1%E6%9C%89%E6%B8%85%E6%99%B0%E7%94%9F%E6%84%8F%E6%A8%A1%E5%BC%8F%EF%BC%9A%E5%85%88%E6%88%90%E4%B8%BA%E5%8F%AF%E8%A2%AB%E4%BC%98%E9%80%89%E7%9A%84%E5%B1%A5%E7%BA%A6%E5%B1%82%EF%BC%8C%E4%B8%8B%E5%8D%95%E4%BB%8D%E9%A1%BB%E5%9B%9E%20App/">《AI 订房还没有清晰生意模式：先成为可被优选的履约层，下单仍须回 App》</a>。NOL 的位置不同：它是在自有平台里，试图把规划接到预订和支付。CPO Yoon Hyun-mo 在 DigitalToday 英文报道中说：「AI Nori is an innovative service that eliminates the disconnection between searching for travel information, planning itineraries and making actual bookings, and provides users with an overwhelmingly convenient, hyper-personalised travel experience.」（AI Nori 是一项创新服务，旨在消除查找旅行信息、规划行程和实际预订之间的断点，为用户提供极度便利、高度个性化的旅行体验。）他接着说：「We will continue to steadily advance our differentiated AI technology competitiveness based on NOL’s vast travel data and commerce infrastructure.」（我们将继续基于 NOL 庞大的旅行数据和商务基础设施，稳步推进差异化的 AI 技术竞争力。）Asiae 对后一句的转述更短：「We will continue to enhance our AI capabilities based on NOL’s extensive travel data and commerce infrastructure.」（我们将继续基于 NOL 丰富的旅行数据和商务基础设施，增强我们的 AI 能力。）更长的那句以 DigitalToday 为准。</p>
+<p>这只能说明：NOL 把自己的数据和商务基础设施，当成把规划接到预订的条件。报道没有给出一套可转述的分成或计费结论，本文也不替它发明生意模式。Asiae、Herald Business 和 Financial News 还报道，Nol Universe 入选了韩国科学技术信息通信部（Ministry of Science and ICT）与韩国国家信息社会厅（NIA）牵头、用于发展旗舰 AI Agent 的支持项目。此次整理所依据的 DigitalToday 中英文报道文本中没有写到这一点。即便要提到，也只说明它获得了该项支持，不能引申成政府对支付安全性的背书。</p>
+<p>商业位置不同，并不等于海星出游可以把客户端上的确认边界放宽。NOL 是在自有平台里接规划与预订；海星出游面对的是自己的 AI 对话、行程编辑和详情页，以及 H5、Flutter、Native 混合的正式下单链路。别人把规划到支付的入口收在自有平台里，不能推导出我们也可以在对话里完成登录、扣款或正式下单。</p>
+<h2 id="「进入预订和支付环节」不等于「在对话气泡里静默完成支付」"><a href="#「进入预订和支付环节」不等于「在对话气泡里静默完成支付」" class="headerlink" title="「进入预订和支付环节」不等于「在对话气泡里静默完成支付」"></a>「进入预订和支付环节」不等于「在对话气泡里静默完成支付」</h2><p>有必要把这句操作口径单独钉死。DigitalToday 和 Asiae 用的是 screens 或「环节」，并加上 without leaving the page 或「无需跳转页面」；Herald Business 的英文更宽，写的是直接进行 booking and payment，并强调 without switching to another platform，没有点明 screens。把几家报道对读，更稳妥的理解是：用户可以在同一页面或同一平台内，被带到预订和支付界面，而不必再跳到另一个平台去开始下单。这和「支付在对话气泡里静默完成、用户甚至看不到确认页」不是同一件事。</p>
+<p>截至 2026-12-07，公开报道依据的是公司发布口径，并没有提供可独立核实的支付完成方式、是否在对话内扣款，或是否仍要经过独立的支付确认界面。作者也未实测 AI Nori。因此，客户端讨论不应建立在「对话即付款」上，而应建立在「对话可以规划、可以带到确认前；生效仍须用户在正式界面确认」上。</p>
+<p>如果团队要评估自己的 AI 对话要不要做类似入口，也应先分清这两种实现：一种是对话把用户带到同一容器里的正式预订页或支付页；一种是在聊天气泡里完成扣款。前者即使「没有离开当前页」，验收时仍应按正式页面来核对，而不是把它写成已经在对话里完成了支付。</p>
+<p><img src="/images/nol-ai-nori-boundary.jpg" alt="分层示意:查询比价和行程草稿可留在对话，登录支付下单改签须回正式 App"></p>
+<p><em>概念配图：查询、比价和行程草稿可以留在对话里；登录、支付、正式下单和改签必须回到正式页面或正式 App。H5、Flutter 与 Native 共用同一道确认门。图中分区为示意，不是 NOL &#x2F; AI Nori 的产品截图，也不是已经落地的内部方案。</em></p>
+<h2 id="查询、比价和行程草稿可以留在对话里"><a href="#查询、比价和行程草稿可以留在对话里" class="headerlink" title="查询、比价和行程草稿可以留在对话里"></a>查询、比价和行程草稿可以留在对话里</h2><p>结合海星出游的核心场景，适合先留在 AI 对话里的，主要是只读查询、可过期的比价，以及尚未生效的行程草稿：</p>
+<ol>
+<li><strong>目的地、酒店、景区的检索与详情。</strong> 这和现有的酒店详情、景区详情是同一类读模型：名称、位置、图文、设施、须知。对话需要的是稳定、可核对的结构化结果，而不是另一套只为聊天才准备的摘要。</li>
+<li><strong>可订状态和比价。</strong> 给出日期、人数、房型或票种后的价格与库存快照。比价可以留在对话里，但必须带上币种、税费口径、取消政策摘要、报价编号和失效时间。过期报价不能再被当成可下单价格。</li>
+<li><strong>行程草稿的生成、编辑和保存。</strong> 用户可以在对话里按同行人和出行风格生成或修改草稿，再回到行程编辑页继续调整。草稿不是订单。不要在对话里悄悄占房、锁库存，然后让用户以为已经订上。</li>
+</ol>
+<p>这里有一条和此前履约层那篇相同的实践约束：对话里报出的价格，必须和正式 App 详情页、下单页来自同一条履约数据，而不是另做一份「给模型看的摘要价」。H5、Flutter、Native 如果各自拼一套查询结果，对话再走第三条口径，用户一旦回到正式页面，看到的价格和对话里就不一致。</p>
+<p>开放对话能力时，还要把「能做」和「已经生效」分开：</p>
+<ul>
+<li>对话可以发起检索、比价、生成行程草稿，不等于已经完成登录，更不等于已经生成正式订单。</li>
+<li>报价是有时效的承诺候选，不是订单。</li>
+<li>用户从 AI 对话进到酒店详情、景区详情或行程编辑时，应看到同一份草稿和同一组报价，而不是各端再解释一遍。</li>
+</ul>
+<h2 id="登录、支付、正式下单和改签必须回到正式-App-确认"><a href="#登录、支付、正式下单和改签必须回到正式-App-确认" class="headerlink" title="登录、支付、正式下单和改签必须回到正式 App 确认"></a>登录、支付、正式下单和改签必须回到正式 App 确认</h2><p>登录会改变账户会话，支付会动资金，正式下单和改签会形成或变更合同，还可能改库存、产生差额或罚金。这四类动作可以在对话里被起草，也可以由对话拉起正式页面；但不能在对话里被完成。即使用户已经在 AI 对话或行程编辑里选定了酒店、景点或日期，正式提交也必须回到官方页面或官方 App 的确认界面，让用户看清价格、政策、支付方式和变更后果，再亲自确认。</p>
+<p>更具体的边界是：</p>
+<ul>
+<li><strong>登录：</strong> 对话可以提示用户需要登录，并拉起正式登录页。不要把账号凭证、验证码或会话恢复做成对话里的默认能力，也不要在未登录时把草稿直接写成已归属某账户的正式订单。</li>
+<li><strong>正式下单：</strong> 对话可以带着有效的报价或行程草稿，打开正式 App（或统一的确认页），展示房型或票种、出行日期、总价、取消政策。用户确认前，服务端不应生成已支付或已占库存的正式订单。</li>
+<li><strong>支付：</strong> 支付必须走正式页面或正式 App 的支付链路。不要把支付凭证、快捷扣款或「在对话里确认即扣款」当成默认能力。即便同一页面内打开了支付界面，那也是进入支付环节，而不是在聊天气泡里完成付款。</li>
+<li><strong>改签：</strong> 改签常带差额、规则限制和库存变化。对话可以查询变更规则、算出差额，但执行必须回到正式 App，展示规则和金额后再由用户确认。</li>
+</ul>
+<p>对 H5、Flutter、Native 混合的架构来说，关键不是每个端各自做一套「确认一下」，而是共用同一道确认门：同一份待确认单、同一组展示字段、同一次确认事件。无论用户从 AI 对话、行程编辑，还是酒店、景区详情进来，最后看到的都应是同一份官方确认，而不是 WebView 里一套规则、Native 里另一套规则。</p>
+<p>此前那篇已经把取消也放在同一道确认门里。若对话里出现取消意向，同样应回到正式页面展示规则和金额，而不要把「对话里说了取消」当成已经生效。</p>
+<h2 id="验收要能重复「打开页面、完成关键交互、核对状态」"><a href="#验收要能重复「打开页面、完成关键交互、核对状态」" class="headerlink" title="验收要能重复「打开页面、完成关键交互、核对状态」"></a>验收要能重复「打开页面、完成关键交互、核对状态」</h2><p>如果验收只是复述「对话就能规划并下单」，最后留下的只是一则发布故事，而不是一条可重复的客户端标准。对大约 5 人的大前端团队，更有用的验收是把关键路径收成三步，并且换一个人也能再走一遍、看到同一类结果。</p>
+<p>这三步是：</p>
+<ol>
+<li><strong>打开页面。</strong> 从 AI 对话里的推荐、比价或行程草稿出发，真正打开正式的酒店详情、景区详情、行程编辑页，或登录、下单、支付、改签的官方确认页。不要只看对话是否给出了「已为你订好」之类的回复。</li>
+<li><strong>完成关键交互。</strong> 在正式页面或正式 App 上，由人完成登录、确认下单、支付或改签等会生效的步骤。对话可以走到拉起页面这一步；生效动作要发生在官方界面上。</li>
+<li><strong>核对状态。</strong> 回到订单、支付或改签后的官方状态，核对是否与确认页展示的价格、政策和结果一致。对话里的成功话术不能代替订单状态、支付状态或改签状态。</li>
+</ol>
+<p>可重复的意思是：同一条路径，今天和明天都能按这三步走完；H5、Flutter、Native 进到的是同一道确认门、核到的是同一类状态。若只有一次演示、一段录屏或一则「对话即预订」的说明，不能算验收完成。</p>
+<p>这是面向客户端的验收建议，不是已经上线的内部测试方案，也不涉及未公开的接口或自动化用例。</p>
+<p><img src="/images/nol-ai-nori-acceptance.jpg" alt="验收闭环:打开页面、完成关键交互、核对状态"></p>
+<p><em>概念配图：验收应能重复「打开页面、完成关键交互、核对状态」，而不是只复述一则发布故事。图中步骤为示意，不是 NOL &#x2F; AI Nori 的产品截图，也不是已经落地的测试方案。</em></p>
+<h2 id="给混合客户端的落地顺序"><a href="#给混合客户端的落地顺序" class="headerlink" title="给混合客户端的落地顺序"></a>给混合客户端的落地顺序</h2><p>如果要按这条线收敛 AI 对话和正式下单的边界，建议按下面的顺序做，而不是一上来就追「对话里也能付」。</p>
+<ol>
+<li><strong>先画步骤清单，再画确认清单。</strong> 列出 AI 对话、行程编辑、酒店详情、景区详情里，哪些是查询，哪些是比价和草稿，哪些会改登录态、订单或资金。默认应是：查询、比价和行程草稿可以留在对话里；登录、支付、正式下单和改签必须回到正式页面或正式 App，由用户确认。</li>
+<li><strong>先收敛查询和报价口径。</strong> 让 H5、Flutter、Native 和 AI 对话走同一组检索、详情和报价数据，保证对话里的价格与正式详情页、下单页同源，并给每份报价加上编号和失效时间。</li>
+<li><strong>先做正式页面的确认门，再扩大对话能拉起的范围。</strong> 确认页要能接住从对话或行程编辑带过来的草稿或报价，完整展示价格、政策和支付方式。支付和改签都只从这道门进去。</li>
+<li><strong>先把验收收成可重复的三步，再讨论要不要把更多入口放进对话。</strong> 能演示「不离开当前容器就打开了支付界面」，也不等于已经证明支付在对话里完成，更不等于可以省略状态核对。</li>
+<li><strong>不要因为其他平台在自有闭环里接规划与预订，就放宽自己的确认边界。</strong> NOL 的数据和商务基础设施是它自己的位置；海星出游的客户端仍要把登录、支付、正式下单和改签留在正式页面上，由用户确认。商务条款或合作形态以后怎么变，也不应倒过来改这道门。</li>
+</ol>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>NOL 发布 AI Nori，被报道的能力是：用对话完成旅行信息探索和行程规划，并在不离开页面、不切换到其他平台的情况下，进入预订和支付环节。这和「在对话气泡里静默完成支付」不是同一件事。它和 Agoda 那篇也不是同一个判断：Agoda 是在生意模式未明时先做可被优选的履约层；NOL 是在自有平台里，试图凭旅行数据和商务基础设施把规划接到预订。商业位置不同，并不擦掉出行客户端自己的确认边界。</p>
+<p><strong>查询、比价和行程草稿可以留在对话里；登录、支付、正式下单和改签必须回到正式页面或正式 App，由用户确认。</strong> 验收要能重复「打开页面、完成关键交互、核对状态」，而不是复述一则「对话即预订」的发布故事。</p>
+<h2 id="核验链接（发布前请再次确认）"><a href="#核验链接（发布前请再次确认）" class="headerlink" title="核验链接（发布前请再次确认）"></a>核验链接（发布前请再次确认）</h2><p>以下链接核对日期：<strong>2026-12-07</strong></p>
+<ol>
+<li><a target="_blank" rel="noopener" href="https://www.digitaltoday.co.kr/cn/view/135055/nol-launches-ai-travel-concierge-ai-nori-with-booking-and-payment-support">DigitalToday 中文报道：NOL 上线 AI 旅行管家 AI Nori，并可进入预订和支付环节</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.digitaltoday.co.kr/en/view/135029/nol-launches-ai-travel-concierge-ai-nori-with-booking-and-payment-support">DigitalToday 英文报道：NOL launches AI travel concierge AI Nori with booking and payment support</a></li>
+<li><a target="_blank" rel="noopener" href="https://view.asiae.co.kr/en/article/distribution/2026120409381651773">Asiae 英文报道：AI Nori 可直接进入预订和支付界面</a></li>
+<li><a target="_blank" rel="noopener" href="https://biz.heraldcorp.com/article/10958870">Herald Business 对 AI Nori 上线的报道</a></li>
+<li><a target="_blank" rel="noopener" href="https://en.fnnews.com/news/202612040911293880">Financial News 对 AI Nori 上线的英文报道</a></li>
+<li><a href="https://devloong.com/2026/11/30/AI%20%E8%AE%A2%E6%88%BF%E8%BF%98%E6%B2%A1%E6%9C%89%E6%B8%85%E6%99%B0%E7%94%9F%E6%84%8F%E6%A8%A1%E5%BC%8F%EF%BC%9A%E5%85%88%E6%88%90%E4%B8%BA%E5%8F%AF%E8%A2%AB%E4%BC%98%E9%80%89%E7%9A%84%E5%B1%A5%E7%BA%A6%E5%B1%82%EF%BC%8C%E4%B8%8B%E5%8D%95%E4%BB%8D%E9%A1%BB%E5%9B%9E%20App/">AI 订房还没有清晰生意模式：先成为可被优选的履约层，下单仍须回 App（devloong.com，2026-11-30）</a></li>
+</ol>
+<hr>
+<p><strong>孙升隆（SSLoong）</strong>，devloong.com，技术负责人。本文依据截至 2026-12-07 的公开报道整理，是面向出行客户端的架构与边界建议，不是海星出游已上线方案，也不是对 NOL 或 AI Nori 的实测。如报道原文与本文有出入，以原始报道为准。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/AI-Agent/" rel="tag"># AI Agent</a>
+              <a href="/tags/%E5%87%BA%E8%A1%8C%E5%AE%A2%E6%88%B7%E7%AB%AF/" rel="tag"># 出行客户端</a>
+              <a href="/tags/%E9%AA%8C%E6%94%B6/" rel="tag"># 验收</a>
+              <a href="/tags/NOL/" rel="tag"># NOL</a>
+              <a href="/tags/AI-Nori/" rel="tag"># AI Nori</a>
+              <a href="/tags/%E6%AD%A3%E5%BC%8F-App/" rel="tag"># 正式 App</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/04/Cursor%20%E5%B9%B6%E5%85%A5%20Grok%20Build%EF%BC%9A12%20%E6%9C%88%207%20%E6%97%A5%E8%B5%B7%E7%94%A8%20@Build%EF%BC%8C%E6%97%A7%E5%A5%97%E9%A4%90%E4%B8%8D%E5%BF%85%E4%B8%BA%E6%94%B9%E5%90%8D%E8%80%8C%E5%88%87%E8%B5%B0/" rel="prev" title="Cursor 并入 Grok Build：12 月 7 日起用 @Build，旧套餐不必为改名而切走">
+                  <i class="fa fa-angle-left"></i> Cursor 并入 Grok Build：12 月 7 日起用 @Build，旧套餐不必为改名而切走
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/07/ChatGPT%20%E4%B8%8E%20Codex%20%E4%BB%8E%2012%20%E6%9C%88%E8%B5%B7%E5%85%B1%E7%94%A8%E7%94%A8%E9%87%8F%EF%BC%9A%E6%8D%A2%E6%A8%A1%E5%9E%8B%E8%A1%A5%E4%B8%8D%E5%9B%9E%E9%A2%9D%E5%BA%A6%EF%BC%8CInstant%20chat%20%E4%BB%8D%E4%B8%8D%E8%AE%A1%E5%85%A5/" rel="next" title="ChatGPT 与 Codex 从 12 月起共用用量：换模型补不回额度，Instant chat 仍不计入">
+                  ChatGPT 与 Codex 从 12 月起共用用量：换模型补不回额度，Instant chat 仍不计入 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments gitalk-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">八块腹肌的孙先生</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/pisces/" rel="noopener" target="_blank">NexT.Pisces</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+  <a role="button" class="book-mark-link book-mark-link-fixed"></a>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.css" integrity="sha256-AJnUHL7dBv6PGaeyPQJcgQPDjt/Hn/PvYZde1iqfp8U=" crossorigin="anonymous">
+
+<script class="next-config" data-name="gitalk" type="application/json">{"enable":true,"github_id":"SSLoong","repo":"blog-comments","client_id":"Ov23liv7PxlsFOW0hJb5","client_secret":"a01e6c6817e6a0c9b0025a23dff6b69f940e1d29","admin_user":"SSLoong","distraction_free_mode":true,"proxy":"https://cors-anywhere.azm.workers.dev/https://github.com/login/oauth/access_token","language":"zh-CN","body":null,"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.min.js","integrity":"sha256-MVK9MGD/XJaGyIghSVrONSnoXoGh3IFxLw0zfvzpxR4="},"path_md5":"82425d6f4b50a33f292b3c3c6d6cb8ac"}</script>
+<script src="/js/third-party/comments/gitalk.js" defer></script>
+
+<script src="/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05"></script><script>L2Dwidget.init({"pluginRootPath":"live2dw/","pluginJsPath":"lib/","pluginModelPath":"assets/","tagMode":false,"model":{"jsonPath":"/live2dw/assets/wanko.model.json"},"display":{"position":"right","width":150,"height":300},"mobile":{"show":false},"log":false});</script></body>
+</html>

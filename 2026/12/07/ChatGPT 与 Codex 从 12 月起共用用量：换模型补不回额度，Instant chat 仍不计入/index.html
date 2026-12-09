@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png">
+  <link rel="mask-icon" href="/images/logo-mine.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"devloong.com","root":"/","images":"/images","scheme":"Pisces","darkmode":"auto","version":"8.29.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":"always","style":"mac","show_result":true},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":true,"color":"#fc6423","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"gitalk","storage":true,"lazyload":false,"nav":null,"activeClass":"gitalk"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="OpenAI 帮助中心写明，从 12 月起 Plus、Pro 和 Business 套餐的用量将在 ChatGPT 与 Codex 之间共用，并以 token 计量；Instant chat 不计入。这是计费池合并，不是模型变弱，也不是权限收紧。换模型补不回共用池里的额度，剩余用量以 Settings → Usage 为准。官方尚未公布精确生效日或各档 token 数量。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="ChatGPT 与 Codex 从 12 月起共用用量：换模型补不回额度，Instant chat 仍不计入">
+<meta property="og:url" content="https://devloong.com/2026/12/07/ChatGPT%20%E4%B8%8E%20Codex%20%E4%BB%8E%2012%20%E6%9C%88%E8%B5%B7%E5%85%B1%E7%94%A8%E7%94%A8%E9%87%8F%EF%BC%9A%E6%8D%A2%E6%A8%A1%E5%9E%8B%E8%A1%A5%E4%B8%8D%E5%9B%9E%E9%A2%9D%E5%BA%A6%EF%BC%8CInstant%20chat%20%E4%BB%8D%E4%B8%8D%E8%AE%A1%E5%85%A5/index.html">
+<meta property="og:site_name" content="Loong&#39;s Blog">
+<meta property="og:description" content="OpenAI 帮助中心写明，从 12 月起 Plus、Pro 和 Business 套餐的用量将在 ChatGPT 与 Codex 之间共用，并以 token 计量；Instant chat 不计入。这是计费池合并，不是模型变弱，也不是权限收紧。换模型补不回共用池里的额度，剩余用量以 Settings → Usage 为准。官方尚未公布精确生效日或各档 token 数量。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://devloong.com/images/chatgpt-codex-shared-usage-hero.jpg">
+<meta property="og:image" content="https://devloong.com/images/chatgpt-codex-shared-usage-layers.jpg">
+<meta property="og:image" content="https://devloong.com/images/chatgpt-codex-shared-usage-windows.jpg">
+<meta property="article:published_time" content="2026-12-07T02:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-09T07:16:00.502Z">
+<meta property="article:author" content="八块腹肌的孙先生">
+<meta property="article:tag" content="ChatGPT">
+<meta property="article:tag" content="Codex">
+<meta property="article:tag" content="GPT-6.2">
+<meta property="article:tag" content="用量限制">
+<meta property="article:tag" content="计费">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://devloong.com/images/chatgpt-codex-shared-usage-hero.jpg">
+
+
+<link rel="canonical" href="https://devloong.com/2026/12/07/ChatGPT%20%E4%B8%8E%20Codex%20%E4%BB%8E%2012%20%E6%9C%88%E8%B5%B7%E5%85%B1%E7%94%A8%E7%94%A8%E9%87%8F%EF%BC%9A%E6%8D%A2%E6%A8%A1%E5%9E%8B%E8%A1%A5%E4%B8%8D%E5%9B%9E%E9%A2%9D%E5%BA%A6%EF%BC%8CInstant%20chat%20%E4%BB%8D%E4%B8%8D%E8%AE%A1%E5%85%A5/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://devloong.com/2026/12/07/ChatGPT%20%E4%B8%8E%20Codex%20%E4%BB%8E%2012%20%E6%9C%88%E8%B5%B7%E5%85%B1%E7%94%A8%E7%94%A8%E9%87%8F%EF%BC%9A%E6%8D%A2%E6%A8%A1%E5%9E%8B%E8%A1%A5%E4%B8%8D%E5%9B%9E%E9%A2%9D%E5%BA%A6%EF%BC%8CInstant%20chat%20%E4%BB%8D%E4%B8%8D%E8%AE%A1%E5%85%A5/","path":"2026/12/07/ChatGPT 与 Codex 从 12 月起共用用量：换模型补不回额度，Instant chat 仍不计入/","title":"ChatGPT 与 Codex 从 12 月起共用用量：换模型补不回额度，Instant chat 仍不计入"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>ChatGPT 与 Codex 从 12 月起共用用量：换模型补不回额度，Instant chat 仍不计入 | Loong's Blog</title>
+  
+
+
+
+
+
+
+
+
+  
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/bookmark.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Loong's Blog</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%88%E5%88%86%E6%B8%85%E5%9B%9B%E5%B1%82%EF%BC%9A%E6%A8%A1%E5%9E%8B%E8%83%BD%E5%8A%9B%E3%80%81Agent-%E8%83%BD%E5%8A%9B%E3%80%81%E9%BB%98%E8%AE%A4%E6%9D%83%E9%99%90%E3%80%81%E8%AE%A1%E8%B4%B9%E4%B8%8D%E8%83%BD%E6%B7%B7"><span class="nav-number">1.</span> <span class="nav-text">先分清四层：模型能力、Agent 能力、默认权限、计费不能混</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#12-%E6%9C%88%E5%88%B0%E5%BA%95%E5%90%88%E5%B9%B6%E4%BA%86%E4%BB%80%E4%B9%88%EF%BC%8C%E4%BB%80%E4%B9%88%E6%9C%AC%E6%9D%A5%E5%B0%B1%E5%B7%B2%E7%BB%8F%E5%85%B1%E7%94%A8"><span class="nav-number">2.</span> <span class="nav-text">12 月到底合并了什么，什么本来就已经共用</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%94%A8%E9%87%8F%E6%80%8E%E4%B9%88%E8%80%97%EF%BC%9Atoken%E3%80%81%E7%AA%97%E5%8F%A3%EF%BC%8C%E4%BB%A5%E5%8F%8A%E3%80%8C%E6%8D%A2%E6%A8%A1%E5%9E%8B%E8%A1%A5%E4%B8%8D%E5%9B%9E%E3%80%8D"><span class="nav-number">3.</span> <span class="nav-text">用量怎么耗：token、窗口，以及「换模型补不回」</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%8D%E8%A6%81%E6%8A%8A-11-%E6%9C%88%E7%9A%84%E8%AE%A1%E8%B4%B9%E4%BF%AE%E6%AD%A3%EF%BC%8C%E5%BD%93%E6%88%90-12-%E6%9C%88%E6%B1%A0%E5%90%88%E5%B9%B6%E7%9A%84%E4%B8%80%E9%83%A8%E5%88%86"><span class="nav-number">4.</span> <span class="nav-text">不要把 11 月的计费修正，当成 12 月池合并的一部分</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5-%E4%BA%BA%E5%89%8D%E7%AB%AF%E5%9B%A2%E9%98%9F%E5%8F%AF%E4%BB%A5%E5%85%88%E5%81%9A%E7%9A%84%E5%87%A0%E4%BB%B6%E4%BA%8B"><span class="nav-number">5.</span> <span class="nav-text">5 人前端团队可以先做的几件事</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%A0%B8%E9%AA%8C%E9%93%BE%E6%8E%A5"><span class="nav-number">6.</span> <span class="nav-text">核验链接</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="八块腹肌的孙先生"
+      src="/images/icon.jpeg">
+  <p class="site-author-name" itemprop="name">八块腹肌的孙先生</p>
+  <div class="site-description" itemprop="description">永远相信，美好的事情即将发生</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">36</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">7</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">122</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/SSLoong" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;SSLoong" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://weibo.com/u/5043118685" title="Weibo → https:&#x2F;&#x2F;weibo.com&#x2F;u&#x2F;5043118685" rel="noopener me" target="_blank"><i class="fab fa-weibo fa-fw"></i>Weibo</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://devloong.com/2026/12/07/ChatGPT%20%E4%B8%8E%20Codex%20%E4%BB%8E%2012%20%E6%9C%88%E8%B5%B7%E5%85%B1%E7%94%A8%E7%94%A8%E9%87%8F%EF%BC%9A%E6%8D%A2%E6%A8%A1%E5%9E%8B%E8%A1%A5%E4%B8%8D%E5%9B%9E%E9%A2%9D%E5%BA%A6%EF%BC%8CInstant%20chat%20%E4%BB%8D%E4%B8%8D%E8%AE%A1%E5%85%A5/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/icon.jpeg">
+      <meta itemprop="name" content="八块腹肌的孙先生">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Loong's Blog">
+      <meta itemprop="description" content="永远相信，美好的事情即将发生">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="ChatGPT 与 Codex 从 12 月起共用用量：换模型补不回额度，Instant chat 仍不计入 | Loong's Blog">
+      <meta itemprop="description" content="OpenAI 帮助中心写明，从 12 月起 Plus、Pro 和 Business 套餐的用量将在 ChatGPT 与 Codex 之间共用，并以 token 计量；Instant chat 不计入。这是计费池合并，不是模型变弱，也不是权限收紧。换模型补不回共用池里的额度，剩余用量以 Settings → Usage 为准。官方尚未公布精确生效日或各档 token 数量。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          ChatGPT 与 Codex 从 12 月起共用用量：换模型补不回额度，Instant chat 仍不计入
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-07 10:00:00" itemprop="dateCreated datePublished" datetime="2026-12-07T10:00:00+08:00">2026-12-07</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-09 15:16:00" itemprop="dateModified" datetime="2026-12-09T15:16:00+08:00">2026-12-09</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/AI%E7%BC%96%E7%A8%8B/" itemprop="url" rel="index"><span itemprop="name">AI编程</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+            <div class="post-description">OpenAI 帮助中心写明，从 12 月起 Plus、Pro 和 Business 套餐的用量将在 ChatGPT 与 Codex 之间共用，并以 token 计量；Instant chat 不计入。这是计费池合并，不是模型变弱，也不是权限收紧。换模型补不回共用池里的额度，剩余用量以 Settings → Usage 为准。官方尚未公布精确生效日或各档 token 数量。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>OpenAI 帮助中心文章 <a target="_blank" rel="noopener" href="https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits">Understanding ChatGPT and Codex usage limits</a>（页面显示 Updated: 4 days ago，约 2026-12-03）写明：Starting in December, Plus, Pro, and Business plans’ usage allowance will be shared across ChatGPT and Codex as we bring the agentic capabilities of Work into the main ChatGPT experience.</p>
+<p>这句话很容易被听成三件事里的一件：「模型变弱了，同样的活更快撞上限」「Codex 被单独砍了配额」，或者「得立刻换套餐或改权限」。官方文本并没有这样写。判断可以先写清楚：<strong>12 月起的变化是 Plus、Pro、Business 套餐里 ChatGPT 与 Codex 的用量池合并；计量单位是 token，不是固定条数；Instant chat 不从这份用量里扣除。换模型补不回已经共用的额度。</strong> 这和模型能力、Agent 能不能执行、默认审批策略，是不同的一层。</p>
+<p>本文依据截至 <strong>2026-12-07</strong> 的上述帮助中心文章、<a target="_blank" rel="noopener" href="https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan">Using Codex with your ChatGPT plan</a>、<a target="_blank" rel="noopener" href="https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-work-and-codex">Managing usage with GPT-6 Astra in Work and Codex</a>、<a target="_blank" rel="noopener" href="https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex">ChatGPT Work and Codex</a>，以及 OpenAI 的 Tibo Sottiaux（<a target="_blank" rel="noopener" href="https://x.com/thsottiaux/status/2125784147889393806">@thsottiaux</a>）于 <strong>2026-11-26 02:50:10 UTC</strong>（<strong>北京时间 2026 年 11 月 26 日 10:50:10，Asia&#x2F;Shanghai</strong>）发布的计费修正说明整理。结合海星出游（北京智旅星途科技有限公司）大约 5 人的大前端团队日常会同时用到 ChatGPT 与 Codex 的场景，给出读官方规则时的分层。<strong>这不是团队实测，也不包含未公布的各档 token 数量或精确生效时刻。</strong></p>
+<p><img src="/images/chatgpt-codex-shared-usage-hero.jpg" alt="封面：ChatGPT 与 Codex 流入共用用量池，Instant chat 不计入"></p>
+<p><em>概念配图：左侧 ChatGPT 与 Codex 进入同一个用量池；右侧 Instant chat 不计入该池。图中界面和文案为示意，不是产品截图，也不表示官方已经公布各档 token 数量。</em></p>
+<span id="more"></span>
+
+<h2 id="先分清四层：模型能力、Agent-能力、默认权限、计费不能混"><a href="#先分清四层：模型能力、Agent-能力、默认权限、计费不能混" class="headerlink" title="先分清四层：模型能力、Agent 能力、默认权限、计费不能混"></a>先分清四层：模型能力、Agent 能力、默认权限、计费不能混</h2><p>把「ChatGPT 和 Codex 要共用额度了」听成「模型不行了」或「Agent 不能自己跑了」，是把四层边界搅在一起。官方文本把它们分开了。</p>
+<p><img src="/images/chatgpt-codex-shared-usage-layers.jpg" alt="分层：12 月变化发生在计费与用量，而不是模型或权限"></p>
+<p><em>分层示意：12 月这次宣布的是计费与用量池的合并，不是模型能力、Agent 工具箱或默认审批策略的变更。</em></p>
+<p><strong>第一层是模型能力。</strong> 用量变了，不等于模型变弱。帮助中心把用量写成：How much of your allowance you use will depend on the model you choose and the task you ask it to do. More advanced models and complex tasks generally use more of your allowance。这是「同一份额度，不同模型、不同任务消耗不同」，不是「某个模型不能再写代码」。11 月 26 日那次 GPT-6.2 计费修正，官方也明确写了：You should still see these go further in usage compared to 6 Astra and 6.1 Sol。下文会单独写这次修正，不要把它和 12 月的池合并当成同一件事。</p>
+<p><strong>第二层是 Agent 能力。</strong> Codex 仍然是 OpenAI 的编码 Agent，可在桌面应用、CLI、IDE 扩展、Web 和符合条件的 Codex Cloud 上使用。帮助中心 <a target="_blank" rel="noopener" href="https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan">Using Codex with your ChatGPT plan</a> 写的是：Codex is included across ChatGPT plans, including Free and Go；Codex Cloud is available to eligible Plus, all Pro tiers, Business, Enterprise, Healthcare, and Education accounts, subject to rollout and workspace settings. It is not included with Free or Go。额度怎么算，没有改写「能不能跑云端任务」这条产品边界。不要把「额度共用」写成「一方不能自主执行」。</p>
+<p><strong>第三层是默认权限与审批。</strong> 同一篇文章写：When you’re signed in with a ChatGPT account, auto-review safety checks are free and don’t count toward your plan’s usage limits. They do not remove your workspace’s restrictions or replace every approval prompt。也就是说，自动审查的安全检查不计费，也不等于取消工作区限制，更不能代替所有审批提示。计费池合并不会自动放宽或收紧审批。</p>
+<p><strong>第四层才是这次的计费与用量。</strong> 从 12 月起，Plus、Pro、Business 套餐的用量 allowance 在 ChatGPT 与 Codex 之间共用；以 token 计量；可在 Settings → Usage 查看合并后的剩余用量和重置时间。用尽之后，官方写的选项是：wait for it to reset, upgrade your plan, or buy credits to continue using eligible features。这是账单和配额规则，不是能力评测。</p>
+<p>另外要先划开产品账本：这是 <strong>ChatGPT 与 Codex</strong> 的用量规则，和 Grok Build（原 Cursor）的套餐不是同一笔账单。前面写过 Grok Build 的提及切换和遗留套餐，不要把两边的额度加在一起理解。</p>
+<h2 id="12-月到底合并了什么，什么本来就已经共用"><a href="#12-月到底合并了什么，什么本来就已经共用" class="headerlink" title="12 月到底合并了什么，什么本来就已经共用"></a>12 月到底合并了什么，什么本来就已经共用</h2><p>读官方文档时，要分清两句已经存在的表述和一句新表述。</p>
+<p><a target="_blank" rel="noopener" href="https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-work-and-codex">Managing usage with GPT-6 Astra in Work and Codex</a> 写的是：Work and Codex share the usage allowance included with your plan。也就是说，<strong>Work 与 Codex 共用套餐内用量</strong>，并不是 12 月才出现的规则。该文还写：Work and Codex usage is included with Plus and Pro plans and Business Standard and Premium seats。</p>
+<p>12 月这篇文章要宣布的，是另一句话：Plus、Pro、Business 套餐的用量将 <strong>shared across ChatGPT and Codex</strong>，背景是把 Work 的 agentic capabilities 带进主 ChatGPT 体验。官方没有把「主 ChatGPT 里的全部对话」写成一视同仁地扣额度，而是单独写了：<strong>Instant chat will not draw from your usage。</strong></p>
+<p>因此，对大约 5 人的前端团队，更稳妥的读法是：</p>
+<ul>
+<li>Work 与 Codex 本来就共用一份套餐内用量。</li>
+<li>从 12 月起，ChatGPT 与 Codex 也进入同一套用量口径；其中 Instant chat 明确不计入。</li>
+<li>官方帮助中心没有写出 12 月里的哪一天生效，也没有公布各档套餐的 token 数量。任何「你还能跑多少次 Codex 任务」的具体数字，在官方补表之前都只是猜测。</li>
+<li>官方预期 most users won’t need to wait for their usage to reset more often than they do now；这是官方预期，不是我们的实测。同时写明：A small group of users may see the usage changes before December so we can learn from early feedback before expanding more broadly。</li>
+</ul>
+<p>Enterprise、Education、Free、Go 有没有被写进「ChatGPT 与 Codex 共用用量」这句，12 月这篇帮助中心没有按同样口径展开。本文不把 Plus、Pro、Business 的规则外推到这些档位。Codex Cloud 是否可用，仍以各计划的资格和 workspace 设置为准。</p>
+<p>API 用量是另一本账。<a target="_blank" rel="noopener" href="https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-work-and-codex">Managing usage with GPT-6 Astra in Work and Codex</a> 写：API usage is billed separately at API rates。用自己的 API key 登录 Codex，走的是 API 定价，不是这份套餐用量池。</p>
+<h2 id="用量怎么耗：token、窗口，以及「换模型补不回」"><a href="#用量怎么耗：token、窗口，以及「换模型补不回」" class="headerlink" title="用量怎么耗：token、窗口，以及「换模型补不回」"></a>用量怎么耗：token、窗口，以及「换模型补不回」</h2><p>官方把用量定义成 token，而不是「每天多少条消息」。同一篇 Astra 用量说明还写：Your allowance does not correspond to a fixed number of messages or tasks. The amount of work you can complete depends on the model, task, and settings.</p>
+<p>在 Work 与 Codex 里，部分套餐会同时存在五小时窗口和周窗口。官方写：Where both apply, you need allowance remaining in both to continue。五小时窗口从你在上一窗口结束后发出的第一条 Work 或 Codex 消息开始计算；你可能在五小时尚未走完时就用尽该窗口，即使周额度还在。Pro 100、Pro 200 和 Pro 500 目前在 Work 和 Codex 没有五小时用量限制，但仍有 included usage allowance，仍以 Settings → Usage 为准。</p>
+<p>官方给 Plus 和 Standard Business 列过一组「五小时窗口内本地消息」的估计区间，例如 GPT-6 Astra 为 5–45，GPT-6.1 Sol 为 15–160，GPT-6 Sol 为 15–150，GPT-6 Luna 为 350–3,000。官方同时写明：These ranges are estimates, not guaranteed message counts。而且这张表针对的是所列型号的本地消息估计，云端任务可能比本地消息消耗更多额度；它也不是 GPT-6.2 的保证次数，更不是 12 月 ChatGPT 与 Codex 共用池的 token 表。本文不把这些区间当成团队排期依据。</p>
+<p>还有一条容易被忽略的官方句子：<strong>Switching models does not restore allowance in a shared usage pool。</strong> 额度已经在共用池里扣掉了，换一个更便宜的模型，补不回已经用掉的那部分。大任务开始前，先看 Settings → Usage 里还剩多少、哪个窗口先到重置点，比事中改模型更有用。</p>
+<p><img src="/images/chatgpt-codex-shared-usage-windows.jpg" alt="Settings → Usage 示意：五小时窗口和周窗口都要有剩余，换模型补不回额度"></p>
+<p><em>概念配图：官方要求在 Settings → Usage 查看合并后的剩余用量和重置时间；若五小时窗口与周窗口同时适用，两边都要有剩余。图中 5&#x2F;10、3&#x2F;7 等数字只是示意，不是官方公布的配额。换模型不能恢复共用池里已消耗的额度；已保存的重置（banked reset）需在设置里确认覆盖范围和到期时间后再用。</em></p>
+<p>用尽之后，先看你撞上的是哪一个窗口、何时重置。按账户情况，官方提到的选项包括等待重置、使用已保存的重置，或继续使用符合条件的 credits。帮助中心对 banked reset 的定义是：saved to your account until you use it or it expires；使用前要在 Settings → Usage 确认它重置哪些用量、何时到期。购买的 instant reset、自动&#x2F;全局重置，规则不同，不要混用。</p>
+<p>推理等级、速度档位也会影响消耗。官方把 reasoning level 写成与模型选择分开的设置：更高努力可能用掉更多用量，且并不总是带来更好结果；Lower effort does not mean lower capability across models，并举例 Astra at Low effort can outperform Sol at High effort——这是官方指导语，不是海星出游的评测。Fast mode 通常会消耗更多 included allowance；但通过 <strong>2026 年 12 月 31 日</strong>，ChatGPT Business Standard 和 Premium 席位在受支持模型的 Fast mode 上，按 Standard speed 的费率使用 included allowance 或 workspace credits，优惠结束后恢复通常费率。Ultrafast 只对部分套餐开放，倍率和促销截止日按型号、套餐不同，以 <a target="_blank" rel="noopener" href="https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex">ChatGPT Work and Codex</a> 为准，本文不把某一档的倍率写成通用规则。</p>
+<p>在普通 Chat 里，GPT-6 Pro 由 Astra 驱动，面向符合条件的 Pro、Business 和 Enterprise 套餐，其消息限制与 Work、Codex 的共用用量是分开的。Plus 在 Work 和 Codex 中包含 Astra，但不包含 Chat 里的 GPT-6 Pro。不要把 Chat 里的条数限制，直接当成 Codex 任务次数。</p>
+<h2 id="不要把-11-月的计费修正，当成-12-月池合并的一部分"><a href="#不要把-11-月的计费修正，当成-12-月池合并的一部分" class="headerlink" title="不要把 11 月的计费修正，当成 12 月池合并的一部分"></a>不要把 11 月的计费修正，当成 12 月池合并的一部分</h2><p>在 12 月这篇共用用量说明之前，OpenAI 还纠正过一次 GPT-6.2 的计量错误。这是另一件事：计费计算被修正，不是模型能力下降，也不是 12 月才宣布的池合并。</p>
+<p><a target="_blank" rel="noopener" href="https://x.com/thsottiaux/status/2125784147889393806">@thsottiaux 原帖</a> 发表于 <strong>2026-11-26 02:50:10 UTC</strong>（<strong>北京时间 10:50:10，Asia&#x2F;Shanghai</strong>），全文要点是：</p>
+<ul>
+<li>GPT-6.2 发布时出现了 billing mistake，incorrectly discounted GPT-6.2 Astra and Sol usage for most users。</li>
+<li>We’ve fixed this now, so the same work will use more of your plan’s usage allowance。</li>
+<li>Comparing to last week, you will reach your limits 40% faster on GPT-6.2 Astra and 25% faster on Sol。这里的 Sol，按上下文是 GPT-6.2 Sol，不要套到 GPT-6 Sol 或其他型号。</li>
+<li>You should still see these go further in usage compared to 6 Astra and 6.1 Sol。</li>
+<li>Other models weren’t affected, and we won’t charge you for the difference on past usage。</li>
+<li>As a small token to apologize for the mistake, we’ll be adding one banked reset for everyone on Go, Plus, Pro, and Business。</li>
+</ul>
+<p>原帖没有写这一个 banked reset 的到期日，也没有写它覆盖哪些窗口。帮助中心只一般性地说明：用之前要在 Settings → Usage 查看它重置什么、何时到期。本文不转述第三方报道里的到期时间。另外，帮助中心记载的 2026 年 9 月 Astra 上市相关重置，是另一次活动，不要和这次致歉重置混在一起。</p>
+<p>对团队排期，这条修正的含义很具体：如果有人拿 11 月中下旬 GPT-6.2 刚上线那几天的「还能跑多久」来估计 12 月的配额，那个基数本身就被官方判定为偏低计价。正确对比口径是修正之后的用量，并且官方仍认为 GPT-6.2 比 GPT-6 Astra、GPT-6.1 Sol 更耐用。40% 和 25% 是「相对上一周、同样工作更快碰到上限」的官方比较，不是「模型质量下降了四成」。</p>
+<h2 id="5-人前端团队可以先做的几件事"><a href="#5-人前端团队可以先做的几件事" class="headerlink" title="5 人前端团队可以先做的几件事"></a>5 人前端团队可以先做的几件事</h2><p>不需要因为这次宣布就改技术栈，也不需要把登录、支付和正式下单搬进对话或 Agent 里。额度规则变的是「同一份套餐能支撑多少 ChatGPT 与 Codex 工作」，不是产品确认边界。</p>
+<ol>
+<li><strong>先看 Settings → Usage，再开大任务。</strong> 官方建议在大型任务开始前查看剩余用量、窗口和重置时间。对会同时开 Codex Cloud、本地 Codex 和 ChatGPT Work 的人，尤其要记住：云端任务可能比本地消息消耗更多额度；五小时窗口和周窗口若同时适用，一边见底就会停。</li>
+<li><strong>日常问句尽量留在 Instant chat。</strong> 官方明确 Instant chat 不计入这份用量。短问题、查文档、对一下报错信息，不必默认开进 Work 或 Codex 长任务。这不是「Instant chat 更强」，只是它不走同一口井。</li>
+<li><strong>不要用换模型当续杯。</strong> 共用池里已经扣掉的额度，换模型补不回来。模型选择仍应按任务需要，并单独评估，而不是当成恢复配额的开关。</li>
+<li><strong>把计费修正和池合并分成两笔账来看。</strong> 11 月 26 日是 GPT-6.2 Astra &#x2F; GPT-6.2 Sol 的计量修正；12 月是 ChatGPT 与 Codex 的用量池合并。不要用修正前的手感去规划修正后、再合并后的一周工作量。如果账户上有已保存的重置，先读它覆盖的范围和到期时间，再决定要不要用。</li>
+<li><strong>审批、安全和账单继续分开处理。</strong> auto-review 的安全检查在使用 ChatGPT 账户登录时免费且不计用量，但官方写明它不会取消工作区限制，也不能代替所有审批。仓库权限、密钥和正式发布流程，不因为额度合并而自动变化。</li>
+<li><strong>登录、支付、正式下单仍须回到正式页面或正式 App，由人确认。</strong> 这和此前写过的履约层、云端浏览器验收是同一条产品边界。用量再紧张，也不能把确认步骤省进对话气泡里。</li>
+</ol>
+<p>本文没有团队侧的用量实测，也不宜根据估计区间给每人「每天几次 Codex」的配额表。等官方若补上各档 token 数量或更精确的生效日，再更新判断。在此之前，以 Settings → Usage 的实时数字和上述官方条文为准。</p>
+<h2 id="核验链接"><a href="#核验链接" class="headerlink" title="核验链接"></a>核验链接</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits">Understanding ChatGPT and Codex usage limits</a>（核对时显示 Updated: 4 days ago）</li>
+<li><a target="_blank" rel="noopener" href="https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan">Using Codex with your ChatGPT plan</a>（核对时显示 Updated: 20 hours ago）</li>
+<li><a target="_blank" rel="noopener" href="https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-work-and-codex">Managing usage with GPT-6 Astra in Work and Codex</a>（核对时显示 Updated: yesterday）</li>
+<li><a target="_blank" rel="noopener" href="https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex">ChatGPT Work and Codex</a>（核对时显示 Updated: 3 days ago）</li>
+<li><a target="_blank" rel="noopener" href="https://x.com/thsottiaux/status/2125784147889393806">Tibo Sottiaux 关于 GPT-6.2 计费修正的原帖</a>（2026-11-26 02:50:10 UTC）</li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/ChatGPT/" rel="tag"># ChatGPT</a>
+              <a href="/tags/Codex/" rel="tag"># Codex</a>
+              <a href="/tags/%E8%AE%A1%E8%B4%B9/" rel="tag"># 计费</a>
+              <a href="/tags/GPT-6-2/" rel="tag"># GPT-6.2</a>
+              <a href="/tags/%E7%94%A8%E9%87%8F%E9%99%90%E5%88%B6/" rel="tag"># 用量限制</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/07/%E5%AF%B9%E8%AF%9D%E5%B0%B1%E8%83%BD%E8%A7%84%E5%88%92%E5%B9%B6%E4%B8%8B%E5%8D%95%EF%BC%9A%E5%87%BA%E8%A1%8C%E5%AE%A2%E6%88%B7%E7%AB%AF%E8%A6%81%E5%85%88%E5%88%86%E6%B8%85%E5%93%AA%E4%BA%9B%E6%AD%A5%E9%AA%A4%E5%BF%85%E9%A1%BB%E5%9B%9E%E5%88%B0%E6%AD%A3%E5%BC%8F%20App/" rel="prev" title="对话就能规划并下单：出行客户端要先分清哪些步骤必须回到正式 App">
+                  <i class="fa fa-angle-left"></i> 对话就能规划并下单：出行客户端要先分清哪些步骤必须回到正式 App
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/08/Codex%20%E8%83%BD%E7%BB%99%20PR%20%E9%99%84%E4%B8%8A%E9%A1%B5%E9%9D%A2%E6%BC%94%E7%A4%BA%E8%A7%86%E9%A2%91%EF%BC%9A5%20%E4%BA%BA%E5%89%8D%E7%AB%AF%E5%9B%A2%E9%98%9F%E6%80%8E%E6%A0%B7%E6%8A%8A%E5%AE%83%E5%8F%98%E6%88%90%E9%85%92%E5%BA%97%E4%B8%8E%E6%99%AF%E5%8C%BA%E8%AF%A6%E6%83%85%E7%9A%84%E5%8F%AF%E8%A7%86%E5%8C%96%E9%AA%8C%E6%94%B6/" rel="next" title="Codex 能给 PR 附上页面演示视频：5 人前端团队怎样把它变成酒店与景区详情的可视化验收">
+                  Codex 能给 PR 附上页面演示视频：5 人前端团队怎样把它变成酒店与景区详情的可视化验收 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments gitalk-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">八块腹肌的孙先生</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/pisces/" rel="noopener" target="_blank">NexT.Pisces</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+  <a role="button" class="book-mark-link book-mark-link-fixed"></a>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.css" integrity="sha256-AJnUHL7dBv6PGaeyPQJcgQPDjt/Hn/PvYZde1iqfp8U=" crossorigin="anonymous">
+
+<script class="next-config" data-name="gitalk" type="application/json">{"enable":true,"github_id":"SSLoong","repo":"blog-comments","client_id":"Ov23liv7PxlsFOW0hJb5","client_secret":"a01e6c6817e6a0c9b0025a23dff6b69f940e1d29","admin_user":"SSLoong","distraction_free_mode":true,"proxy":"https://cors-anywhere.azm.workers.dev/https://github.com/login/oauth/access_token","language":"zh-CN","body":null,"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.min.js","integrity":"sha256-MVK9MGD/XJaGyIghSVrONSnoXoGh3IFxLw0zfvzpxR4="},"path_md5":"16be6812f54e1808d51f00b5f8a318f3"}</script>
+<script src="/js/third-party/comments/gitalk.js" defer></script>
+
+<script src="/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05"></script><script>L2Dwidget.init({"pluginRootPath":"live2dw/","pluginJsPath":"lib/","pluginModelPath":"assets/","tagMode":false,"model":{"jsonPath":"/live2dw/assets/wanko.model.json"},"display":{"position":"right","width":150,"height":300},"mobile":{"show":false},"log":false});</script></body>
+</html>
