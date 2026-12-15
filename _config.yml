@@ -28,7 +28,10 @@ archive_dir: archives
 category_dir: categories
 code_dir: downloads/code
 i18n_dir: :lang
+# 旧文章改名后的静态跳转页：保持原始 HTML，不被主题包装
 skip_render:
+  - 2026/12/08/**/index.html
+  - 2026/12/09/**/index.html
 
 # Writing
 new_post_name: :title.md # File name of new posts
