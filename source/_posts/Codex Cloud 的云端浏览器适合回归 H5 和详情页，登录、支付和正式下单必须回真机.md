@@ -15,7 +15,7 @@ description: OpenAI 开发者账号于 2026-11-30 22:49:04 UTC（北京时间 12
 
 2026 年 11 月 30 日，OpenAI 开发者账号 [@OpenAIDevs](https://x.com/OpenAIDevs/status/2127535412822659537) 于 **22:49:04 UTC**（**北京时间 2026 年 12 月 1 日 06:49:04，Asia/Shanghai**）发帖：「Codex can now use a browser and desktop in Codex Cloud to build and test features or reproduce bugs. Try the app yourself via a private preview link or connect over SSH.」同一条帖还写明：可以从无仓库的 Default environment 起步，或创建一个绑定 GitHub / GitLab 仓库的环境。
 
-对大约 5 人的大前端团队，这句话容易被听成「酒店详情、景区详情和行程编辑都可以在云端点完验收，甚至连登录和下单也能交给 Agent」。官方文档并没有把边界拉得这么宽。[Browser 文档](https://learn.chatgpt.com/docs/browser) 的原话是：在「具有 Browser Use 权限的 Codex Cloud 任务」里，可以让 Codex 打开 URL、操作页面，并在云端浏览器里核对结果；如果该任务还提供 Computer Use，也可以操作云电脑上的应用。这两种工具都在云端运行，不必为它们单独安装 Playwright。官方示例是：在云电脑上把应用起在 3000 端口，打开 `http://localhost:3000`，打开「邮件提醒」后刷新，确认设置还在——这里的 `localhost` 指的是任务所在的云电脑。
+对大前端团队，这句话容易被听成「酒店详情、景区详情和行程编辑都可以在云端点完验收，甚至连登录和下单也能交给 Agent」。官方文档并没有把边界拉得这么宽。[Browser 文档](https://learn.chatgpt.com/docs/browser) 的原话是：在「具有 Browser Use 权限的 Codex Cloud 任务」里，可以让 Codex 打开 URL、操作页面，并在云端浏览器里核对结果；如果该任务还提供 Computer Use，也可以操作云电脑上的应用。这两种工具都在云端运行，不必为它们单独安装 Playwright。官方示例是：在云电脑上把应用起在 3000 端口，打开 `http://localhost:3000`，打开「邮件提醒」后刷新，确认设置还在——这里的 `localhost` 指的是任务所在的云电脑。
 
 判断可以先写清楚：**云端浏览器适合用来回归可本地启动的 H5 和详情交互，不适合替代真机或正式 App 上的登录、支付和正式下单。** 能点页面，不等于能替人完成要扣款、占库存或提交正式订单的步骤。
 

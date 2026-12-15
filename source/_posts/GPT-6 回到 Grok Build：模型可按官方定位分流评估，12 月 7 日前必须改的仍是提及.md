@@ -17,7 +17,7 @@ description: Grok Build 官方账号于 2026-12-02 23:46:02 UTC（北京时间 1
 
 先把产品分开。按 11 月 30 日官方新闻稿 [Cursor is now Grok Build](https://grok.com/news/cursor-is-now-grok-build)，SpaceX 已于 2026 年 8 月完成对 Cursor 的收购，并把编程产品统一到 Grok Build 品牌下：Cursor 桌面端现已更名为 Grok Build。同一份名单里，Grok Bot 被单独写成面向通用知识工作的 AI 队友，和 Grok Build 不是同一个产品。不要把「OpenAI 模型回到 Grok Build」听成 Grok Bot 这个助手平台换了模型；这次宣布的是编码应用 Grok Build（原 Cursor 桌面端）里的第三方模型选择。
 
-对大约 5 人的大前端团队，这两条帖很容易被听成必须同一周做完三件事：选定 Astra 或 Sol，改完所有机器人提及，再把登录和支付也交给新模型。官方文本并没有这样写。判断可以先写清楚：**回到 Grok Build 的是 OpenAI 模型的选择权；模型怎么分流，只适合按官方定位做评估，不能写成已经测完的结论；12 月 7 日前必须改的，仍是 Slack、GitHub、Linear、Jira 等处的 `@Cursor` 提及。** 登录、支付和正式下单，也并不因为换了模型就改到 Agent 里完成。
+对大前端团队，这两条帖很容易被听成必须同一周做完三件事：选定 Astra 或 Sol，改完所有机器人提及，再把登录和支付也交给新模型。官方文本并没有这样写。判断可以先写清楚：**回到 Grok Build 的是 OpenAI 模型的选择权；模型怎么分流，只适合按官方定位做评估，不能写成已经测完的结论；12 月 7 日前必须改的，仍是 Slack、GitHub、Linear、Jira 等处的 `@Cursor` 提及。** 登录、支付和正式下单，也并不因为换了模型就改到 Agent 里完成。
 
 本文依据截至 **2026-12-03** 的 [@build 原帖](https://x.com/build/status/2128274521883054094)、[@OpenAI 原帖](https://x.com/OpenAI/status/2128275305320399293)、[GPT-6.2 Astra 模型页](https://docs.grok.com/build/agents-window/models/gpt-6-2-astra)、[GPT-6.2 Sol 模型页](https://docs.grok.com/build/agents-window/models/gpt-6-2-sol)、[Models & pricing](https://docs.grok.com/build/agents-window/models-and-pricing)、[Introducing GPT-6.2 Astra and Sol](https://openai.com/index/introducing-gpt-6-2-astra-sol/)，以及 11 月 30 日品牌新闻稿和集成文档整理。结合海星出游（北京智旅星途科技有限公司）大前端负责的核心场景——AI 对话、行程编辑、酒店与景区详情，以及 H5、Flutter 与 Native 混合的客户端——给出分流评估建议和截止日期约束。**这不是已经落地的内部方案，也不包含未公开的接口、权限策略或团队实测数据。**
 
@@ -45,7 +45,7 @@ Grok Build 对 [GPT-6.2 Astra](https://docs.grok.com/build/agents-window/models/
 
 下面的分工是建议，用来决定「先拿哪些真实页面做对照」，不是已经跑完的测评，也不是要求全员切换默认模型。官方并没有按 H5、Flutter 或出行业务给出任务对照表；没有官方依据的差异，本文不会编造。
 
-**GPT-6.2 Sol，建议优先拿来评估日常改动和多步小闭环。** 依据是 Grok Build 写它面向 complex coding、computer use 和 professional work，以及 OpenAI 把它当作 everyday work 的 go-to，并强调多步 agent 工作流。对五人前端团队，更适合先看：酒店或景区详情的样式与文案调整、行程编辑里单点交互修复、AI 对话气泡、空态或输入区的常规改动。这类任务本来就会反复开、反复核对，先用官方定位更偏日常的型号做小样本，比一上来把所有页面都丢给高价档更合适。这仍然只是评估顺序，不是「Sol 已经证明更适合详情页」。
+**GPT-6.2 Sol，建议优先拿来评估日常改动和多步小闭环。** 依据是 Grok Build 写它面向 complex coding、computer use 和 professional work，以及 OpenAI 把它当作 everyday work 的 go-to，并强调多步 agent 工作流。对大前端团队，更适合先看：酒店或景区详情的样式与文案调整、行程编辑里单点交互修复、AI 对话气泡、空态或输入区的常规改动。这类任务本来就会反复开、反复核对，先用官方定位更偏日常的型号做小样本，比一上来把所有页面都丢给高价档更合适。这仍然只是评估顺序，不是「Sol 已经证明更适合详情页」。
 
 **GPT-6.2 Astra，建议留给更重的端到端和跨页面改造去评估。** 依据是 Grok Build 写它是 GPT-6 家族里 most capable、面向 hardest end-to-end engineering work，以及 OpenAI 点名 cleaner code 和更好的 frontend，尤其是 websites。可以用现有业务来对照：酒店详情与景区详情共用组件的一次数据结构或样式改造；行程编辑与 AI 对话入口之间的联调；同一条链路需要同时改 H5 与 Flutter 的界面。观察的是：跨文件改动是否完整、视觉和状态是否对得上、返工是否明显变少——记下事实，不要发明分数，也不要把 OpenAI 公布的 Agents’ Last Exam 或 FrontierCode 数字写进团队基线。OpenAI 还写过，在 Cognition 的 FrontierCode 2.0 上，GPT-6.2 Sol 在 max 档与 GPT-6.2 Astra 相差约 0.5 分，成本约为一比五。这是厂商公布的基准，只能当作「不必默认最贵档一定明显更好」的提醒，不能代替用自己的页面做对照。
 
@@ -53,7 +53,7 @@ Grok Build 对 [GPT-6.2 Astra](https://docs.grok.com/build/agents-window/models/
 
 **先确认选择器里实际出现了什么。** @build 写的是整个 GPT 6 家族；定价表目前列出了多个 GPT-6 / GPT-6.1 / GPT-6.2 型号。但 [Available models](https://docs.grok.com/build/agents-window/help/models-and-usage/available-models) 说明页在本文核对时，仍把第三方模型概述写成 Anthropic 和 Google，Grok Build Router 的示例池里也还没有写进 GPT-6.2。文档之间存在时差。评估前以本机模型选择器和 Cloud Agents 里实际可选项为准，不要把定价表上的每一行都当成已经在所有面上线。自带 API key 的说明里，还把 OpenAI 写成 “Standard, non-reasoning chat models”；GPT-6.2 Astra 与 Sol 的模型页则写了 thinking 和可配置的 reasoning effort。是否能靠自带 key 用上这两个型号，发布前应再核一次，本文不把它写成已可用的替代路径。
 
-计费上的建议同样只是控制评估范围，不是采购结论。Astra 标准档文档价是每百万 tokens 输入 8 美元、缓存读取 0.4 美元、输出 40 美元；Sol 是输入 2 美元、缓存读取 0.1 美元、输出 10 美元。五人团队如果只是做日常详情页改动，建议先控制在官方定位更偏日常、标价也更低的型号上做小范围对照，再决定要不要把更重的页面交给 Astra。不要把「能选」理解成「默认全面切过去」。
+计费上的建议同样只是控制评估范围，不是采购结论。Astra 标准档文档价是每百万 tokens 输入 8 美元、缓存读取 0.4 美元、输出 40 美元；Sol 是输入 2 美元、缓存读取 0.1 美元、输出 10 美元。如果只是做日常详情页改动，建议先控制在官方定位更偏日常、标价也更低的型号上做小范围对照，再决定要不要把更重的页面交给 Astra。不要把「能选」理解成「默认全面切过去」。
 
 ![概念图:按官方定位分流评估 Astra、Sol 与已有 Claude Code / Codex 工作流](/images/gpt6-model-routing-suggestion.jpg)
 
@@ -78,7 +78,7 @@ Linear 和 Jira 都要把「评论里的 @ 提及」和「把工单指派给名�
 
 写法上，新闻稿统一写成 `@Cursor` / `@Build`；GitHub 文档写成 `@cursor` / `@build`。GitHub 用户名通常不区分大小写，但脚本和模板仍应按各平台文档的写法核对一遍。
 
-**官方没有给出 12 月 7 日的时区和具体时刻**，只写了 starting December 7 / on Dec 7。不能把某个时区的 23:59 写成官方截止时间。建议仍是：在 **北京时间 2026 年 12 月 6 日 24:00（Asia/Shanghai）前** 改完团队自己维护的提及，这样可以覆盖 UTC 12 月 7 日 00:00（北京时间 08:00）以及更早进入 12 月 7 日的时区。五人团队用半天做一次全文搜索就够：Slack、GitHub、Linear、Jira，再加上内部手册和 CI 里写死的字符串。
+**官方没有给出 12 月 7 日的时区和具体时刻**，只写了 starting December 7 / on Dec 7。不能把某个时区的 23:59 写成官方截止时间。建议仍是：在 **北京时间 2026 年 12 月 6 日 24:00（Asia/Shanghai）前** 改完团队自己维护的提及，这样可以覆盖 UTC 12 月 7 日 00:00（北京时间 08:00）以及更早进入 12 月 7 日的时区。用半天做一次全文搜索就够：Slack、GitHub、Linear、Jira，再加上内部手册和 CI 里写死的字符串。
 
 **可以先不动的，按官方原文收窄范围。** 「Command-line and API automations calling `agent` will keep working as written」只担保了调用 `agent` 的命令行和 API 自动化可按原文继续，不要自行扩大成所有旧 CLI、所有旧 SDK 名称都不变。调用 `agent` 的自动化可以先按原文保留，再单独核对里面是否还写死了 `@Cursor` 或 `@cursor` 字符串。
 
