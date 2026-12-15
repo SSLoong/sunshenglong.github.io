@@ -16,7 +16,7 @@ OpenAI 帮助中心文章 [Understanding ChatGPT and Codex usage limits](https:/
 
 这句话很容易被听成三件事里的一件：「模型变弱了，同样的活更快撞上限」「Codex 被单独砍了配额」，或者「得立刻换套餐或改权限」。官方文本并没有这样写。判断可以先写清楚：**12 月起的变化是 Plus、Pro、Business 套餐里 ChatGPT 与 Codex 的用量池合并；计量单位是 token，不是固定条数；Instant chat 不从这份用量里扣除。换模型补不回已经共用的额度。** 这和模型能力、Agent 能不能执行、默认审批策略，是不同的一层。
 
-本文依据截至 **2026-12-07** 的上述帮助中心文章、[Using Codex with your ChatGPT plan](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan)、[Managing usage with GPT-6 Astra in Work and Codex](https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-work-and-codex)、[ChatGPT Work and Codex](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex)，以及 OpenAI 的 Tibo Sottiaux（[@thsottiaux](https://x.com/thsottiaux/status/2125784147889393806)）于 **2026-11-26 02:50:10 UTC**（**北京时间 2026 年 11 月 26 日 10:50:10，Asia/Shanghai**）发布的计费修正说明整理。结合海星出游（北京智旅星途科技有限公司）大约 5 人的大前端团队日常会同时用到 ChatGPT 与 Codex 的场景，给出读官方规则时的分层。**这不是团队实测，也不包含未公布的各档 token 数量或精确生效时刻。**
+本文依据截至 **2026-12-07** 的上述帮助中心文章、[Using Codex with your ChatGPT plan](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan)、[Managing usage with GPT-6 Astra in Work and Codex](https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-work-and-codex)、[ChatGPT Work and Codex](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex)，以及 OpenAI 的 Tibo Sottiaux（[@thsottiaux](https://x.com/thsottiaux/status/2125784147889393806)）于 **2026-11-26 02:50:10 UTC**（**北京时间 2026 年 11 月 26 日 10:50:10，Asia/Shanghai**）发布的计费修正说明整理。结合海星出游（北京智旅星途科技有限公司）大前端团队日常会同时用到 ChatGPT 与 Codex 的场景，给出读官方规则时的分层。**这不是团队实测，也不包含未公布的各档 token 数量或精确生效时刻。**
 
 ![封面：ChatGPT 与 Codex 流入共用用量池，Instant chat 不计入](/images/chatgpt-codex-shared-usage-hero.jpg)
 
@@ -50,7 +50,7 @@ OpenAI 帮助中心文章 [Understanding ChatGPT and Codex usage limits](https:/
 
 12 月这篇文章要宣布的，是另一句话：Plus、Pro、Business 套餐的用量将 **shared across ChatGPT and Codex**，背景是把 Work 的 agentic capabilities 带进主 ChatGPT 体验。官方没有把「主 ChatGPT 里的全部对话」写成一视同仁地扣额度，而是单独写了：**Instant chat will not draw from your usage。**
 
-因此，对大约 5 人的前端团队，更稳妥的读法是：
+因此，对前端团队，更稳妥的读法是：
 
 - Work 与 Codex 本来就共用一份套餐内用量。
 - 从 12 月起，ChatGPT 与 Codex 也进入同一套用量口径；其中 Instant chat 明确不计入。
@@ -98,7 +98,7 @@ API 用量是另一本账。[Managing usage with GPT-6 Astra in Work and Codex](
 
 对团队排期，这条修正的含义很具体：如果有人拿 11 月中下旬 GPT-6.2 刚上线那几天的「还能跑多久」来估计 12 月的配额，那个基数本身就被官方判定为偏低计价。正确对比口径是修正之后的用量，并且官方仍认为 GPT-6.2 比 GPT-6 Astra、GPT-6.1 Sol 更耐用。40% 和 25% 是「相对上一周、同样工作更快碰到上限」的官方比较，不是「模型质量下降了四成」。
 
-## 5 人前端团队可以先做的几件事
+## 前端团队可以先做的几件事
 
 不需要因为这次宣布就改技术栈，也不需要把登录、支付和正式下单搬进对话或 Agent 里。额度规则变的是「同一份套餐能支撑多少 ChatGPT 与 Codex 工作」，不是产品确认边界。
 

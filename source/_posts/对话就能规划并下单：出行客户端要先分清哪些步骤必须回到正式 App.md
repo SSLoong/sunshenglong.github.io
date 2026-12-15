@@ -15,7 +15,7 @@ description: NOL Universe 于 2026 年 12 月 4 日宣布上线对话式旅行�
 
 2026 年 12 月 4 日，运营旅行平台 NOL 的 NOL Universe（报道中也写作 Nol Universe）宣布正式上线对话式旅行管家 AI Nori。[DigitalToday 英文报道](https://www.digitaltoday.co.kr/en/view/135029/nol-launches-ai-travel-concierge-ai-nori-with-booking-and-payment-support) 写到，该服务会识别旅行意图和情境，把旅行产品库存、预订与购买数据以及旅行内容与 AI 结合起来；用户可以用对话探索目的地、景点、餐厅和交通，生成、编辑并保存体现同行人和出行风格的个性化行程，再据此获得海外机票、住宿和旅游门票等推荐。同一篇报道还写，生成的计划和当地旅行信息，可以在行程合集和详情页里一并查看和管理。
 
-对大约 5 人的大前端团队，这则发布很容易被听成：对话里就能把行程规划完，并在聊天里直接完成预订和支付。多家报道的操作口径并没有写成这一步。同一篇 DigitalToday 英文报道的表述是，用户会收到与行程匹配的海外机票、住宿和旅游门票等推荐，并「move to booking and payment screens without leaving the page」（在不离开当前页面的情况下进入预订和支付界面）；它同时写，该服务「handles the process through to a stage where actual bookings and payments can be made」（把流程推进到可以实际预订和支付的阶段）。[Asiae 英文报道](https://view.asiae.co.kr/en/article/distribution/2026120409381651773) 写的是「lets users go directly to the booking and payment screens」（让用户直接进入预订和支付界面）。[Herald Business](https://biz.heraldcorp.com/article/10958870) 的表述是「Users can proceed directly to booking and payment within NOL without switching to another platform」（用户可以在 NOL 内直接进行预订和支付，无需切换到其他平台）。[DigitalToday 中文报道](https://www.digitaltoday.co.kr/cn/view/135055/nol-launches-ai-travel-concierge-ai-nori-with-booking-and-payment-support) 译为「无需跳转页面即可直接进入预订和支付环节」。这些说法落在进入界面、进入环节，或在同一平台内继续预订和支付，并不是已经独立核实的「在对话气泡里完成付款」。
+对大前端团队，这则发布很容易被听成：对话里就能把行程规划完，并在聊天里直接完成预订和支付。多家报道的操作口径并没有写成这一步。同一篇 DigitalToday 英文报道的表述是，用户会收到与行程匹配的海外机票、住宿和旅游门票等推荐，并「move to booking and payment screens without leaving the page」（在不离开当前页面的情况下进入预订和支付界面）；它同时写，该服务「handles the process through to a stage where actual bookings and payments can be made」（把流程推进到可以实际预订和支付的阶段）。[Asiae 英文报道](https://view.asiae.co.kr/en/article/distribution/2026120409381651773) 写的是「lets users go directly to the booking and payment screens」（让用户直接进入预订和支付界面）。[Herald Business](https://biz.heraldcorp.com/article/10958870) 的表述是「Users can proceed directly to booking and payment within NOL without switching to another platform」（用户可以在 NOL 内直接进行预订和支付，无需切换到其他平台）。[DigitalToday 中文报道](https://www.digitaltoday.co.kr/cn/view/135055/nol-launches-ai-travel-concierge-ai-nori-with-booking-and-payment-support) 译为「无需跳转页面即可直接进入预订和支付环节」。这些说法落在进入界面、进入环节，或在同一平台内继续预订和支付，并不是已经独立核实的「在对话气泡里完成付款」。
 
 判断可以先写清楚：**查询、比价和行程草稿可以留在对话里；登录、支付、正式下单和改签，必须回到正式页面或正式 App，由用户确认。** 验收也不能只复述一则「对话即预订」的发布故事，而要能重复做到「打开页面、完成关键交互、核对状态」。
 
@@ -88,7 +88,7 @@ description: NOL Universe 于 2026 年 12 月 4 日宣布上线对话式旅行�
 
 ## 验收要能重复「打开页面、完成关键交互、核对状态」
 
-如果验收只是复述「对话就能规划并下单」，最后留下的只是一则发布故事，而不是一条可重复的客户端标准。对大约 5 人的大前端团队，更有用的验收是把关键路径收成三步，并且换一个人也能再走一遍、看到同一类结果。
+如果验收只是复述「对话就能规划并下单」，最后留下的只是一则发布故事，而不是一条可重复的客户端标准。对大前端团队，更有用的验收是把关键路径收成三步，并且换一个人也能再走一遍、看到同一类结果。
 
 这三步是：
 

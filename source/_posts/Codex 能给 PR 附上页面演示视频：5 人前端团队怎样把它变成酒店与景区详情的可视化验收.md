@@ -1,5 +1,5 @@
 ---
-title: Codex 能给 PR 附上页面演示视频：5 人前端团队怎样把它变成酒店与景区详情的可视化验收
+title: Codex 能给 PR 附上页面演示视频：怎样把它变成酒店与景区详情的可视化验收
 date: 2026-12-08 10:00:00
 categories:
   - AI编程
@@ -11,7 +11,7 @@ tags:
   - 可视化验收
   - 大前端
   - 酒店详情
-description: OpenAI 开发者账号于 2026-12-07 20:27:12 UTC（北京时间 12 月 8 日 04:27:12）宣布推出 Capture 插件：Codex 可以录制应用或项目的运行画面、编辑素材，生成可分享给评审者和同事的演示。帮助中心写明，Capture 是可选插件，可以要单张截图、前后对比图或短视频，评审者不必 checkout 分支也能看到改动；上传前要先在本地检查敏感信息，因为附件链接可能在私有仓库之外也能访问。对 5 人左右的大前端团队，Capture 视频适合作为酒店与景区详情等可见 UI 改动的可视化验收辅助；登录、支付和正式下单仍须回到真机或正式 App 由人确认。本文是建议稿，不是团队实测，作者未实测 Capture。
+description: OpenAI 开发者账号于 2026-12-07 20:27:12 UTC（北京时间 12 月 8 日 04:27:12）宣布推出 Capture 插件：Codex 可以录制应用或项目的运行画面、编辑素材，生成可分享给评审者和同事的演示。帮助中心写明，Capture 是可选插件，可以要单张截图、前后对比图或短视频，评审者不必 checkout 分支也能看到改动；上传前要先在本地检查敏感信息，因为附件链接可能在私有仓库之外也能访问。对大前端团队，Capture 视频适合作为酒店与景区详情等可见 UI 改动的可视化验收辅助；登录、支付和正式下单仍须回到真机或正式 App 由人确认。本文是建议稿，不是团队实测，作者未实测 Capture。
 ---
 
 北京时间 **2026 年 12 月 8 日 04:27:12**（Asia/Shanghai；原帖时间为 2026-12-07 20:27:12 UTC），OpenAI 开发者账号 [@OpenAIDevs](https://x.com/OpenAIDevs/status/2130036423755780118) 发帖：「Your next PR can come with its own video walkthrough. Sometimes it’s easier to just see what changed. With the new Capture plugin, Codex can record your app or project in action, edit the footage, and create demos ready to share with reviewers, teammates, or the world.」（下一个 PR 可以自带一段视频讲解。有时候，直接看改了什么更容易。借助新的 Capture 插件，Codex 可以录制你的应用或项目的运行画面、编辑素材，生成可以分享给评审者、同事，甚至公开分享的演示。）这条帖附带一段约 29 秒的演示视频；视频里出现的产品细节，本文不当作文档承诺。
@@ -130,9 +130,9 @@ description: OpenAI 开发者账号于 2026-12-07 20:27:12 UTC（北京时间 12
 
 Capture 可以录下这些页面「长什么样」，例如收银台跳转前的确认页样式；但「支付是否成功」「订单是否成立」这类结论，不能从一段视频里得出。PR 里如果附了这类页面的演示，建议在描述里注明「仅展示界面，不作为支付或下单验收」。
 
-## 5 人团队的最小落地：PR 检查项，不默认自动上传
+## 最小落地：PR 检查项，不默认自动上传
 
-对大约 5 人的大前端团队，建议先做最小的一步，不急着改流程：
+对大前端团队，建议先做最小的一步，不急着改流程：
 
 1. **PR 模板加三个检查项：**
    - 是否附 Capture 截图或视频：是 / 否 / 不适用（纯逻辑改动）。
