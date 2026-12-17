@@ -31,7 +31,7 @@
 <meta property="og:image" content="https://devloong.com/images/codex-cloud-acceptance-boundary.jpg">
 <meta property="og:image" content="https://devloong.com/images/codex-cloud-repeatable-task.jpg">
 <meta property="article:published_time" content="2026-12-02T02:00:00.000Z">
-<meta property="article:modified_time" content="2026-12-06T08:43:53.326Z">
+<meta property="article:modified_time" content="2026-12-17T07:38:42.841Z">
 <meta property="article:author" content="八块腹肌的孙先生">
 <meta property="article:tag" content="Browser Use">
 <meta property="article:tag" content="Codex Cloud">
@@ -181,7 +181,7 @@
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">36</span>
+          <span class="site-state-item-count">42</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
@@ -192,7 +192,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">122</span>
+        <span class="site-state-item-count">145</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -263,7 +263,7 @@
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-12-06 16:43:53" itemprop="dateModified" datetime="2026-12-06T16:43:53+08:00">2026-12-06</time>
+      <time title="修改时间：2026-12-17 15:38:42" itemprop="dateModified" datetime="2026-12-17T15:38:42+08:00">2026-12-17</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -286,7 +286,7 @@
     
     
     <div class="post-body" itemprop="articleBody"><p>2026 年 11 月 30 日，OpenAI 开发者账号 <a target="_blank" rel="noopener" href="https://x.com/OpenAIDevs/status/2127535412822659537">@OpenAIDevs</a> 于 <strong>22:49:04 UTC</strong>（<strong>北京时间 2026 年 12 月 1 日 06:49:04，Asia&#x2F;Shanghai</strong>）发帖：「Codex can now use a browser and desktop in Codex Cloud to build and test features or reproduce bugs. Try the app yourself via a private preview link or connect over SSH.」同一条帖还写明：可以从无仓库的 Default environment 起步，或创建一个绑定 GitHub &#x2F; GitLab 仓库的环境。</p>
-<p>对大约 5 人的大前端团队，这句话容易被听成「酒店详情、景区详情和行程编辑都可以在云端点完验收，甚至连登录和下单也能交给 Agent」。官方文档并没有把边界拉得这么宽。<a target="_blank" rel="noopener" href="https://learn.chatgpt.com/docs/browser">Browser 文档</a> 的原话是：在「具有 Browser Use 权限的 Codex Cloud 任务」里，可以让 Codex 打开 URL、操作页面，并在云端浏览器里核对结果；如果该任务还提供 Computer Use，也可以操作云电脑上的应用。这两种工具都在云端运行，不必为它们单独安装 Playwright。官方示例是：在云电脑上把应用起在 3000 端口，打开 <code>http://localhost:3000</code>，打开「邮件提醒」后刷新，确认设置还在——这里的 <code>localhost</code> 指的是任务所在的云电脑。</p>
+<p>对大前端团队，这句话容易被听成「酒店详情、景区详情和行程编辑都可以在云端点完验收，甚至连登录和下单也能交给 Agent」。官方文档并没有把边界拉得这么宽。<a target="_blank" rel="noopener" href="https://learn.chatgpt.com/docs/browser">Browser 文档</a> 的原话是：在「具有 Browser Use 权限的 Codex Cloud 任务」里，可以让 Codex 打开 URL、操作页面，并在云端浏览器里核对结果；如果该任务还提供 Computer Use，也可以操作云电脑上的应用。这两种工具都在云端运行，不必为它们单独安装 Playwright。官方示例是：在云电脑上把应用起在 3000 端口，打开 <code>http://localhost:3000</code>，打开「邮件提醒」后刷新，确认设置还在——这里的 <code>localhost</code> 指的是任务所在的云电脑。</p>
 <p>判断可以先写清楚：<strong>云端浏览器适合用来回归可本地启动的 H5 和详情交互，不适合替代真机或正式 App 上的登录、支付和正式下单。</strong> 能点页面，不等于能替人完成要扣款、占库存或提交正式订单的步骤。</p>
 <p>本文依据截至 <strong>2026-12-02</strong> 的 <a target="_blank" rel="noopener" href="https://x.com/OpenAIDevs/status/2127535412822659537">@OpenAIDevs 原帖</a>、<a target="_blank" rel="noopener" href="https://learn.chatgpt.com/docs/browser">Browser 文档</a>、<a target="_blank" rel="noopener" href="https://learn.chatgpt.com/docs/environments/cloud-environments">Cloud environments 文档</a> 和 <a target="_blank" rel="noopener" href="https://learn.chatgpt.com/docs/cloud">Codex Cloud 概述</a> 整理，并结合 OpenAI 社区说明与二手报道作区分。结合海星出游（北京智旅星途科技有限公司）大前端负责的核心场景——AI 对话、行程编辑、酒店与景区详情，以及 H5、Flutter 与 Native 混合的客户端——给出一份可重复的云端验收建议。<strong>这不是已经落地的内部方案，也不包含未公开的接口、权限策略或团队实测数据。</strong></p>
 <p><img src="/images/codex-cloud-browser-hero.jpg" alt="封面:云端浏览器回归 H5 详情页，登录支付下单仍须在真机确认"></p>
@@ -358,11 +358,11 @@
 
     <footer class="post-footer">
           <div class="post-tags">
+              <a href="/tags/%E5%A4%A7%E5%89%8D%E7%AB%AF/" rel="tag"># 大前端</a>
               <a href="/tags/Codex-Cloud/" rel="tag"># Codex Cloud</a>
               <a href="/tags/Browser-Use/" rel="tag"># Browser Use</a>
               <a href="/tags/Computer-Use/" rel="tag"># Computer Use</a>
               <a href="/tags/%E9%AA%8C%E6%94%B6/" rel="tag"># 验收</a>
-              <a href="/tags/%E5%A4%A7%E5%89%8D%E7%AB%AF/" rel="tag"># 大前端</a>
               <a href="/tags/H5/" rel="tag"># H5</a>
           </div>
 

@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png">
+  <link rel="mask-icon" href="/images/logo-mine.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"devloong.com","root":"/","images":"/images","scheme":"Pisces","darkmode":"auto","version":"8.29.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":"always","style":"mac","show_result":true},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":true,"color":"#fc6423","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"gitalk","storage":true,"lazyload":false,"nav":null,"activeClass":"gitalk"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="OpenAI Developers 于北京时间 2026 年 12 月 17 日 02:29 在 X 上宣布，Codex 桌面端从当日起把「Approve for me」设为默认审批设置：需要审批的操作先由另一个 AI 审核者检查，通过后继续执行，被拒时可以改用更安全的做法或停下来询问；官方 Auto-review 文档写明「The reviewer can make mistakes」。Grok">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Agent 替你点了「批准」之后：给编码 Agent 划清自动放行与人工确认的边界">
+<meta property="og:url" content="https://devloong.com/2026/12/17/Agent%20%E6%9B%BF%E4%BD%A0%E7%82%B9%E4%BA%86%E3%80%8C%E6%89%B9%E5%87%86%E3%80%8D%E4%B9%8B%E5%90%8E%EF%BC%9A%E7%BB%99%E7%BC%96%E7%A0%81%20Agent%20%E5%88%92%E6%B8%85%E8%87%AA%E5%8A%A8%E6%94%BE%E8%A1%8C%E4%B8%8E%E4%BA%BA%E5%B7%A5%E7%A1%AE%E8%AE%A4%E7%9A%84%E8%BE%B9%E7%95%8C/index.html">
+<meta property="og:site_name" content="Loong&#39;s Blog">
+<meta property="og:description" content="OpenAI Developers 于北京时间 2026 年 12 月 17 日 02:29 在 X 上宣布，Codex 桌面端从当日起把「Approve for me」设为默认审批设置：需要审批的操作先由另一个 AI 审核者检查，通过后继续执行，被拒时可以改用更安全的做法或停下来询问；官方 Auto-review 文档写明「The reviewer can make mistakes」。Grok">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://devloong.com/images/agent-auto-review-boundary-hero.jpg">
+<meta property="og:image" content="https://devloong.com/images/agent-risk-tier-matrix.jpg">
+<meta property="og:image" content="https://devloong.com/images/agent-guardrail-layers.jpg">
+<meta property="article:published_time" content="2026-12-17T02:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-17T07:46:02.058Z">
+<meta property="article:author" content="八块腹肌的孙先生">
+<meta property="article:tag" content="Approve for me">
+<meta property="article:tag" content="大前端">
+<meta property="article:tag" content="操作分级">
+<meta property="article:tag" content="权限规则">
+<meta property="article:tag" content="沙箱">
+<meta property="article:tag" content="混合客户端">
+<meta property="article:tag" content="编码 Agent">
+<meta property="article:tag" content="自动审核">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://devloong.com/images/agent-auto-review-boundary-hero.jpg">
+
+
+<link rel="canonical" href="https://devloong.com/2026/12/17/Agent%20%E6%9B%BF%E4%BD%A0%E7%82%B9%E4%BA%86%E3%80%8C%E6%89%B9%E5%87%86%E3%80%8D%E4%B9%8B%E5%90%8E%EF%BC%9A%E7%BB%99%E7%BC%96%E7%A0%81%20Agent%20%E5%88%92%E6%B8%85%E8%87%AA%E5%8A%A8%E6%94%BE%E8%A1%8C%E4%B8%8E%E4%BA%BA%E5%B7%A5%E7%A1%AE%E8%AE%A4%E7%9A%84%E8%BE%B9%E7%95%8C/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://devloong.com/2026/12/17/Agent%20%E6%9B%BF%E4%BD%A0%E7%82%B9%E4%BA%86%E3%80%8C%E6%89%B9%E5%87%86%E3%80%8D%E4%B9%8B%E5%90%8E%EF%BC%9A%E7%BB%99%E7%BC%96%E7%A0%81%20Agent%20%E5%88%92%E6%B8%85%E8%87%AA%E5%8A%A8%E6%94%BE%E8%A1%8C%E4%B8%8E%E4%BA%BA%E5%B7%A5%E7%A1%AE%E8%AE%A4%E7%9A%84%E8%BE%B9%E7%95%8C/","path":"2026/12/17/Agent 替你点了「批准」之后：给编码 Agent 划清自动放行与人工确认的边界/","title":"Agent 替你点了「批准」之后：给编码 Agent 划清自动放行与人工确认的边界"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>Agent 替你点了「批准」之后：给编码 Agent 划清自动放行与人工确认的边界 | Loong's Blog</title>
+  
+
+
+
+
+
+
+
+
+  
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/bookmark.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Loong's Blog</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%88%E5%88%86%E5%B1%82%EF%BC%9A%E8%BF%99%E6%AC%A1%E5%8F%98%E5%8C%96%E6%94%B9%E7%9A%84%E6%98%AF%E3%80%8C%E8%B0%81%E6%9D%A5%E7%82%B9%E6%89%B9%E5%87%86%E3%80%8D%EF%BC%8C%E4%B8%8D%E6%98%AF%E3%80%8C%E8%83%BD%E5%81%9A%E4%BB%80%E4%B9%88%E3%80%8D"><span class="nav-number">1.</span> <span class="nav-text">先分层：这次变化改的是「谁来点批准」，不是「能做什么」</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%87%AA%E5%8A%A8%E5%AE%A1%E6%A0%B8%E5%88%B0%E5%BA%95%E5%AE%A1%E4%BB%80%E4%B9%88%E3%80%81%E4%B8%8D%E5%AE%A1%E4%BB%80%E4%B9%88"><span class="nav-number">2.</span> <span class="nav-text">自动审核到底审什么、不审什么</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%A4%BE%E5%8C%BA%E8%AE%A8%E8%AE%BA%E9%87%8C%E7%9A%84%E5%87%A0%E4%B8%AA%E6%8F%90%E9%86%92"><span class="nav-number">3.</span> <span class="nav-text">社区讨论里的几个提醒</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%8C%89%E6%93%8D%E4%BD%9C%E9%A3%8E%E9%99%A9%E7%BB%99%E7%BC%96%E7%A0%81-Agent-%E5%88%86%E7%BA%A7"><span class="nav-number">4.</span> <span class="nav-text">按操作风险给编码 Agent 分级</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E7%BA%A7%EF%BC%9A%E8%87%AA%E5%8A%A8%E6%94%BE%E8%A1%8C"><span class="nav-number">4.1.</span> <span class="nav-text">一级：自动放行</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%8C%E7%BA%A7%EF%BC%9A%E4%BA%A4%E7%BB%99%E8%87%AA%E5%8A%A8%E5%AE%A1%E6%A0%B8"><span class="nav-number">4.2.</span> <span class="nav-text">二级：交给自动审核</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E7%BA%A7%EF%BC%9A%E5%BF%85%E9%A1%BB%E4%BA%BA%E5%B7%A5%E7%A1%AE%E8%AE%A4"><span class="nav-number">4.3.</span> <span class="nav-text">三级：必须人工确认</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9B%9B%E7%BA%A7%EF%BC%9A%E7%A6%81%E6%AD%A2"><span class="nav-number">4.4.</span> <span class="nav-text">四级：禁止</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%8A%8A%E8%BE%B9%E7%95%8C%E5%9B%BA%E5%AE%9A%E5%9C%A8%E5%B7%A5%E7%A8%8B%E6%9C%BA%E5%88%B6%E9%87%8C%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E9%9D%A0%E6%AF%8F%E6%AC%A1%E7%82%B9%E5%BC%B9%E7%AA%97"><span class="nav-number">5.</span> <span class="nav-text">把边界固定在工程机制里，而不是靠每次点弹窗</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E6%B2%99%E7%AE%B1%E9%9A%94%E7%A6%BB"><span class="nav-number">5.1.</span> <span class="nav-text">1. 沙箱隔离</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-deny-ask-%E8%A7%84%E5%88%99"><span class="nav-number">5.2.</span> <span class="nav-text">2. deny &#x2F; ask 规则</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E8%87%AA%E5%8A%A8%E5%AE%A1%E6%A0%B8"><span class="nav-number">5.3.</span> <span class="nav-text">3. 自动审核</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-%E5%88%86%E6%94%AF%E4%BF%9D%E6%8A%A4%E4%B8%8E-CI"><span class="nav-number">5.4.</span> <span class="nav-text">4. 分支保护与 CI</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-%E5%90%88%E5%B9%B6%E5%89%8D%E4%BA%BA%E5%B7%A5%E9%AA%8C%E6%94%B6"><span class="nav-number">5.5.</span> <span class="nav-text">5. 合并前人工验收</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9E%E5%88%B0%E4%B8%89%E4%B8%AA%E9%A1%B5%E9%9D%A2%EF%BC%9A%E6%93%8D%E4%BD%9C%E5%85%A8%E8%87%AA%E5%8A%A8%E6%94%BE%E8%A1%8C%EF%BC%8C%E5%90%88%E5%B9%B6%E5%89%8D%E4%BB%8D%E8%A6%81%E4%BA%BA%E7%9C%8B"><span class="nav-number">6.</span> <span class="nav-text">回到三个页面：操作全自动放行，合并前仍要人看</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E3%80%8CAgent-%E6%93%8D%E4%BD%9C%E5%88%86%E7%BA%A7%E6%B8%85%E5%8D%95%E3%80%8D"><span class="nav-number">7.</span> <span class="nav-text">「Agent 操作分级清单」</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-number">8.</span> <span class="nav-text">小结</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E6%9D%A5%E6%BA%90"><span class="nav-number">9.</span> <span class="nav-text">参考来源</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="八块腹肌的孙先生"
+      src="/images/icon.jpeg">
+  <p class="site-author-name" itemprop="name">八块腹肌的孙先生</p>
+  <div class="site-description" itemprop="description">永远相信，美好的事情即将发生</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">42</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">7</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">145</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/SSLoong" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;SSLoong" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://weibo.com/u/5043118685" title="Weibo → https:&#x2F;&#x2F;weibo.com&#x2F;u&#x2F;5043118685" rel="noopener me" target="_blank"><i class="fab fa-weibo fa-fw"></i>Weibo</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://devloong.com/2026/12/17/Agent%20%E6%9B%BF%E4%BD%A0%E7%82%B9%E4%BA%86%E3%80%8C%E6%89%B9%E5%87%86%E3%80%8D%E4%B9%8B%E5%90%8E%EF%BC%9A%E7%BB%99%E7%BC%96%E7%A0%81%20Agent%20%E5%88%92%E6%B8%85%E8%87%AA%E5%8A%A8%E6%94%BE%E8%A1%8C%E4%B8%8E%E4%BA%BA%E5%B7%A5%E7%A1%AE%E8%AE%A4%E7%9A%84%E8%BE%B9%E7%95%8C/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/icon.jpeg">
+      <meta itemprop="name" content="八块腹肌的孙先生">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Loong's Blog">
+      <meta itemprop="description" content="永远相信，美好的事情即将发生">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="Agent 替你点了「批准」之后：给编码 Agent 划清自动放行与人工确认的边界 | Loong's Blog">
+      <meta itemprop="description" content="OpenAI Developers 于北京时间 2026 年 12 月 17 日 02:29 在 X 上宣布，Codex 桌面端从当日起把「Approve for me」设为默认审批设置：需要审批的操作先由另一个 AI 审核者检查，通过后继续执行，被拒时可以改用更安全的做法或停下来询问；官方 Auto-review 文档写明「The reviewer can make mistakes」。Grok Build 于 2026 年 12 月 16 日发布企业更新，涉及 HTTP secrets、Agent 改设置须管理员批准、自定义 RBAC 等权限治理能力。本文结合海星出游 H5、Flutter 与 Native 混合客户端，以酒店详情、景区详情、行程编辑为例，讨论怎样按操作风险给编码 Agent 分级，怎样用沙箱、deny&#x2F;ask 规则、分支保护与 CI 把边界固定下来，并说明操作被自动批准不等于结果已经验收。文末给出一份「Agent 操作分级清单」。这是建议方案，不是团队实测。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Agent 替你点了「批准」之后：给编码 Agent 划清自动放行与人工确认的边界
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+      
+
+      <time title="创建时间：2026-12-17 10:00:00 / 修改时间：15:46:02" itemprop="dateCreated datePublished" datetime="2026-12-17T10:00:00+08:00">2026-12-17</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/AI%E7%BC%96%E7%A8%8B/" itemprop="url" rel="index"><span itemprop="name">AI编程</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+            <div class="post-description">OpenAI Developers 于北京时间 2026 年 12 月 17 日 02:29 在 X 上宣布，Codex 桌面端从当日起把「Approve for me」设为默认审批设置：需要审批的操作先由另一个 AI 审核者检查，通过后继续执行，被拒时可以改用更安全的做法或停下来询问；官方 Auto-review 文档写明「The reviewer can make mistakes」。Grok Build 于 2026 年 12 月 16 日发布企业更新，涉及 HTTP secrets、Agent 改设置须管理员批准、自定义 RBAC 等权限治理能力。本文结合海星出游 H5、Flutter 与 Native 混合客户端，以酒店详情、景区详情、行程编辑为例，讨论怎样按操作风险给编码 Agent 分级，怎样用沙箱、deny/ask 规则、分支保护与 CI 把边界固定下来，并说明操作被自动批准不等于结果已经验收。文末给出一份「Agent 操作分级清单」。这是建议方案，不是团队实测。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>北京时间 <strong>2026 年 12 月 17 日 02:29</strong>（X 帖时间为 2026-12-16 18:29:15 UTC），<a target="_blank" rel="noopener" href="https://x.com/OpenAIDevs/status/2133268232807358505">OpenAI Developers 在 X 上发帖</a>：「Starting today, “Approve for me” is the default approval setting in the Codex desktop app.」也就是说，Codex 桌面端从当日起把「Approve for me」设为默认审批设置。帖子同时说明：如果你本人或 ChatGPT Business &#x2F; Enterprise 管理员已经选过审批设置，原设置不变；用 ChatGPT 登录时，自动审核不计入用量额度。紧接着的<a target="_blank" rel="noopener" href="https://x.com/OpenAIDevs/status/2133268244849184933">官方跟帖</a>解释了机制：另一个 AI 审核者会对照你的请求和工作区策略检查符合条件的操作；通过则继续，被拒则 Codex 可以尝试更安全的做法或停下来等你输入；想自己审，就在输入框下方选「Ask for approval」。</p>
+<p>官方 <a target="_blank" rel="noopener" href="https://developers.openai.com/codex/concepts/sandboxing/auto-review.md">Auto-review 文档</a> 里有一句值得单独拎出来：<strong>「The reviewer can make mistakes. Keep your sandbox and workspace restrictions in place and check the results of sensitive tasks.」</strong>（审核者可能出错。请保留沙箱和工作区限制，并检查敏感任务的结果。）</p>
+<p>同一周，Grok Build 在 <strong>2026 年 12 月 16 日</strong>发布了<a target="_blank" rel="noopener" href="https://grok.com/news/grok-build-enterprise-updates">企业更新</a>，其中几项和权限治理直接相关：HTTP secrets 让云端 Agent 只拿到占位凭据，真实凭据由出口代理在请求发往允许的主机时才注入；Agent 代改团队设置时「always require admin approval」（始终需要管理员批准），并且 Privacy Mode、网络出口这类敏感控制不对 Agent 开放；此外还支持自定义 RBAC 角色。</p>
+<p>两件事放在一起看，方向是一致的：<strong>审批这件事正在从「每次弹窗等人点」转向「事先定好规则，由系统或另一个 AI 代为判断」。</strong> 这能省掉大量打断，但也带来一个容易被忽略的混淆。本文的核心判断是：</p>
+<blockquote>
+<p><strong>批准 Agent 执行某个动作，不等于批准它写出的代码可以合并，更不等于把高危操作交了出去。</strong></p>
+</blockquote>
+<p>本文依据截至 <strong>2026-12-17</strong> 的上述来源，结合海星出游（北京智旅星途科技有限公司）大前端负责的 H5、Flutter 与 Native 混合客户端，以酒店详情、景区详情、行程编辑为例，写一份「给编码 Agent 划清自动放行与人工确认边界」的实践笔记。<strong>这是建议方案，不是已经做过的团队实测。文中的分级清单和配置片段都是示意，需要按项目实际工具和版本调整；文中不引用任何实测指标。</strong></p>
+<p><img src="/images/agent-auto-review-boundary-hero.jpg" alt="封面：编码 Agent → 自动审核 → 边界 → 人工确认，批准操作不等于批准代码合并"></p>
+<p><em>概念配图：编码 Agent 执行改页面代码、本地构建、跑测试等操作，需要越界审批的交给自动审核；越过边界的签名与证书配置、发版与上传应用商店、支付与订单逻辑，以及合并前验收，仍由人工确认。页脚标明这是建议方案而非实测。</em></p>
+<span id="more"></span>
+
+<h2 id="先分层：这次变化改的是「谁来点批准」，不是「能做什么」"><a href="#先分层：这次变化改的是「谁来点批准」，不是「能做什么」" class="headerlink" title="先分层：这次变化改的是「谁来点批准」，不是「能做什么」"></a>先分层：这次变化改的是「谁来点批准」，不是「能做什么」</h2><p>沿用前几篇的分层，避免把几件事揉成一句「Agent 更自主了」：</p>
+<ol>
+<li><strong>模型能力</strong>：写代码、理解需求的质量。这次变化与模型能力无关。</li>
+<li><strong>Agent 能力</strong>：能否执行命令、改文件、访问网络、调用 MCP 工具。这次变化也没有扩大 Agent 本身能做的事。</li>
+<li><strong>默认权限 &#x2F; 审批配置</strong>：这次变化落在这一层。官方文档写明，在标准工作区设置下，「Approve for me」和「Ask for approval」两种模式<strong>使用同一个沙箱</strong>。变的是需要审批的请求由谁判断：以前是人，默认之后是审核者 AI。</li>
+<li><strong>计费 &#x2F; 版本前提</strong>：官方写明，用 ChatGPT 登录时，符合条件的 Auto-review 检查不计入 Codex 用量额度。另外，<strong>CLI 不会自动切换</strong>：文档写的是 CLI 默认仍请你自己审，除非配置或托管策略指定了别的审核者，要用自动审核需设置 <code>approvals_reviewer = &quot;auto_review&quot;</code>，并配合 <code>on-request</code> 这类交互式审批策略。已经手动选过设置、或受工作区审批策略约束的用户，设置也不变。</li>
+</ol>
+<p>所以不要把默认审批配置的变化理解成「某一侧从此能自主执行、另一侧不能」。沙箱、可写目录、网络规则这些真正决定边界的东西，在切换前后是同一套。</p>
+<h2 id="自动审核到底审什么、不审什么"><a href="#自动审核到底审什么、不审什么" class="headerlink" title="自动审核到底审什么、不审什么"></a>自动审核到底审什么、不审什么</h2><p>官方文档对触发条件写得很具体，值得逐条看：</p>
+<ul>
+<li><strong>大多数已经有权限的操作，不会再单独审核。</strong> 沙箱、命令规则和工具设置决定哪些操作需要审批；只有需要审批的请求才会交给审核者。</li>
+<li><strong>会触发自动审核的操作</strong>包括：请求提升沙箱权限的 shell &#x2F; exec 调用；匹配到 <code>decision = &quot;prompt&quot;</code> 命令规则的命令（包括沙箱内的命令）；需要审批的目标网络请求；在允许的可写目录之外改文件；根据工具注解或审批模式需要审批的 MCP &#x2F; 应用工具调用。</li>
+<li><strong>明确的拒绝规则仍然生效。</strong> 文档举例：测试需要下载缺失依赖、而网络访问需要审批时，审核者可以检查下载目标和它与请求的关系；但一条明确的网络 deny 规则仍然会拦住这次下载。</li>
+<li><strong>审核者会拦截的风险类型</strong>：把私有数据、密钥或凭据发往不可信目标；探查凭据、token、cookie 或会话材料；削弱系统安全或让防护保持关闭；可能造成不可逆损害的破坏性改动。</li>
+<li><strong>审核者能看到什么</strong>：具体的审批请求和一段简短记录，通常包括你的消息、可见的助手更新、相关工具调用及结果，不含隐藏的推理过程；审核者也可以做只读检查，比如删除某个目录前先看一眼里面有什么。</li>
+<li><strong>被拒之后</strong>：Codex 会收到拒绝原因，并被要求改用更安全的做法或停下来问你，<strong>不得绕过拒绝</strong>。审核超时则该操作不执行，超时本身不代表操作不安全。CLI 在同一轮里连续 3 次被拒、或最近 50 次审核里有 10 次被拒时，会中断这一轮。</li>
+<li><strong>Computer Use 的应用级访问提示直接交给用户</strong>，符合条件的 Computer Use 工具调用可以另行触发自动审核。</li>
+</ul>
+<p>还有一条限制原文写得很清楚：<strong>「Auto-review only evaluates eligible approval requests.」</strong> 它只评估符合条件的审批请求，而且「The reviewer can misinterpret your intent or miss a risk, especially when a task involves untrusted content」（审核者可能误解你的意图或漏掉风险，尤其是任务涉及不可信内容时）。文档建议保留沙箱限制、监控和工作区策略。</p>
+<p>由此可以推出一个工程上很实用的结论：<strong>沙箱内、规则已放行的操作根本不会经过审核者。</strong> 如果你给了很宽的放行规则，比如整类 <code>curl</code> 或 <code>python</code>，这些命令就在审核之外直接执行。官方文档也提醒，宽泛的前缀规则「often erase the boundary Auto-review is meant to guard」（常常抹掉自动审核本应守住的边界），建议用 <code>[&quot;cargo&quot;, &quot;test&quot;]</code>、<code>[&quot;pnpm&quot;, &quot;run&quot;, &quot;lint&quot;]</code> 这类精确前缀。文档还指出，在 <code>approval_policy = &quot;never&quot;</code>、<code>:danger-full-access</code> 或 <code>--yolo</code> 下，操作可能根本不会产生需要审核的越界审批请求。</p>
+<h2 id="社区讨论里的几个提醒"><a href="#社区讨论里的几个提醒" class="headerlink" title="社区讨论里的几个提醒"></a>社区讨论里的几个提醒</h2><p>我核对了原帖下能检索到的回复和相关公开帖，有几条和本文判断直接相关，按原话引用：</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://x.com/kr4chinin/status/2133284687993000248">@kr4chinin 的回复</a>：「Approving each action is not the same as checking the result.」（批准每一个动作，不等于检查了结果。）并说在他们的 Agent 流程里，修复要等当前 HEAD 上的 CI 通过才算完成。</li>
+<li><a target="_blank" rel="noopener" href="https://x.com/sedZeplinn/status/2133273906207400399">@sedZeplinn 的回复</a>：「this swaps who approves, not what’s allowed.」（这次换的是谁来批准，不是允许做什么。）</li>
+<li><a target="_blank" rel="noopener" href="https://x.com/indulkar_ai/status/2133272731156095022">@indulkar_ai 的帖子</a>（提及 @OpenAIDevs，带 #AndroidDev 标签）：「On Android I’d still gate anything touching keystores, signing configs or a Play upload.」（在 Android 上，凡是涉及密钥库、签名配置或上传 Google Play 的操作，我仍然会设人工关卡。）</li>
+<li><a target="_blank" rel="noopener" href="https://x.com/dhaundiyalcp/status/2133269176475427203">@dhaundiyalcp 的回复</a> 建议花几分钟写清楚哪些事始终需要人：生产凭据、推送到 main、任何 <code>rm -rf</code>。</li>
+</ul>
+<p>这些是用户观点，不是官方结论，但方向一致：<strong>默认自动审核之后，要花心思的地方从「点不点」转到了「规则怎么写」和「结果怎么验」。</strong></p>
+<h2 id="按操作风险给编码-Agent-分级"><a href="#按操作风险给编码-Agent-分级" class="headerlink" title="按操作风险给编码 Agent 分级"></a>按操作风险给编码 Agent 分级</h2><p>结合海星出游 H5、Flutter 与 Native 混合客户端的日常，我建议把编码 Agent 的操作分成四级。分级依据不是「难不难」，而是<strong>出错后能不能撤回、影响会不会出仓库</strong>。</p>
+<p><img src="/images/agent-risk-tier-matrix.jpg" alt="Agent 操作分级：自动放行、自动审核、人工确认、禁止"></p>
+<p><em>概念配图：四级分级示意，风险从左到右递增。这是建议分级，需按项目实际配置调整。</em></p>
+<h3 id="一级：自动放行"><a href="#一级：自动放行" class="headerlink" title="一级：自动放行"></a>一级：自动放行</h3><p>影响局限在本地工作区和功能分支，出错可以靠 Git 撤回的操作：</p>
+<ul>
+<li>读取代码、文档、配置文件（不含密钥文件）；</li>
+<li>在沙箱内修改普通业务页面代码，例如酒店详情的房型卡片、景区详情的门票套餐、行程编辑的列表项；</li>
+<li>本地构建：Flutter 的调试构建、H5 的本地构建、Android &#x2F; iOS 的本地 debug 构建；</li>
+<li>跑单元测试、widget test、lint、格式化。</li>
+</ul>
+<p>这类操作本来就不需要审批，交给 Agent 自主完成即可。放行范围尽量用精确的命令前缀描述，不要整类放开。</p>
+<h3 id="二级：交给自动审核"><a href="#二级：交给自动审核" class="headerlink" title="二级：交给自动审核"></a>二级：交给自动审核</h3><p>需要越过沙箱、但通常和任务直接相关、影响仍可控的操作：</p>
+<ul>
+<li>下载依赖等需要审批的网络访问，审核者可以核对目标域名；</li>
+<li>修改依赖清单和构建配置（如 <code>pubspec.yaml</code>、<code>package.json</code>、Gradle 依赖）；</li>
+<li>在允许的可写目录之外写文件，例如相邻仓库、缓存目录；</li>
+<li>需要审批的 MCP 工具调用。</li>
+</ul>
+<p>前提是先把规则写好：允许访问哪些域名、哪些目录可写。自动审核是在这套规则之上做判断，不能替代规则本身。</p>
+<h3 id="三级：必须人工确认"><a href="#三级：必须人工确认" class="headerlink" title="三级：必须人工确认"></a>三级：必须人工确认</h3><p>出错后难以撤回、会影响线上用户、发布渠道或资金的操作：</p>
+<ul>
+<li><strong>签名与证书配置</strong>：Android 的 <code>signingConfigs</code>、keystore 文件及其口令；iOS 的证书、描述文件、导出配置、fastlane match 等配置；</li>
+<li><strong>发版与上传应用商店</strong>：打包 release、上传 Google Play &#x2F; App Store &#x2F; 各安卓渠道、提交审核、灰度放量相关脚本；</li>
+<li><strong>支付与订单核心逻辑</strong>：下单、支付参数拼装、退款、订单状态流转，以及酒店、景区的价格与库存展示逻辑中会影响成交金额的部分；</li>
+<li><strong>H5 与 Native 桥接、热更新 &#x2F; 离线包发布配置</strong>：一处改动可能同时影响多个端；</li>
+<li><strong>git push 到受保护分支、合并 PR、打 tag</strong>；</li>
+<li><strong>修改 CI 配置、权限规则本身</strong>：能改规则的操作，等于能改边界。</li>
+</ul>
+<p>这里有个容易踩的坑：<strong>在「Approve for me」模式下，<code>prompt</code> 规则匹配到的命令会交给自动审核者，而不是交给人。</strong> 官方文档把「匹配到 <code>decision = &quot;prompt&quot;</code> 命令规则的命令」列为自动审核的触发条件之一。所以对必须由人确认的操作，<code>prompt</code> 本身不等于人工确认：要么把这类命令设为 <code>forbidden</code>，让 Agent 在本机根本执行不了，改由 CI 或有权限的人手动执行；要么在处理这类任务时切回「Ask for approval」，由人逐项审。更稳的兜底放在仓库侧，见下文的分支保护与 CI。</p>
+<h3 id="四级：禁止"><a href="#四级：禁止" class="headerlink" title="四级：禁止"></a>四级：禁止</h3><ul>
+<li>读取、打印或外发生产环境凭据、线上数据库连接信息；</li>
+<li>访问或导出线上用户数据；</li>
+<li>关闭安全防护、跳过证书校验、禁用 CI 检查。</li>
+</ul>
+<p>这类操作应尽量让 Agent 在物理上拿不到：生产凭据不落在开发机和 Agent 环境里。Grok Build 企业更新里的 HTTP secrets 就是这个思路：Agent 只拿到占位凭据，真实凭据由出口代理在请求发往允许的主机时注入，并且「never appear in logs, commits」（不会出现在日志和提交里）。其他工具未必有同样机制，但「让 Agent 接触不到真实凭据」这个原则是通用的。</p>
+<h2 id="把边界固定在工程机制里，而不是靠每次点弹窗"><a href="#把边界固定在工程机制里，而不是靠每次点弹窗" class="headerlink" title="把边界固定在工程机制里，而不是靠每次点弹窗"></a>把边界固定在工程机制里，而不是靠每次点弹窗</h2><p>人工点弹窗的问题不只是打断，而是点多了就不再认真看。社区里也有人说自己以前基本是一路按回车。所以边界要落在机制上。</p>
+<p><img src="/images/agent-guardrail-layers.jpg" alt="多层防线：沙箱隔离、deny&#x2F;ask 规则、自动审核、分支保护与 CI、合并前人工验收"></p>
+<p><em>概念配图：五层防线，从沙箱隔离到合并前人工验收，风险逐层兜底。页脚提醒：操作被自动批准，不等于结果已经验收。</em></p>
+<h3 id="1-沙箱隔离"><a href="#1-沙箱隔离" class="headerlink" title="1. 沙箱隔离"></a>1. 沙箱隔离</h3><p>让 Agent 默认只能写工作区，网络默认受限。Codex 的权限配置可以限定权限档位，工作区管理员还可以通过托管配置限定允许的审批策略、审核者和权限档位，例如不把完全访问档位列入允许范围。其他编码 Agent 各有自己的沙箱和权限模型，原则相同：<strong>先缩小能碰到的范围，再谈谁来审批。</strong></p>
+<h3 id="2-deny-ask-规则"><a href="#2-deny-ask-规则" class="headerlink" title="2. deny &#x2F; ask 规则"></a>2. deny &#x2F; ask 规则</h3><p>把三级、四级操作写成明确规则。Codex 的命令规则写在配置层旁边 <code>rules/</code> 目录下的 <code>.rules</code> 文件里，用 <code>prefix_rule</code> 定义命令前缀和 <code>allow</code> &#x2F; <code>prompt</code> &#x2F; <code>forbidden</code> 三种决定，多条规则同时匹配时取最严格的一条（<code>forbidden</code> &gt; <code>prompt</code> &gt; <code>allow</code>）；官方注明规则功能仍处于实验阶段。下面是<strong>示意</strong>片段：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 示意：精确放行常用检查命令</span></span><br><span class="line">prefix_rule(pattern = [<span class="string">&quot;flutter&quot;</span>, <span class="string">&quot;test&quot;</span>], decision = <span class="string">&quot;allow&quot;</span>)</span><br><span class="line">prefix_rule(pattern = [<span class="string">&quot;pnpm&quot;</span>, <span class="string">&quot;run&quot;</span>, <span class="string">&quot;lint&quot;</span>], decision = <span class="string">&quot;allow&quot;</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 示意：发版、上传、推送不让 Agent 自行执行</span></span><br><span class="line">prefix_rule(pattern = [<span class="string">&quot;fastlane&quot;</span>], decision = <span class="string">&quot;forbidden&quot;</span>)</span><br><span class="line">prefix_rule(pattern = [<span class="string">&quot;git&quot;</span>, <span class="string">&quot;push&quot;</span>], decision = <span class="string">&quot;forbidden&quot;</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 示意：禁止破坏性操作</span></span><br><span class="line">prefix_rule(pattern = [<span class="string">&quot;git&quot;</span>, <span class="string">&quot;push&quot;</span>, <span class="string">&quot;--force&quot;</span>], decision = <span class="string">&quot;forbidden&quot;</span>)</span><br></pre></td></tr></table></figure>
+
+<p>三个要点：</p>
+<ul>
+<li><strong>拒绝规则优先于审核者。</strong> 官方文档明确说，明确的网络 deny 规则仍然会拦住下载，即使审核者本来可以放行。</li>
+<li><strong>规则文件本身不能被 Agent 随意改。</strong> 规则可以放在管理员通过 <code>requirements.toml</code> 强制下发的配置里，或放在受保护的位置，改规则本身需要人确认。</li>
+<li><strong>注意命令包装。</strong> 规则文档说明，对能安全拆分的 <code>bash -lc</code> 命令链会逐条评估；但涉及重定向、命令替换、环境变量等写法时，整段脚本按一次调用评估，规则不一定能按预期命中。这也是为什么高危操作还要靠仓库侧和凭据隔离兜底。</li>
+</ul>
+<h3 id="3-自动审核"><a href="#3-自动审核" class="headerlink" title="3. 自动审核"></a>3. 自动审核</h3><p>在规则之上，把需要越界审批的常规操作交给自动审核，减少打断。可以定期回看审核记录：Codex 默认把自动审核的会话记录保存在 <code>~/.codex/sessions</code>，官方文档也建议在调整策略或权限前，让 Codex 分析这些历史记录。回看的重点是：哪些请求被批准了、批准得是否合理，哪些请求反复需要审批、能不能通过收窄权限或补充精确规则来减少。</p>
+<h3 id="4-分支保护与-CI"><a href="#4-分支保护与-CI" class="headerlink" title="4. 分支保护与 CI"></a>4. 分支保护与 CI</h3><p>Agent 侧的规则只能管住 Agent 在本机做什么，管不住代码最终怎么进主干。所以高危路径还要靠仓库侧兜底：</p>
+<ul>
+<li>主干分支开启保护，要求 PR 评审通过、CI 通过后才能合并；</li>
+<li>对签名配置、发版脚本、支付与订单目录设置 <strong>CODEOWNERS</strong> 或等价的指定评审人规则；</li>
+<li>CI 里加检查：签名相关文件（如 <code>key.properties</code>、keystore、证书）不应出现在提交中；改动了 Android 签名配置、iOS 签名配置、发版脚本、支付模块目录时，自动标记并要求额外评审；</li>
+<li>密钥扫描，防止凭据被写进代码或日志。</li>
+</ul>
+<h3 id="5-合并前人工验收"><a href="#5-合并前人工验收" class="headerlink" title="5. 合并前人工验收"></a>5. 合并前人工验收</h3><p>这一层留给下一节展开。</p>
+<h2 id="回到三个页面：操作全自动放行，合并前仍要人看"><a href="#回到三个页面：操作全自动放行，合并前仍要人看" class="headerlink" title="回到三个页面：操作全自动放行，合并前仍要人看"></a>回到三个页面：操作全自动放行，合并前仍要人看</h2><p>以酒店详情、景区详情、行程编辑为例。假设一次需求是「酒店详情页房型卡片增加会员价标签」，编码 Agent 在沙箱内改代码、本地构建、跑 widget test，全程没有弹窗，自动审核也没有拦下任何东西。这只能说明：<strong>Agent 执行的每个动作都被允许了。</strong> 它不能说明：</p>
+<ul>
+<li>会员价标签在未登录、非会员、会员三种状态下都显示正确；</li>
+<li>价格字段没有被误改，金额精度和币种格式没有问题；</li>
+<li>H5 与 Flutter 两端展示一致；</li>
+<li>改动没有顺手碰到支付或下单入口的跳转逻辑。</li>
+</ul>
+<p>所以合并前仍然要人工核查：</p>
+<table>
+<thead>
+<tr>
+<th>页面</th>
+<th>合并前人工核查重点</th>
+<th>可对照的验收证据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>酒店详情</td>
+<td>价格与会员价展示、房型可订状态、进入下单页的参数</td>
+<td>改前 &#x2F; 改后截图（桌面与移动并排）、房型展开与售罄态录屏</td>
+</tr>
+<tr>
+<td>景区详情</td>
+<td>门票套餐价格、日期与场次选择、库存或售罄提示</td>
+<td>各数据态截图、套餐切换录屏</td>
+</tr>
+<tr>
+<td>行程编辑</td>
+<td>增删改与排序后的保存结果、未保存离开提示、跨端同步</td>
+<td>编辑流程录屏、未保存提示截图</td>
+</tr>
+<tr>
+<td>所有页面</td>
+<td>diff 是否只改了需求范围内的文件；是否触及签名、发版、支付、桥接目录</td>
+<td>CI 结果、CODEOWNERS 评审记录</td>
+</tr>
+</tbody></table>
+<p>这和上一篇讲的「给 AI 改动附上截图、录屏和性能数据」是同一条线：<strong>前一篇解决「结果有没有证据」，这一篇解决「操作放行之后，谁来确认结果」。</strong> 证据可以让人工验收更快，但不能替代人工验收本身；尤其是涉及价格、支付、订单的改动，即使截图看起来没问题，也要看一眼相关 diff。</p>
+<h2 id="「Agent-操作分级清单」"><a href="#「Agent-操作分级清单」" class="headerlink" title="「Agent 操作分级清单」"></a>「Agent 操作分级清单」</h2><p>下面这份清单可以作为项目配置思路的起点，按团队使用的工具改写成具体规则。<strong>这是建议清单，不是已落地的配置。</strong></p>
+<table>
+<thead>
+<tr>
+<th>风险级别</th>
+<th>典型操作</th>
+<th>推荐机制</th>
+<th>兜底检查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>自动放行</td>
+<td>读取代码与文档；沙箱内改普通业务页面代码；本地 debug 构建；跑单测、widget test、lint</td>
+<td>沙箱内允许，配精确命令前缀</td>
+<td>CI 跑测试与 lint；PR 附验收证据</td>
+</tr>
+<tr>
+<td>自动审核</td>
+<td>需审批的依赖下载；改依赖清单与构建配置；可写目录外写文件；需审批的 MCP 调用</td>
+<td>限定允许的域名与目录，越界请求交给自动审核</td>
+<td>定期回看审核记录；依赖变更在 PR 中单独列出</td>
+</tr>
+<tr>
+<td>人工确认</td>
+<td>Android &#x2F; iOS 签名与证书配置；keystore；发版与上传应用商店脚本；支付与订单核心逻辑；H5 与 Native 桥接及热更新配置；push 到受保护分支、合并、打 tag；修改 CI 与权限规则</td>
+<td><code>forbidden</code> 禁止 Agent 本机执行，或处理此类任务时切回「Ask for approval」；分支保护 + CODEOWNERS 指定评审人</td>
+<td>CI 对相关目录改动做标记并要求额外评审；合并前人工看 diff 与证据</td>
+</tr>
+<tr>
+<td>禁止</td>
+<td>读取或外发生产凭据；访问或导出线上用户数据；关闭安全防护、跳过证书校验、禁用 CI 检查</td>
+<td>deny &#x2F; forbidden 规则；生产凭据不放进 Agent 环境</td>
+<td>密钥扫描；CI 检查敏感文件是否被提交</td>
+</tr>
+</tbody></table>
+<p>配套的几条落地建议：</p>
+<ol>
+<li><strong>先盘点，再写规则。</strong> 列出仓库里签名、发版、支付、订单、桥接相关的目录和脚本，再决定各自落在哪一级。</li>
+<li><strong>规则写窄。</strong> 放行规则用精确前缀，不要整类放开；宽规则会让操作绕开审核。</li>
+<li><strong>默认设置要主动确认。</strong> 默认值会变，而且已手动选过的设置不会被覆盖。每个人当前处于哪种审批模式，值得各自看一眼输入框下方的权限设置。</li>
+<li><strong>把「操作放行」和「结果验收」分开记录。</strong> PR 描述里分别写清：Agent 执行过程中有没有被拒或被人工确认的操作；改动附了哪些验收证据。</li>
+<li><strong>定期回看。</strong> 看审核记录和 CI 拦截记录，把反复出现的问题固化成规则或检查。</li>
+</ol>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><ul>
+<li>Codex 桌面端把「Approve for me」设为默认，改变的是<strong>谁来判断需要审批的操作</strong>，沙箱和规则没有因此放宽；官方文档也写明审核者可能出错。</li>
+<li>Grok Build 的企业更新从另一个角度说明同一件事：凭据尽量不让 Agent 直接看到，Agent 代改设置始终要管理员批准，敏感控制不对 Agent 开放。</li>
+<li>对混合客户端来说，本地构建、跑测试、改普通页面代码可以放行或交给自动审核；签名与证书、发版与上传应用商店、支付与订单核心逻辑必须人工确认；生产凭据和线上数据应让 Agent 接触不到。</li>
+<li>边界要写进沙箱、deny&#x2F;ask 规则、分支保护和 CI，而不是依赖每次点弹窗。</li>
+<li><strong>操作被自动批准，不等于结果已经验收。</strong> 酒店详情、景区详情、行程编辑的改动，合并前仍然要人看 diff 和验收证据。</li>
+</ul>
+<h2 id="参考来源"><a href="#参考来源" class="headerlink" title="参考来源"></a>参考来源</h2><p>以下链接核对日期：<strong>2026-12-17</strong></p>
+<ol>
+<li><a target="_blank" rel="noopener" href="https://x.com/OpenAIDevs/status/2133268232807358505">OpenAI Developers（@OpenAIDevs）在 X 上的公告（2026-12-16 18:29:15 UTC，北京时间 2026-12-17 02:29:15；Codex 桌面端「Approve for me」成为默认审批设置、已选设置不变、ChatGPT 登录时自动审核不计入用量额度）</a></li>
+<li><a target="_blank" rel="noopener" href="https://x.com/OpenAIDevs/status/2133268244849184933">OpenAI Developers 官方跟帖（2026-12-16 18:29:18 UTC，北京时间 2026-12-17 02:29:18；审核者对照请求与工作区策略、被拒后改用更安全做法或停下询问、可切换「Ask for approval」）</a></li>
+<li><a target="_blank" rel="noopener" href="https://developers.openai.com/codex/concepts/sandboxing/auto-review.md">OpenAI Codex 文档：Auto-review（桌面端默认、CLI 需配置、触发条件、拦截类型、拒绝与超时行为、配置与规则、审核者可能出错的说明）</a></li>
+<li><a target="_blank" rel="noopener" href="https://grok.com/news/grok-build-enterprise-updates">Grok Build 企业更新：Windows VMs, custom RBAC, and more（标注 2026 年 12 月 16 日；HTTP secrets、Agent 改设置须管理员批准、自定义 RBAC 等）</a></li>
+<li><a target="_blank" rel="noopener" href="https://x.com/kr4chinin/status/2133284687993000248">@kr4chinin 的回复：Approving each action is not the same as checking the result</a></li>
+<li><a target="_blank" rel="noopener" href="https://x.com/sedZeplinn/status/2133273906207400399">@sedZeplinn 的回复：this swaps who approves, not what’s allowed</a></li>
+<li><a target="_blank" rel="noopener" href="https://x.com/indulkar_ai/status/2133272731156095022">@indulkar_ai 的帖子：Android 上涉及 keystores、signing configs 或 Play upload 仍应设关卡</a></li>
+<li><a target="_blank" rel="noopener" href="https://x.com/dhaundiyalcp/status/2133269176475427203">@dhaundiyalcp 的回复：写清楚哪些事始终需要人</a></li>
+</ol>
+<hr>
+<p><strong>孙升隆（SSLoong）</strong>，devloong.com，技术负责人。本文依据截至 2026-12-17 的 OpenAI Developers X 帖、Codex Auto-review 官方文档、Grok Build 企业更新及 X 上的公开讨论整理。这是面向出行客户端大前端的「编码 Agent 操作分级」建议方案，<strong>不是海星出游已完成的团队实测</strong>，文中清单与配置片段均为示意。如原文与本文有出入，以原文为准。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/%E7%BC%96%E7%A0%81-Agent/" rel="tag"># 编码 Agent</a>
+              <a href="/tags/%E8%87%AA%E5%8A%A8%E5%AE%A1%E6%A0%B8/" rel="tag"># 自动审核</a>
+              <a href="/tags/Approve-for-me/" rel="tag"># Approve for me</a>
+              <a href="/tags/%E6%B2%99%E7%AE%B1/" rel="tag"># 沙箱</a>
+              <a href="/tags/%E6%9D%83%E9%99%90%E8%A7%84%E5%88%99/" rel="tag"># 权限规则</a>
+              <a href="/tags/%E6%93%8D%E4%BD%9C%E5%88%86%E7%BA%A7/" rel="tag"># 操作分级</a>
+              <a href="/tags/%E6%B7%B7%E5%90%88%E5%AE%A2%E6%88%B7%E7%AB%AF/" rel="tag"># 混合客户端</a>
+              <a href="/tags/%E5%A4%A7%E5%89%8D%E7%AB%AF/" rel="tag"># 大前端</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/16/%E8%AE%A9%E7%BC%96%E7%A0%81%20Agent%20%E8%87%AA%E5%B7%B1%E8%AF%81%E6%98%8E%E6%94%B9%E5%AF%B9%E4%BA%86%EF%BC%9A%E7%BB%99%E9%85%92%E5%BA%97%E3%80%81%E6%99%AF%E5%8C%BA%E4%B8%8E%E8%A1%8C%E7%A8%8B%E9%A1%B5%E9%9D%A2%E7%9A%84%20AI%20%E6%94%B9%E5%8A%A8%E9%99%84%E4%B8%8A%E6%88%AA%E5%9B%BE%E3%80%81%E5%BD%95%E5%B1%8F%E5%92%8C%E6%80%A7%E8%83%BD%E6%95%B0%E6%8D%AE/" rel="prev" title="让编码 Agent 自己证明改对了：给酒店、景区与行程页面的 AI 改动附上截图、录屏和性能数据">
+                  <i class="fa fa-angle-left"></i> 让编码 Agent 自己证明改对了：给酒店、景区与行程页面的 AI 改动附上截图、录屏和性能数据
+                </a>
+            </div>
+            <div class="post-nav-item">
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments gitalk-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">八块腹肌的孙先生</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/pisces/" rel="noopener" target="_blank">NexT.Pisces</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+  <a role="button" class="book-mark-link book-mark-link-fixed"></a>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.css" integrity="sha256-AJnUHL7dBv6PGaeyPQJcgQPDjt/Hn/PvYZde1iqfp8U=" crossorigin="anonymous">
+
+<script class="next-config" data-name="gitalk" type="application/json">{"enable":true,"github_id":"SSLoong","repo":"blog-comments","client_id":"Ov23liv7PxlsFOW0hJb5","client_secret":"a01e6c6817e6a0c9b0025a23dff6b69f940e1d29","admin_user":"SSLoong","distraction_free_mode":true,"proxy":"https://cors-anywhere.azm.workers.dev/https://github.com/login/oauth/access_token","language":"zh-CN","body":null,"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.min.js","integrity":"sha256-MVK9MGD/XJaGyIghSVrONSnoXoGh3IFxLw0zfvzpxR4="},"path_md5":"2a2655cf24f71975a2d087aed95667ac"}</script>
+<script src="/js/third-party/comments/gitalk.js" defer></script>
+
+<script src="/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05"></script><script>L2Dwidget.init({"pluginRootPath":"live2dw/","pluginJsPath":"lib/","pluginModelPath":"assets/","tagMode":false,"model":{"jsonPath":"/live2dw/assets/wanko.model.json"},"display":{"position":"right","width":150,"height":300},"mobile":{"show":false},"log":false});</script></body>
+</html>

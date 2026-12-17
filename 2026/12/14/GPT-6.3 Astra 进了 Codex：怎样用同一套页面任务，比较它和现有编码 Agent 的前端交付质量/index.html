@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png">
+  <link rel="mask-icon" href="/images/logo-mine.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"devloong.com","root":"/","images":"/images","scheme":"Pisces","darkmode":"auto","version":"8.29.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":"always","style":"mac","show_result":true},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":true,"color":"#fc6423","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"gitalk","storage":true,"lazyload":false,"nav":null,"activeClass":"gitalk"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="OpenAI 于官方介绍页发布 GPT-6.3 Astra，称内部设计师与早期测评者认为其前端设计更有风格创意、更贴合响应式；在 855 组网站提示上，评审更偏好 Astra 相对 GPT-6.2 Astra 的站点近五分之四。Codex CLI 0.177.3 于 2026-12-11 23:26:08 UTC（北京时间 12 月 12 日 07:26:08）发布，写明 GPT-6.3 Astr">
+<meta property="og:type" content="article">
+<meta property="og:title" content="GPT-6.3 Astra 进了 Codex：怎样用同一套页面任务，比较它和现有编码 Agent 的前端交付质量">
+<meta property="og:url" content="https://devloong.com/2026/12/14/GPT-6.3%20Astra%20%E8%BF%9B%E4%BA%86%20Codex%EF%BC%9A%E6%80%8E%E6%A0%B7%E7%94%A8%E5%90%8C%E4%B8%80%E5%A5%97%E9%A1%B5%E9%9D%A2%E4%BB%BB%E5%8A%A1%EF%BC%8C%E6%AF%94%E8%BE%83%E5%AE%83%E5%92%8C%E7%8E%B0%E6%9C%89%E7%BC%96%E7%A0%81%20Agent%20%E7%9A%84%E5%89%8D%E7%AB%AF%E4%BA%A4%E4%BB%98%E8%B4%A8%E9%87%8F/index.html">
+<meta property="og:site_name" content="Loong&#39;s Blog">
+<meta property="og:description" content="OpenAI 于官方介绍页发布 GPT-6.3 Astra，称内部设计师与早期测评者认为其前端设计更有风格创意、更贴合响应式；在 855 组网站提示上，评审更偏好 Astra 相对 GPT-6.2 Astra 的站点近五分之四。Codex CLI 0.177.3 于 2026-12-11 23:26:08 UTC（北京时间 12 月 12 日 07:26:08）发布，写明 GPT-6.3 Astr">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://devloong.com/images/gpt63-astra-codex-compare-hero.jpg">
+<meta property="og:image" content="https://devloong.com/images/gpt63-astra-codex-compare-layers.jpg">
+<meta property="og:image" content="https://devloong.com/images/gpt63-astra-codex-compare-checklist.jpg">
+<meta property="article:published_time" content="2026-12-14T02:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-17T07:46:02.059Z">
+<meta property="article:author" content="八块腹肌的孙先生">
+<meta property="article:tag" content="Codex">
+<meta property="article:tag" content="GPT-6.3 Astra">
+<meta property="article:tag" content="Persistent">
+<meta property="article:tag" content="前端交付">
+<meta property="article:tag" content="大前端">
+<meta property="article:tag" content="景区详情">
+<meta property="article:tag" content="编码 Agent">
+<meta property="article:tag" content="行程编辑">
+<meta property="article:tag" content="酒店详情">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://devloong.com/images/gpt63-astra-codex-compare-hero.jpg">
+
+
+<link rel="canonical" href="https://devloong.com/2026/12/14/GPT-6.3%20Astra%20%E8%BF%9B%E4%BA%86%20Codex%EF%BC%9A%E6%80%8E%E6%A0%B7%E7%94%A8%E5%90%8C%E4%B8%80%E5%A5%97%E9%A1%B5%E9%9D%A2%E4%BB%BB%E5%8A%A1%EF%BC%8C%E6%AF%94%E8%BE%83%E5%AE%83%E5%92%8C%E7%8E%B0%E6%9C%89%E7%BC%96%E7%A0%81%20Agent%20%E7%9A%84%E5%89%8D%E7%AB%AF%E4%BA%A4%E4%BB%98%E8%B4%A8%E9%87%8F/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://devloong.com/2026/12/14/GPT-6.3%20Astra%20%E8%BF%9B%E4%BA%86%20Codex%EF%BC%9A%E6%80%8E%E6%A0%B7%E7%94%A8%E5%90%8C%E4%B8%80%E5%A5%97%E9%A1%B5%E9%9D%A2%E4%BB%BB%E5%8A%A1%EF%BC%8C%E6%AF%94%E8%BE%83%E5%AE%83%E5%92%8C%E7%8E%B0%E6%9C%89%E7%BC%96%E7%A0%81%20Agent%20%E7%9A%84%E5%89%8D%E7%AB%AF%E4%BA%A4%E4%BB%98%E8%B4%A8%E9%87%8F/","path":"2026/12/14/GPT-6.3 Astra 进了 Codex：怎样用同一套页面任务，比较它和现有编码 Agent 的前端交付质量/","title":"GPT-6.3 Astra 进了 Codex：怎样用同一套页面任务，比较它和现有编码 Agent 的前端交付质量"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>GPT-6.3 Astra 进了 Codex：怎样用同一套页面任务，比较它和现有编码 Agent 的前端交付质量 | Loong's Blog</title>
+  
+
+
+
+
+
+
+
+
+  
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/bookmark.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Loong's Blog</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%8E%A5%E7%9D%80%E4%B8%8A%E4%B8%80%E7%AF%87%EF%BC%9A%E7%A1%AE%E8%AE%A4%E7%82%B9%E5%AE%9A%E5%A5%BD%E4%B9%8B%E5%90%8E%EF%BC%8C%E6%8D%A2%E9%BB%98%E8%AE%A4%E6%A8%A1%E5%9E%8B%E5%85%88%E6%AF%94%E4%BB%80%E4%B9%88"><span class="nav-number">1.</span> <span class="nav-text">接着上一篇：确认点定好之后，换默认模型先比什么</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E5%B1%82%E8%BE%B9%E7%95%8C%E9%87%8C%EF%BC%8C%E6%9C%AC%E7%AF%87%E4%B8%BB%E8%A6%81%E8%90%BD%E5%9C%A8%E6%A8%A1%E5%9E%8B%E8%83%BD%E5%8A%9B%E4%B8%8E-Agent-%E8%83%BD%E5%8A%9B%EF%BC%8C%E4%BD%86%E5%AF%B9%E6%AF%94%E6%97%B6%E5%9B%9B%E5%B1%82%E9%83%BD%E8%A6%81%E8%AE%B0"><span class="nav-number">2.</span> <span class="nav-text">四层边界里，本篇主要落在模型能力与 Agent 能力，但对比时四层都要记</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%AE%98%E6%96%B9%E4%B8%8E%E7%A4%BE%E5%8C%BA%E5%90%84%E8%87%AA%E8%AF%81%E6%98%8E%E4%BA%86%E4%BB%80%E4%B9%88%EF%BC%8C%E4%B9%9F%E5%90%84%E8%87%AA%E6%B2%A1%E8%AF%81%E6%98%8E%E4%BB%80%E4%B9%88"><span class="nav-number">3.</span> <span class="nav-text">官方与社区各自证明了什么，也各自没证明什么</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%BB%BA%E8%AE%AE%E7%9A%84%E5%AF%B9%E6%AF%94%E6%96%B9%E6%B3%95%EF%BC%9A%E5%90%8C%E4%B8%80%E5%A5%97%E9%A1%B5%E9%9D%A2%E4%BB%BB%E5%8A%A1%EF%BC%8C%E4%B8%A4%E8%BE%B9%E5%90%84%E5%81%9A%E4%B8%80%E9%81%8D"><span class="nav-number">4.</span> <span class="nav-text">建议的对比方法：同一套页面任务，两边各做一遍</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%8C%91%E4%B8%89%E4%B8%AA%E7%9C%9F%E5%AE%9E%E9%9C%80%E6%B1%82%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E4%B8%89%E4%B8%AA%E7%8E%A9%E5%85%B7%E9%A1%B5"><span class="nav-number">4.1.</span> <span class="nav-text">挑三个真实需求，而不是三个玩具页</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%AE%B0%E5%BD%95%E4%BB%80%E4%B9%88%EF%BC%9A%E8%BF%98%E5%8E%9F%E5%BA%A6%E3%80%81%E5%A4%9A%E7%AB%AF%E9%80%82%E9%85%8D%E3%80%81%E8%BF%94%E5%B7%A5%E3%80%81%E8%80%97%E6%97%B6%E3%80%81%E9%A2%9D%E5%BA%A6"><span class="nav-number">4.2.</span> <span class="nav-text">记录什么：还原度、多端适配、返工、耗时、额度</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Persistent-%E6%A8%A1%E5%BC%8F%E9%80%82%E5%90%88%E5%93%AA%E4%BA%9B%E9%95%BF%E4%BB%BB%E5%8A%A1%EF%BC%8C%E5%93%AA%E4%BA%9B%E6%AD%A5%E9%AA%A4%E4%BB%8D%E8%A6%81%E4%BA%BA%E7%A1%AE%E8%AE%A4"><span class="nav-number">5.</span> <span class="nav-text">Persistent 模式适合哪些长任务，哪些步骤仍要人确认</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E4%BB%BD%E5%9B%A2%E9%98%9F%E5%8F%AF%E5%A4%8D%E7%94%A8%E7%9A%84%E3%80%8C%E6%8D%A2%E6%A8%A1%E5%9E%8B%E5%89%8D%E5%85%88%E5%B0%8F%E8%8C%83%E5%9B%B4%E5%AF%B9%E6%AF%94%E3%80%8D%E6%B8%85%E5%8D%95"><span class="nav-number">6.</span> <span class="nav-text">一份团队可复用的「换模型前先小范围对比」清单</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%A2%E9%98%9F%E6%80%8E%E4%B9%88%E5%88%86%E5%B7%A5%EF%BC%8C%E6%89%8D%E4%B8%8D%E6%8A%8A%E5%AF%B9%E6%AF%94%E5%81%9A%E6%88%90%E4%B8%A4%E4%B8%AA%E4%BA%BA%E7%9A%84%E5%8F%A3%E5%91%B3%E4%B9%8B%E4%BA%89"><span class="nav-number">7.</span> <span class="nav-text">团队怎么分工，才不把对比做成两个人的口味之争</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E6%9D%A5%E6%BA%90"><span class="nav-number">8.</span> <span class="nav-text">参考来源</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="八块腹肌的孙先生"
+      src="/images/icon.jpeg">
+  <p class="site-author-name" itemprop="name">八块腹肌的孙先生</p>
+  <div class="site-description" itemprop="description">永远相信，美好的事情即将发生</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">42</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">7</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">145</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/SSLoong" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;SSLoong" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://weibo.com/u/5043118685" title="Weibo → https:&#x2F;&#x2F;weibo.com&#x2F;u&#x2F;5043118685" rel="noopener me" target="_blank"><i class="fab fa-weibo fa-fw"></i>Weibo</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://devloong.com/2026/12/14/GPT-6.3%20Astra%20%E8%BF%9B%E4%BA%86%20Codex%EF%BC%9A%E6%80%8E%E6%A0%B7%E7%94%A8%E5%90%8C%E4%B8%80%E5%A5%97%E9%A1%B5%E9%9D%A2%E4%BB%BB%E5%8A%A1%EF%BC%8C%E6%AF%94%E8%BE%83%E5%AE%83%E5%92%8C%E7%8E%B0%E6%9C%89%E7%BC%96%E7%A0%81%20Agent%20%E7%9A%84%E5%89%8D%E7%AB%AF%E4%BA%A4%E4%BB%98%E8%B4%A8%E9%87%8F/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/icon.jpeg">
+      <meta itemprop="name" content="八块腹肌的孙先生">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Loong's Blog">
+      <meta itemprop="description" content="永远相信，美好的事情即将发生">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="GPT-6.3 Astra 进了 Codex：怎样用同一套页面任务，比较它和现有编码 Agent 的前端交付质量 | Loong's Blog">
+      <meta itemprop="description" content="OpenAI 于官方介绍页发布 GPT-6.3 Astra，称内部设计师与早期测评者认为其前端设计更有风格创意、更贴合响应式；在 855 组网站提示上，评审更偏好 Astra 相对 GPT-6.2 Astra 的站点近五分之四。Codex CLI 0.177.3 于 2026-12-11 23:26:08 UTC（北京时间 12 月 12 日 07:26:08）发布，写明 GPT-6.3 Astra 成为 bundled catalog 的默认模型，并提到 Persistent reasoning。Artificial Analysis 在 X 上称 Astra 在 Intelligence Index 上以 64 分位列第二、落后 Claude Fable 5.2 一分且单位任务成本约为后者的四分之一，并写明 Codex 搭配 GPT-6.3 Astra 在 Coding Agent Index 上取得 55 分。本文结合海星出游H5、Flutter 与 Native 混合交付，给出一份「同一套页面任务、两边对比」的建议方法与记录表模板，不是团队实测。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          GPT-6.3 Astra 进了 Codex：怎样用同一套页面任务，比较它和现有编码 Agent 的前端交付质量
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-14 10:00:00" itemprop="dateCreated datePublished" datetime="2026-12-14T10:00:00+08:00">2026-12-14</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-17 15:46:02" itemprop="dateModified" datetime="2026-12-17T15:46:02+08:00">2026-12-17</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/AI%E7%BC%96%E7%A8%8B/" itemprop="url" rel="index"><span itemprop="name">AI编程</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+            <div class="post-description">OpenAI 于官方介绍页发布 GPT-6.3 Astra，称内部设计师与早期测评者认为其前端设计更有风格创意、更贴合响应式；在 855 组网站提示上，评审更偏好 Astra 相对 GPT-6.2 Astra 的站点近五分之四。Codex CLI 0.177.3 于 2026-12-11 23:26:08 UTC（北京时间 12 月 12 日 07:26:08）发布，写明 GPT-6.3 Astra 成为 bundled catalog 的默认模型，并提到 Persistent reasoning。Artificial Analysis 在 X 上称 Astra 在 Intelligence Index 上以 64 分位列第二、落后 Claude Fable 5.2 一分且单位任务成本约为后者的四分之一，并写明 Codex 搭配 GPT-6.3 Astra 在 Coding Agent Index 上取得 55 分。本文结合海星出游H5、Flutter 与 Native 混合交付，给出一份「同一套页面任务、两边对比」的建议方法与记录表模板，不是团队实测。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>北京时间 <strong>2026 年 12 月 12 日 07:26:08</strong>（Asia&#x2F;Shanghai；GitHub Release 的 published_at 为 2026-12-11 23:26:08 UTC），OpenAI 发布了 <a target="_blank" rel="noopener" href="https://github.com/openai/codex/releases/tag/rust-v0.177.3">Codex CLI 0.177.3</a>。新功能第一条写的是：「GPT-6.3 Astra is now the default model in the bundled catalog and is available on Amazon Bedrock and Google Vertex AI.」（GPT-6.3 Astra 现在是 bundled catalog 里的默认模型，并已在 Amazon Bedrock 与 Google Vertex AI 上可用。）同一次发布的缺陷修复里还写到，在 Bedrock 与 Vertex AI 上隐藏不受支持的 Persistent reasoning 选项——这说明 Codex 侧已经把 Persistent 当作一项可配置能力，而不是口头概念。</p>
+<p>同一窗口期，OpenAI 在 <a target="_blank" rel="noopener" href="https://openai.com/index/introducing-gpt-6-3-astra/">Introducing GPT‑6.3 Astra</a> 介绍页写明：Astra 正在 ChatGPT 与 Codex 向 Plus、Pro、Business、Edu、Enterprise 用户推出，API 模型名为 <code>gpt-6.3-astra</code>。介绍页正文没有单独标出日历日，只写「rolling out starting today」。Artificial Analysis 的官网文章标注 <strong>2026 年 12 月 11 日</strong>，模型页的 releaseDate 也是 <strong>2026-12-11</strong>。结合 Codex 0.177.3 的发布时间，公开落地可以落在 <strong>2026 年 12 月 11 日至 12 日</strong>（北京时间）。</p>
+<p>官方对前端的说法是一句很具体的内部评审结论：「Internal designers and early testers found GPT-6.3 Astra’s frontend designs to be more stylistically creative and responsive. Across 855 website prompts, reviewers preferred the sites built by GPT‑6.3 Astra over those built by GPT‑6.2 Astra in nearly four out of five comparisons.」（内部设计师和早期测评者认为 GPT-6.3 Astra 的前端设计更有风格创意、也更贴合响应式。在 855 组网站提示上，评审在近五分之四的对比里更偏好 Astra 相对 GPT-6.2 Astra 做出的站点。）这是<strong>相对上一代 Astra</strong> 的偏好，不是「已经赢过团队现有编码 Agent」的结论。</p>
+<p>社区侧，<a target="_blank" rel="noopener" href="https://x.com/ArtificialAnlys/status/2131467789378683090">Artificial Analysis 的 X 长帖</a>写明两件和选型相关的事：一是在 Artificial Analysis Intelligence Index 上，GPT-6.3 Astra 以 <strong>64</strong> 分位列第二，落后 Claude Fable 5.2 的 <strong>65</strong> 一分，单位任务成本约 <strong>$6.13</strong> 对 <strong>$26.54</strong>（帖子概括为约 4 倍更低）；二是「Codex with GPT-6.3 Astra gains 2 points to 55 in the Artificial Analysis Coding Agent Index.」（Codex 搭配 GPT-6.3 Astra 在 Coding Agent Index 上取得 55 分，比此前提高 2 分。）<a target="_blank" rel="noopener" href="https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence">Artificial Analysis 官网文章</a>（标注 2026 年 12 月 11 日）补充了名次：Codex 搭配 GPT-6.3 Astra（max）在 Coding Agent Index 上从第 7 升到第 5；前两名仍是 Antigravity CLI 搭配 Gemini 4 Neon（59）和 Claude Code 搭配 Claude Fable 5.2（58）。同一篇文章也写明 Intelligence Index 上 Astra 为 64、Fable 5.2 为 65。OpenAI 介绍页的对照表把 Fable 5.2 的这一项写成 <strong>64.8</strong>，AA 把它取整为 65，所以「落后一分」是 AA 取整后的说法。</p>
+<p>对大前端团队，真正有用的问题不是「Astra 是不是第一」，而是：<strong>默认模型换了之后，酒店详情、景区详情、行程编辑这类页面，交付质量有没有可比的证据？</strong> 本文依据截至 <strong>2026-12-14</strong> 的上述来源、<a target="_blank" rel="noopener" href="https://frontend-design-comparison.vercel.app/">前端设计对比站</a>（Front-End Benchmark，标注 Benchmark by <a target="_blank" rel="noopener" href="https://diethos.com/">Diethos</a>），并结合海星出游（北京智旅星途科技有限公司）大前端负责的 H5、Flutter 与 Native 混合客户端，写一份「换模型前先小范围对比」的实践笔记。<strong>这是建议稿，不是已经做过的团队实测，也不是内部选型结论。作者没有用同一套页面任务实测 Codex（GPT-6.3 Astra）与团队当前编码 Agent 的还原度、返工、耗时或额度；文中的记录表格子刻意留空，供团队自己填。</strong></p>
+<p><img src="/images/gpt63-astra-codex-compare-hero.jpg" alt="封面：同一份说明与验收标准拆成两边 Agent 再汇入空白对比记录表"></p>
+<p><em>概念配图：左侧是同一份说明与验收标准，以及酒店详情、景区详情、行程编辑三张页面卡；中间分出「Codex + GPT-6.3 Astra」与「团队当前编码 Agent」两条交付线；右侧汇入一张空白的对比记录表（还原度、多端适配、返工、耗时、额度均未填数）。图为抽象示意，不是 Codex 或任何真实产品的截图，也不是实测结果。</em></p>
+<span id="more"></span>
+
+<h2 id="接着上一篇：确认点定好之后，换默认模型先比什么"><a href="#接着上一篇：确认点定好之后，换默认模型先比什么" class="headerlink" title="接着上一篇：确认点定好之后，换默认模型先比什么"></a>接着上一篇：确认点定好之后，换默认模型先比什么</h2><p>12 月 11 日的交审稿《审批默认回到本人：从 Codex 0.176.0 与 Claude Duet 的「做完再交回」，看怎样给 Agent 设人工确认点》（尚未发布）讨论的是：哪些动作可以让 Agent 在本地直接做，哪些必须停下来等人确认。那一篇回答的是「谁来批准」。这一篇往选型侧挪一步：Codex 把默认模型换成 GPT-6.3 Astra 之后，<strong>在确认点规则不变的前提下，怎样用同一套页面任务比较前端交付质量</strong>，避免凭一条榜单或一篇发布说明就全量切换。</p>
+<h2 id="四层边界里，本篇主要落在模型能力与-Agent-能力，但对比时四层都要记"><a href="#四层边界里，本篇主要落在模型能力与-Agent-能力，但对比时四层都要记" class="headerlink" title="四层边界里，本篇主要落在模型能力与 Agent 能力，但对比时四层都要记"></a>四层边界里，本篇主要落在模型能力与 Agent 能力，但对比时四层都要记</h2><p>沿用前几篇的拆法，把「Astra 进了 Codex」放进四层来看。换模型最容易犯的错，是把某一层的变化当成四层一起赢了。</p>
+<p><img src="/images/gpt63-astra-codex-compare-layers.jpg" alt="换模型前先分四层看：模型能力、Agent 能力、默认权限与审批、计费"></p>
+<p><em>概念配图：自上而下四层——模型能力、Agent 能力、默认权限与审批、计费；左侧竖条写「分开核对，不要混谈」；第三层旁标出合并、发布、配置、发送须人确认。图为方法示意，不是产品截图。</em></p>
+<p><strong>第一层是模型能力。</strong> 官方写的是前端设计「more stylistically creative and responsive」，以及相对 GPT-6.2 Astra 在 855 组网站提示上的评审偏好；Coding 基准表里也给出了 Terminal-Bench 4.1、FrontierCode-AA 2.0 等分数与单位任务成本。这些说的是<strong>模型在特定评测或内部对比里的表现</strong>，不能直接等同于「酒店详情页在我们仓库约定下一次做对」。</p>
+<p><strong>第二层是 Agent 能力。</strong> Codex 0.177.3 把 Astra 设为默认模型，改变的是<strong>编码 Agent 默认调用谁</strong>；Persistent mode 官方写明出现在 Codex 与 Responses API 里，给单次请求比通常（即便 max effort）更长的工作时间，「It can work independently for hours, sometimes for more than a day」（可以独立工作数小时，有时超过一天）。Coding Agent Index 测的是模型装进 Agent harness 之后的表现，所以「Codex + Astra &#x3D; 55」属于这一层，不宜和裸模型榜单混成一句「Astra 编码第一&#x2F;不是第一」。</p>
+<p><strong>第三层是默认权限与审批。</strong> 0.177.3 的发布说明没有改写 0.176.0 那次「审批请求默认发给用户」的规则。上一篇交审稿已经写过：默认审批回到本人，不等于 Agent 不能在沙箱里做事，只是批准请求默认交给谁。本文继续沿用同一条团队边界——<strong>合并、发布、改线上配置、对外发送，以及登录、支付、正式下单，必须停下来等人确认</strong>。Persistent 模式拉长的是单次请求里模型可迭代的时间，官方介绍没有把它写成可以跳过这些确认点。</p>
+<p><strong>第四层是计费。</strong> 官方写明 API 价格相对 GPT-6.2 Astra 不变：每百万 tokens 输入 <strong>$8</strong>、缓存输入 <strong>$0.40</strong>、输出 <strong>$40</strong>；ChatGPT Plus、Pro、Business 用户相对 GPT-6.2 Astra 的 Astra 用量提升到 <strong>3 倍</strong>。AA 帖还提到低于 272K input tokens 时仍是 $8&#x2F;$40，超过后整单按 $16&#x2F;$60 计价。对比两边 Agent 时，额度与费用要按各工具<strong>当前官方账单口径</strong>记，不要沿用过时的 fast&#x2F;slow request 说法去描述 Cursor 或其他工具。</p>
+<h2 id="官方与社区各自证明了什么，也各自没证明什么"><a href="#官方与社区各自证明了什么，也各自没证明什么" class="headerlink" title="官方与社区各自证明了什么，也各自没证明什么"></a>官方与社区各自证明了什么，也各自没证明什么</h2><p>先把能核到的事实和推不出去的结论分开。</p>
+<p><strong>官方已经写明的：</strong></p>
+<ul>
+<li>Astra 在 ChatGPT 与 Codex 推出，API 名为 <code>gpt-6.3-astra</code>。</li>
+<li>内部评审认为前端更有风格创意、更贴合响应式；相对 GPT-6.2 Astra，855 组网站提示里近五分之四更偏好 Astra。</li>
+<li>Codex 0.177.3 默认模型改为 GPT-6.3 Astra。</li>
+<li>Persistent mode 进入 Codex 与 Responses API；可在 Codex settings 中开启；官方举例包括动画渲染打磨、游戏多次通关找难度尖峰，以及最长约 24 小时的内部难题评测。</li>
+<li>API 单价相对 6.2 不变；ChatGPT 侧用量额度提高。</li>
+</ul>
+<p><strong>Artificial Analysis 原帖已经写明的：</strong></p>
+<ul>
+<li>Intelligence Index：Astra 64，Fable 5.2 为 65，单位任务成本约 $6.13 对 $26.54。</li>
+<li>Coding Agent Index：Codex + GPT-6.3 Astra 为 55（比此前 +2）。</li>
+<li>性价比叙事的主证据是「接近榜首、单位任务成本明显更低」，不是「Coding Agent 已经超过 Claude Code + Fable」。</li>
+</ul>
+<p><strong>Artificial Analysis 官网文章已经写明的：</strong></p>
+<ul>
+<li>Codex + Astra 在 Coding Agent Index 上从第 7 升到第 5。</li>
+<li>前两名仍是 Antigravity CLI 搭配 Gemini 4 Neon（59）和 Claude Code 搭配 Claude Fable 5.2（58）。</li>
+<li>Persistent reasoning 用截止时间代替推理档位，单题最长可到 24 小时；这一模式下 Intelligence Index 为 63，介于 xhigh 与 max 之间，成本约为 max 的 3 倍。AA 把截止时间设成各评测自己的时限，常常不到 24 小时，所以这组结果没有测到该模式最长的运行。</li>
+</ul>
+<p><strong>Diethos 的 Front-End Benchmark 站证明了什么：</strong></p>
+<ul>
+<li>它用<strong>同一套商业 brief</strong>，让多个模型各自做站点，并可切换 design skill 开&#x2F;关；站点自己写明「These are exploratory comparisons, with no scores or rankings.」（探索性对比，没有分数或排名。）</li>
+<li>2026 年 12 月 12 日更新：GPT 6.3 Astra 以 medium reasoning、skills 开与关各跑完全部十个 brief，每次一个新的 Codex session；19&#x2F;20 次提交通过 smoke checks，skills-on 的 Linkline 在 390px 宽溢出 26px。</li>
+<li>它测的是<strong>开放或带美术指导的网站 brief 交付观感与可打开性</strong>，不是海星出游仓库里的酒店详情、景区详情、行程编辑，也不是 Flutter &#x2F; Native 混合链路。</li>
+</ul>
+<p><strong>这些来源都没有证明的：</strong></p>
+<ul>
+<li>Astra 在我们团队的 H5 &#x2F; Flutter &#x2F; Native 约定下，一定比「团队当前编码 Agent」少返工。</li>
+<li>Persistent 模式可以代替人工确认合并、发布、改线上配置或对外发送。</li>
+<li>某次公开榜单分数可以直接填进你们的验收单。</li>
+</ul>
+<h2 id="建议的对比方法：同一套页面任务，两边各做一遍"><a href="#建议的对比方法：同一套页面任务，两边各做一遍" class="headerlink" title="建议的对比方法：同一套页面任务，两边各做一遍"></a>建议的对比方法：同一套页面任务，两边各做一遍</h2><p>团队现有工具若没有在来源里被点名，本文<strong>不擅自指定成某一个产品</strong>，统一写成「团队当前在用的编码 Agent」。对比开始前，先把两边的<strong>产品名、版本号、模型名、推理档位、是否开启 Persistent &#x2F; 同类长任务模式、权限模式</strong>写进记录表表头并固定住；中途换版本，这一轮作废重来。</p>
+<h3 id="挑三个真实需求，而不是三个玩具页"><a href="#挑三个真实需求，而不是三个玩具页" class="headerlink" title="挑三个真实需求，而不是三个玩具页"></a>挑三个真实需求，而不是三个玩具页</h3><p>结合海星出游大前端的日常，建议各挑一个已经有设计稿或线上对照的需求：</p>
+<ol>
+<li><strong>酒店详情（偏 H5，必要时对齐 Flutter 卡片信息架构）</strong><br>验收重点：头图与价格区首屏、房型列表折叠、设施筛选、日历与库存态展示、错误态与空态、390px &#x2F; 常见 Android 宽下的响应式。</li>
+<li><strong>景区详情（偏 H5 + Native 容器打开）</strong><br>验收重点：图文混排、门票套餐选择、地图或位置信息入口、分享卡片字段、Native WebView 与系统返回手势下的页面状态。</li>
+<li><strong>行程编辑（偏 Flutter，必要时对齐 H5 预览）</strong><br>验收重点：日程增删改、拖拽或排序、冲突提示、未保存离开、与酒店 &#x2F; 景区详情的跳转参数。</li>
+</ol>
+<p>每个需求只准备<strong>一份</strong>说明和验收标准，两边 Agent 拿到的材料必须相同：页面目标、设计约束（字体 &#x2F; 色板 &#x2F; 组件库约定）、接口字段或 mock、禁止事项（不得改线上配置、不得对外发送、不得在正式环境登录支付下单）、以及「做到哪一步必须停下来等人确认」。</p>
+<h3 id="记录什么：还原度、多端适配、返工、耗时、额度"><a href="#记录什么：还原度、多端适配、返工、耗时、额度" class="headerlink" title="记录什么：还原度、多端适配、返工、耗时、额度"></a>记录什么：还原度、多端适配、返工、耗时、额度</h3><p>建议按「页面 × Agent」各填一行。数字由团队实测后填写；本稿只给模板。</p>
+<table>
+<thead>
+<tr>
+<th>页面</th>
+<th>Agent（写明版本与模型）</th>
+<th>还原度（对照设计 &#x2F; 线上，1–5，空着待填）</th>
+<th>多端适配问题数（H5 &#x2F; Flutter &#x2F; Native，待填）</th>
+<th>返工轮次（待填）</th>
+<th>墙钟耗时（待填）</th>
+<th>额度或费用（按官方账单口径，待填）</th>
+<th>备注（skill 开&#x2F;关、Persistent 开&#x2F;关、卡在哪一步）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>酒店详情</td>
+<td>Codex + GPT-6.3 Astra（写明 CLI 版本）</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>酒店详情</td>
+<td>团队当前编码 Agent（写明产品与版本）</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>景区详情</td>
+<td>Codex + GPT-6.3 Astra</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>景区详情</td>
+<td>团队当前编码 Agent</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>行程编辑</td>
+<td>Codex + GPT-6.3 Astra</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>行程编辑</td>
+<td>团队当前编码 Agent</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<p>几条记分约定，避免后来吵不清楚：</p>
+<ul>
+<li><strong>还原度</strong>只对照「同一份说明与验收标准」，不要临时加分项。</li>
+<li><strong>多端适配</strong>分别记 H5、Flutter、Native 容器；某一端本轮不做，就在备注写「本轮不做」，不要记成 0 问题。</li>
+<li><strong>返工轮次</strong>从「对照验收标准首次走查」算起；改提示词再跑算新一轮，不要把调试提示词的时间偷偷算进模型能力。</li>
+<li><strong>耗时</strong>同时记墙钟时间和人在旁边盯梢的时间；Persistent 开着却无人值守时，墙钟会长、盯梢时间可能很短，两列都要有。</li>
+<li><strong>额度</strong>按各工具官方后台或账单导出，分清订阅额度、API tokens、缓存命中；不要把不同产品的计量单位加总成一个「谁更省」。</li>
+</ul>
+<h2 id="Persistent-模式适合哪些长任务，哪些步骤仍要人确认"><a href="#Persistent-模式适合哪些长任务，哪些步骤仍要人确认" class="headerlink" title="Persistent 模式适合哪些长任务，哪些步骤仍要人确认"></a>Persistent 模式适合哪些长任务，哪些步骤仍要人确认</h2><p>官方对 Persistent mode 的定义很清楚：给 Astra 在<strong>单次请求</strong>里比通常更多的时间，甚至在 max effort 之上；它可以独立工作数小时，有时超过一天，并利用每一轮尝试改进下一轮。官方举例偏「需要反复打磨或大量试错」的任务；内部评测里还写到单题最长约 24 小时。</p>
+<p>落到混合客户端团队，建议这样用——仍然是建议，不是已经跑过的规程：</p>
+<p><strong>比较适合交给 Persistent（或同等长任务模式）继续迭代的：</strong></p>
+<ul>
+<li>在<strong>本地分支 &#x2F; worktree</strong>里，按同一份验收标准反复改酒店详情或行程编辑的布局与状态机，直到自测通过。</li>
+<li>本地跑测试、lint、类型检查，失败后自行排查再提交本地提交（尚未推送到共享分支）。</li>
+<li>生成走查截图、对照验收清单逐项打勾，并在备注里写清「哪一条没过」。</li>
+</ul>
+<p><strong>仍然必须停下来等人确认的：</strong></p>
+<ul>
+<li>推送到共享分支、创建或更新 PR、合并。</li>
+<li>发布 H5、提交应用商店审核、触发正式部署。</li>
+<li>改线上开关、灰度、接口地址、CI&#x2F;CD 或远端配置。</li>
+<li>以团队或个人名义对外发送消息、评论、邮件、群通知。</li>
+<li>在正式 App 上登录、支付、正式下单（会占库存或产生真实订单）。</li>
+</ul>
+<p><img src="/images/gpt63-astra-codex-compare-checklist.jpg" alt="Persistent 适合本地长迭代，到确认点仍须停下"></p>
+<p><em>概念配图：左侧是 Persistent 适合的本地长任务（改代码、自测、走查截图，且标注「本地 &#x2F; 可撤回」）；中间写「到确认点就停下」；右侧列出合并、发布、改线上配置、对外发送、登录 &#x2F; 支付 &#x2F; 正式下单。底部标明「建议方法，不是已完成的团队实测」。</em></p>
+<p>一句话边界：<strong>Persistent 拉长的是 Agent 在可撤回范围内的迭代时间，不拉长团队对外承担责任的范围。</strong> 上一篇交审稿里的确认点清单，在 Persistent 打开时仍然适用；不要因为「它已经做了很久」就默认最后几步可以自己过。</p>
+<h2 id="一份团队可复用的「换模型前先小范围对比」清单"><a href="#一份团队可复用的「换模型前先小范围对比」清单" class="headerlink" title="一份团队可复用的「换模型前先小范围对比」清单"></a>一份团队可复用的「换模型前先小范围对比」清单</h2><p>建议在把某个新模型设成默认、或把某个编码 Agent 推成团队主力之前，由负责人按下面清单走完一轮。勾选的是「做没做」，不是「分数多少」。</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>要完成的事</th>
+<th>完成标记</th>
+<th>负责人</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>固定版本</td>
+<td>写明两边产品、版本、模型、推理档位、权限模式、是否 Persistent</td>
+<td>☐</td>
+<td></td>
+</tr>
+<tr>
+<td>同一材料</td>
+<td>三个页面共用一份说明与验收标准，禁止中途只给一边加提示</td>
+<td>☐</td>
+<td></td>
+</tr>
+<tr>
+<td>范围声明</td>
+<td>写明本轮做哪些端（H5 &#x2F; Flutter &#x2F; Native），哪些端明确不做</td>
+<td>☐</td>
+<td></td>
+</tr>
+<tr>
+<td>确认点</td>
+<td>合并、发布、改线上配置、对外发送、登录 &#x2F; 支付 &#x2F; 正式下单必须人工确认，并写进给 Agent 的说明</td>
+<td>☐</td>
+<td></td>
+</tr>
+<tr>
+<td>空白记录表</td>
+<td>还原度、多端问题数、返工、耗时、额度先留空，实测后再填</td>
+<td>☐</td>
+<td></td>
+</tr>
+<tr>
+<td>独立会话</td>
+<td>两边各开干净会话；skill &#x2F; 设计指令开或关要对称记录</td>
+<td>☐</td>
+<td></td>
+</tr>
+<tr>
+<td>走查人</td>
+<td>由同一位同事按同一清单走查，避免「自己做自己评」</td>
+<td>☐</td>
+<td></td>
+</tr>
+<tr>
+<td>结论口径</td>
+<td>只对「这三个页面、这一轮版本」下结论，不外推成全公司默认工具</td>
+<td>☐</td>
+<td></td>
+</tr>
+<tr>
+<td>回写配置</td>
+<td>若决定调整默认模型或权限，改的是团队配置，不把批准权塞进 skill</td>
+<td>☐</td>
+<td></td>
+</tr>
+</tbody></table>
+<p>清单用法：Agent 做到「停下来」的步骤时，应当说明它准备做什么、影响哪里、依据哪条验收标准，而不是自行判断可以继续。对比结论如果只写「观感更好」或「榜单更高」，却填不出记录表，这一轮就还不能当作切换依据。</p>
+<h2 id="团队怎么分工，才不把对比做成两个人的口味之争"><a href="#团队怎么分工，才不把对比做成两个人的口味之争" class="headerlink" title="团队怎么分工，才不把对比做成两个人的口味之争"></a>团队怎么分工，才不把对比做成两个人的口味之争</h2><p>大前端团队，建议角色少于工具名：</p>
+<ul>
+<li><strong>对比负责人：</strong> 固定版本、准备同一份说明与验收标准、收齐记录表。</li>
+<li><strong>走查同事：</strong> 不是本次提示词作者；按验收标准打还原度与多端问题。</li>
+<li><strong>确认人：</strong> 合并、发布、改线上配置、对外发送的点头人，可与上一篇确认点清单同一套人。</li>
+<li><strong>验收人：</strong> 在正式 App 上确认登录、支付、正式下单，以及 Native 关键路径。</li>
+</ul>
+<p>一个人可以兼任，但「写提示词的人」和「打还原度的人」尽量分开。公开榜单和 Diethos 对比站可以当<strong>开题参考</strong>，不能代替这张表。</p>
+<h2 id="参考来源"><a href="#参考来源" class="headerlink" title="参考来源"></a>参考来源</h2><p>以下链接核对日期：<strong>2026-12-14</strong></p>
+<ol>
+<li><a target="_blank" rel="noopener" href="https://openai.com/index/introducing-gpt-6-3-astra/">OpenAI：Introducing GPT‑6.3 Astra（前端更有风格创意与响应式、855 组提示近五分之四偏好、Persistent mode、API 价格相对 6.2 不变、ChatGPT &#x2F; Codex &#x2F; API 推出说明）</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/openai/codex/releases/tag/rust-v0.177.3">Codex CLI 0.177.3 GitHub Release（published_at 2026-12-11 23:26:08 UTC，北京时间 2026-12-12 07:26:08）：GPT-6.3 Astra 成为 bundled catalog 默认模型；隐藏 Bedrock &#x2F; Vertex 上不受支持的 Persistent reasoning 选项</a></li>
+<li><a target="_blank" rel="noopener" href="https://x.com/ArtificialAnlys/status/2131467789378683090">Artificial Analysis 在 X 上的评估长帖：Intelligence Index 64 对 Fable 5.2 的 65、单位任务成本约 $6.13 对 $26.54；Codex + GPT-6.3 Astra 在 Coding Agent Index 上为 55</a></li>
+<li><a target="_blank" rel="noopener" href="https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence">Artificial Analysis 官网文章（2026-12-11）：Intelligence Index 64 对 Fable 5.2 的 65；Coding Agent Index 上 Codex + Astra 从第 7 升到第 5，前两名为 Antigravity CLI + Gemini 4 Neon 59、Claude Code + Fable 5.2 58；超过 272K 输入 tokens 的长上下文计价；Persistent reasoning 的结果</a></li>
+<li><a target="_blank" rel="noopener" href="https://frontend-design-comparison.vercel.app/">Front-End Benchmark &#x2F; frontend-design-comparison（Diethos）：同一 brief、skills 开&#x2F;关、探索性对比且无排名；2026-12-12 更新纳入 GPT 6.3 Astra 的 Codex 构建</a></li>
+</ol>
+<hr>
+<p><strong>孙升隆（SSLoong）</strong>，devloong.com，技术负责人。本文依据截至 2026-12-14 的 OpenAI GPT-6.3 Astra 介绍页、Codex CLI 0.177.3 发布说明、Artificial Analysis 的 X 长帖，以及 Diethos Front-End Benchmark 站整理；Coding Agent Index 的名次来自 Artificial Analysis 官网文章。这是面向出行客户端大前端的「换模型前先小范围对比」建议稿，<strong>不是海星出游已完成的团队实测</strong>，文中记录表数字均为待填。如官方原文与本文有出入，以官方文本为准。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/%E7%BC%96%E7%A0%81-Agent/" rel="tag"># 编码 Agent</a>
+              <a href="/tags/%E5%A4%A7%E5%89%8D%E7%AB%AF/" rel="tag"># 大前端</a>
+              <a href="/tags/Codex/" rel="tag"># Codex</a>
+              <a href="/tags/%E9%85%92%E5%BA%97%E8%AF%A6%E6%83%85/" rel="tag"># 酒店详情</a>
+              <a href="/tags/GPT-6-3-Astra/" rel="tag"># GPT-6.3 Astra</a>
+              <a href="/tags/%E5%89%8D%E7%AB%AF%E4%BA%A4%E4%BB%98/" rel="tag"># 前端交付</a>
+              <a href="/tags/%E6%99%AF%E5%8C%BA%E8%AF%A6%E6%83%85/" rel="tag"># 景区详情</a>
+              <a href="/tags/%E8%A1%8C%E7%A8%8B%E7%BC%96%E8%BE%91/" rel="tag"># 行程编辑</a>
+              <a href="/tags/Persistent/" rel="tag"># Persistent</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/11/%E5%AE%A1%E6%89%B9%E9%BB%98%E8%AE%A4%E5%9B%9E%E5%88%B0%E6%9C%AC%E4%BA%BA%EF%BC%9A%E4%BB%8E%20Codex%200.176.0%20%E4%B8%8E%20Claude%20Duet%20%E7%9A%84%E3%80%8C%E5%81%9A%E5%AE%8C%E5%86%8D%E4%BA%A4%E5%9B%9E%E3%80%8D%EF%BC%8C%E7%9C%8B%E6%80%8E%E6%A0%B7%E7%BB%99%20Agent%20%E8%AE%BE%E4%BA%BA%E5%B7%A5%E7%A1%AE%E8%AE%A4%E7%82%B9/" rel="prev" title="审批默认回到本人：从 Codex 0.176.0 与 Claude Duet 的「做完再交回」，看怎样给 Agent 设人工确认点">
+                  <i class="fa fa-angle-left"></i> 审批默认回到本人：从 Codex 0.176.0 与 Claude Duet 的「做完再交回」，看怎样给 Agent 设人工确认点
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/15/Flutter%20Bench%20%E7%BB%99%E7%BC%96%E7%A0%81%20Agent%20%E7%9A%84%20Flutter%20%E4%BA%A4%E4%BB%98%E6%89%93%E5%88%86%EF%BC%9A%E6%80%8E%E6%A0%B7%E5%80%9F%E7%94%A8%E5%AE%83%E7%9A%84%E4%BB%BB%E5%8A%A1%E8%AE%BE%E8%AE%A1%E5%92%8C%E8%AF%84%E5%88%86%E6%80%9D%E8%B7%AF%EF%BC%8C%E9%AA%8C%E6%94%B6%E9%85%92%E5%BA%97%E3%80%81%E6%99%AF%E5%8C%BA%E4%B8%8E%E8%A1%8C%E7%A8%8B%E9%A1%B5%E9%9D%A2/" rel="next" title="Flutter Bench 给编码 Agent 的 Flutter 交付打分：怎样借用它的任务设计和评分思路，验收酒店、景区与行程页面">
+                  Flutter Bench 给编码 Agent 的 Flutter 交付打分：怎样借用它的任务设计和评分思路，验收酒店、景区与行程页面 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments gitalk-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">八块腹肌的孙先生</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/pisces/" rel="noopener" target="_blank">NexT.Pisces</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+  <a role="button" class="book-mark-link book-mark-link-fixed"></a>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.css" integrity="sha256-AJnUHL7dBv6PGaeyPQJcgQPDjt/Hn/PvYZde1iqfp8U=" crossorigin="anonymous">
+
+<script class="next-config" data-name="gitalk" type="application/json">{"enable":true,"github_id":"SSLoong","repo":"blog-comments","client_id":"Ov23liv7PxlsFOW0hJb5","client_secret":"a01e6c6817e6a0c9b0025a23dff6b69f940e1d29","admin_user":"SSLoong","distraction_free_mode":true,"proxy":"https://cors-anywhere.azm.workers.dev/https://github.com/login/oauth/access_token","language":"zh-CN","body":null,"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.min.js","integrity":"sha256-MVK9MGD/XJaGyIghSVrONSnoXoGh3IFxLw0zfvzpxR4="},"path_md5":"1830be967940cecbd5f47253c657cece"}</script>
+<script src="/js/third-party/comments/gitalk.js" defer></script>
+
+<script src="/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05"></script><script>L2Dwidget.init({"pluginRootPath":"live2dw/","pluginJsPath":"lib/","pluginModelPath":"assets/","tagMode":false,"model":{"jsonPath":"/live2dw/assets/wanko.model.json"},"display":{"position":"right","width":150,"height":300},"mobile":{"show":false},"log":false});</script></body>
+</html>

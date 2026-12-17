@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png">
+  <link rel="mask-icon" href="/images/logo-mine.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"devloong.com","root":"/","images":"/images","scheme":"Pisces","darkmode":"auto","version":"8.29.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":"always","style":"mac","show_result":true},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":true,"color":"#fc6423","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"gitalk","storage":true,"lazyload":false,"nav":null,"activeClass":"gitalk"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="Grok Build 于 2026 年 12 月 14 日发布工程指南《Reinventing the SDLC around superintelligence》，指出 Agent 若不能观察自己改动的结果，就只能依赖工程师告诉它是否成功；建议先搭一条验证路径，并在动手前约定「什么证据能让工程师相信改动有效」。GitHub 于 2026 年 12 月 15 日将 Pull request art">
+<meta property="og:type" content="article">
+<meta property="og:title" content="让编码 Agent 自己证明改对了：给酒店、景区与行程页面的 AI 改动附上截图、录屏和性能数据">
+<meta property="og:url" content="https://devloong.com/2026/12/16/%E8%AE%A9%E7%BC%96%E7%A0%81%20Agent%20%E8%87%AA%E5%B7%B1%E8%AF%81%E6%98%8E%E6%94%B9%E5%AF%B9%E4%BA%86%EF%BC%9A%E7%BB%99%E9%85%92%E5%BA%97%E3%80%81%E6%99%AF%E5%8C%BA%E4%B8%8E%E8%A1%8C%E7%A8%8B%E9%A1%B5%E9%9D%A2%E7%9A%84%20AI%20%E6%94%B9%E5%8A%A8%E9%99%84%E4%B8%8A%E6%88%AA%E5%9B%BE%E3%80%81%E5%BD%95%E5%B1%8F%E5%92%8C%E6%80%A7%E8%83%BD%E6%95%B0%E6%8D%AE/index.html">
+<meta property="og:site_name" content="Loong&#39;s Blog">
+<meta property="og:description" content="Grok Build 于 2026 年 12 月 14 日发布工程指南《Reinventing the SDLC around superintelligence》，指出 Agent 若不能观察自己改动的结果，就只能依赖工程师告诉它是否成功；建议先搭一条验证路径，并在动手前约定「什么证据能让工程师相信改动有效」。GitHub 于 2026 年 12 月 15 日将 Pull request art">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://devloong.com/images/agent-verify-evidence-hero.jpg">
+<meta property="og:image" content="https://devloong.com/images/agent-verify-evidence-types.jpg">
+<meta property="og:image" content="https://devloong.com/images/agent-verify-evidence-checklist.jpg">
+<meta property="article:published_time" content="2026-12-16T02:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-17T07:46:02.060Z">
+<meta property="article:author" content="八块腹肌的孙先生">
+<meta property="article:tag" content="PR Artifacts">
+<meta property="article:tag" content="大前端">
+<meta property="article:tag" content="性能数据">
+<meta property="article:tag" content="截图录屏">
+<meta property="article:tag" content="景区详情">
+<meta property="article:tag" content="编码 Agent">
+<meta property="article:tag" content="行程编辑">
+<meta property="article:tag" content="酒店详情">
+<meta property="article:tag" content="验证路径">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://devloong.com/images/agent-verify-evidence-hero.jpg">
+
+
+<link rel="canonical" href="https://devloong.com/2026/12/16/%E8%AE%A9%E7%BC%96%E7%A0%81%20Agent%20%E8%87%AA%E5%B7%B1%E8%AF%81%E6%98%8E%E6%94%B9%E5%AF%B9%E4%BA%86%EF%BC%9A%E7%BB%99%E9%85%92%E5%BA%97%E3%80%81%E6%99%AF%E5%8C%BA%E4%B8%8E%E8%A1%8C%E7%A8%8B%E9%A1%B5%E9%9D%A2%E7%9A%84%20AI%20%E6%94%B9%E5%8A%A8%E9%99%84%E4%B8%8A%E6%88%AA%E5%9B%BE%E3%80%81%E5%BD%95%E5%B1%8F%E5%92%8C%E6%80%A7%E8%83%BD%E6%95%B0%E6%8D%AE/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://devloong.com/2026/12/16/%E8%AE%A9%E7%BC%96%E7%A0%81%20Agent%20%E8%87%AA%E5%B7%B1%E8%AF%81%E6%98%8E%E6%94%B9%E5%AF%B9%E4%BA%86%EF%BC%9A%E7%BB%99%E9%85%92%E5%BA%97%E3%80%81%E6%99%AF%E5%8C%BA%E4%B8%8E%E8%A1%8C%E7%A8%8B%E9%A1%B5%E9%9D%A2%E7%9A%84%20AI%20%E6%94%B9%E5%8A%A8%E9%99%84%E4%B8%8A%E6%88%AA%E5%9B%BE%E3%80%81%E5%BD%95%E5%B1%8F%E5%92%8C%E6%80%A7%E8%83%BD%E6%95%B0%E6%8D%AE/","path":"2026/12/16/让编码 Agent 自己证明改对了：给酒店、景区与行程页面的 AI 改动附上截图、录屏和性能数据/","title":"让编码 Agent 自己证明改对了：给酒店、景区与行程页面的 AI 改动附上截图、录屏和性能数据"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>让编码 Agent 自己证明改对了：给酒店、景区与行程页面的 AI 改动附上截图、录屏和性能数据 | Loong's Blog</title>
+  
+
+
+
+
+
+
+
+
+  
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/bookmark.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Loong's Blog</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E5%B1%82%E8%BE%B9%E7%95%8C%E9%87%8C%EF%BC%8C%E6%9C%AC%E7%AF%87%E4%B8%BB%E8%A6%81%E8%90%BD%E5%9C%A8-Agent-%E8%83%BD%E5%8A%9B%E4%B8%8E%E4%BA%A4%E4%BB%98%E7%89%A9%EF%BC%8C%E4%B8%8D%E6%98%AF%E6%A8%A1%E5%9E%8B%E6%A6%9C%E5%8D%95"><span class="nav-number">1.</span> <span class="nav-text">四层边界里，本篇主要落在 Agent 能力与交付物，不是模型榜单</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%8C%87%E5%8D%97%E5%8E%9F%E6%96%87%E5%9C%A8%E8%AF%B4%E4%BB%80%E4%B9%88%EF%BC%9A%E5%85%88%E6%90%AD%E9%AA%8C%E8%AF%81%E8%B7%AF%E5%BE%84%EF%BC%8C%E5%86%8D%E7%BA%A6%E5%AE%9A%E8%AF%81%E6%8D%AE"><span class="nav-number">2.</span> <span class="nav-text">指南原文在说什么：先搭验证路径，再约定证据</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#GitHub-%E5%90%8C%E6%97%A5%E8%A1%A5%E4%B8%8A%E7%9A%84%E4%B8%A4%E5%9D%97%E6%8B%BC%E5%9B%BE%EF%BC%9A%E8%AF%81%E6%8D%AE%E6%8C%82%E5%93%AA%E9%87%8C%E3%80%81Agent-%E6%80%8E%E4%B9%88%E7%9C%8B%E8%A7%81%E7%95%8C%E9%9D%A2"><span class="nav-number">3.</span> <span class="nav-text">GitHub 同日补上的两块拼图：证据挂哪里、Agent 怎么看见界面</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#PR-Artifacts%EF%BC%9A%E5%85%AC%E5%BC%80%E9%A2%84%E8%A7%88%E9%87%8C%E6%94%BE%E6%88%AA%E5%9B%BE%E3%80%81%E5%BD%95%E5%B1%8F%E4%B8%8E%E5%88%86%E6%9E%90"><span class="nav-number">3.1.</span> <span class="nav-text">PR Artifacts：公开预览里放截图、录屏与分析</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Copilot-computer-use%EF%BC%9Acloud-sessions-%E9%87%8C%E8%B7%91%E5%BA%94%E7%94%A8%E5%B9%B6%E5%88%86%E4%BA%AB%E6%88%AA%E5%9B%BE-%E8%A7%86%E9%A2%91"><span class="nav-number">3.2.</span> <span class="nav-text">Copilot computer use：cloud sessions 里跑应用并分享截图 &#x2F; 视频</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%BB%BA%E8%AE%AE%E5%81%9A%E6%B3%95%EF%BC%9A%E4%B8%89%E6%9D%A1%E9%A1%B5%E9%9D%A2%EF%BC%8C%E5%85%88%E7%BA%A6%E5%AE%9A%E8%AF%81%E6%8D%AE%E5%86%8D%E5%8A%A8%E6%89%8B"><span class="nav-number">4.</span> <span class="nav-text">建议做法：三条页面，先约定证据再动手</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E7%B1%BB%E9%A1%B5%E9%9D%A2%E5%90%84%E8%87%AA%E5%87%86%E5%A4%87%E4%BB%80%E4%B9%88%E9%AA%8C%E8%AF%81%E8%B7%AF%E5%BE%84"><span class="nav-number">4.1.</span> <span class="nav-text">三类页面各自准备什么验证路径</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8A%A8%E6%89%8B%E5%89%8D%E5%86%99%E8%BF%9B%E4%BB%BB%E5%8A%A1%E8%AF%B4%E6%98%8E%E7%9A%84%E5%9B%9B%E5%8F%A5%E8%AF%9D"><span class="nav-number">4.2.</span> <span class="nav-text">动手前写进任务说明的四句话</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%AF%84%E5%AE%A1%E6%97%B6%E6%80%8E%E6%A0%B7%E5%AF%B9%E7%85%A7%E8%AF%81%E6%8D%AE%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E5%8F%AA%E8%AF%BB-diff"><span class="nav-number">4.3.</span> <span class="nav-text">评审时怎样对照证据，而不是只读 diff</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%93%AA%E4%BA%9B%E6%A3%80%E6%9F%A5%E9%80%82%E5%90%88%E5%9B%BA%E5%8C%96%EF%BC%8C%E8%AE%A9-Agent-%E4%B8%8B%E6%AC%A1%E5%B0%91%E7%8A%AF%E5%90%8C%E6%A0%B7%E7%9A%84%E9%94%99"><span class="nav-number">5.</span> <span class="nav-text">哪些检查适合固化，让 Agent 下次少犯同样的错</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E4%BB%BD%E5%8F%AF%E5%A4%8D%E7%94%A8%E7%9A%84%E3%80%8CAgent-%E6%94%B9%E5%8A%A8%E9%AA%8C%E6%94%B6%E8%AF%81%E6%8D%AE%E6%B8%85%E5%8D%95%E3%80%8D"><span class="nav-number">6.</span> <span class="nav-text">一份可复用的「Agent 改动验收证据清单」</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%80%8E%E6%A0%B7%E6%94%BE%E8%BF%9B%E6%97%A5%E5%B8%B8%E7%9A%84-AI-Coding-%E6%B5%81%E7%A8%8B"><span class="nav-number">7.</span> <span class="nav-text">怎样放进日常的 AI Coding 流程</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E6%9D%A5%E6%BA%90"><span class="nav-number">8.</span> <span class="nav-text">参考来源</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="八块腹肌的孙先生"
+      src="/images/icon.jpeg">
+  <p class="site-author-name" itemprop="name">八块腹肌的孙先生</p>
+  <div class="site-description" itemprop="description">永远相信，美好的事情即将发生</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">42</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">7</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">145</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/SSLoong" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;SSLoong" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://weibo.com/u/5043118685" title="Weibo → https:&#x2F;&#x2F;weibo.com&#x2F;u&#x2F;5043118685" rel="noopener me" target="_blank"><i class="fab fa-weibo fa-fw"></i>Weibo</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://devloong.com/2026/12/16/%E8%AE%A9%E7%BC%96%E7%A0%81%20Agent%20%E8%87%AA%E5%B7%B1%E8%AF%81%E6%98%8E%E6%94%B9%E5%AF%B9%E4%BA%86%EF%BC%9A%E7%BB%99%E9%85%92%E5%BA%97%E3%80%81%E6%99%AF%E5%8C%BA%E4%B8%8E%E8%A1%8C%E7%A8%8B%E9%A1%B5%E9%9D%A2%E7%9A%84%20AI%20%E6%94%B9%E5%8A%A8%E9%99%84%E4%B8%8A%E6%88%AA%E5%9B%BE%E3%80%81%E5%BD%95%E5%B1%8F%E5%92%8C%E6%80%A7%E8%83%BD%E6%95%B0%E6%8D%AE/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/icon.jpeg">
+      <meta itemprop="name" content="八块腹肌的孙先生">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Loong's Blog">
+      <meta itemprop="description" content="永远相信，美好的事情即将发生">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="让编码 Agent 自己证明改对了：给酒店、景区与行程页面的 AI 改动附上截图、录屏和性能数据 | Loong's Blog">
+      <meta itemprop="description" content="Grok Build 于 2026 年 12 月 14 日发布工程指南《Reinventing the SDLC around superintelligence》，指出 Agent 若不能观察自己改动的结果，就只能依赖工程师告诉它是否成功；建议先搭一条验证路径，并在动手前约定「什么证据能让工程师相信改动有效」。GitHub 于 2026 年 12 月 15 日将 Pull request artifacts 推入公开预览，可把截图、录屏、性能分析等挂到 PR，并绑定到具体 commit。同日 changelog 还写明 Copilot 在支持 cloud sessions 的界面上可用 computer use，能在云端沙箱里操作桌面应用和预装浏览器，并分享截图与视频。本文结合海星出游 H5、Flutter 与 Native 混合客户端，以酒店详情、景区详情、行程编辑为例，给出一份「先约定证据、再让 Agent 产出、评审对照证据、复发项固化进 lint&#x2F;CI」的建议方法，并沉淀「Agent 改动验收证据清单」。这是建议稿，不是团队实测。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          让编码 Agent 自己证明改对了：给酒店、景区与行程页面的 AI 改动附上截图、录屏和性能数据
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-16 10:00:00" itemprop="dateCreated datePublished" datetime="2026-12-16T10:00:00+08:00">2026-12-16</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-17 15:46:02" itemprop="dateModified" datetime="2026-12-17T15:46:02+08:00">2026-12-17</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/AI%E7%BC%96%E7%A8%8B/" itemprop="url" rel="index"><span itemprop="name">AI编程</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+            <div class="post-description">Grok Build 于 2026 年 12 月 14 日发布工程指南《Reinventing the SDLC around superintelligence》，指出 Agent 若不能观察自己改动的结果，就只能依赖工程师告诉它是否成功；建议先搭一条验证路径，并在动手前约定「什么证据能让工程师相信改动有效」。GitHub 于 2026 年 12 月 15 日将 Pull request artifacts 推入公开预览，可把截图、录屏、性能分析等挂到 PR，并绑定到具体 commit。同日 changelog 还写明 Copilot 在支持 cloud sessions 的界面上可用 computer use，能在云端沙箱里操作桌面应用和预装浏览器，并分享截图与视频。本文结合海星出游 H5、Flutter 与 Native 混合客户端，以酒店详情、景区详情、行程编辑为例，给出一份「先约定证据、再让 Agent 产出、评审对照证据、复发项固化进 lint/CI」的建议方法，并沉淀「Agent 改动验收证据清单」。这是建议稿，不是团队实测。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>Grok Build 在 <a target="_blank" rel="noopener" href="https://grok.com/news/reinvent-the-sdlc-around-superintelligence">《Reinventing the SDLC around superintelligence》</a> 里写得很直白：没有应用访问和检查行为的工具时，Agent「just a brain in a vat, dependent on an engineer to tell it whether its work succeeded」（只是缸中之脑，只能等工程师告诉它这次有没有做成）。指南建议先搭一条验证路径，让 Agent 能启动应用、进入目标功能并收集证据；动手前先约定「什么证据能让工程师相信改动有效」，例如修复后的用户流程录屏，或显示性能改善的 trace。</p>
+<p>指南页面标注 <strong>2026 年 12 月 14 日</strong>。北京时间 <strong>2026 年 12 月 15 日 05:25:41</strong>（X 帖时间为 2026-12-14 21:25:41 UTC），<a target="_blank" rel="noopener" href="https://x.com/build/status/2132587857533690062">@build 在 X 上发帖</a>介绍这篇指南，原文写：「Agents already write the majority of code for top teams, yet most engineers still review changes one by one.」并指向上述页面。</p>
+<p>隔天，GitHub Changelog 于 <strong>2026 年 12 月 15 日</strong>宣布两件事，正好接上「证据放哪里、Agent 怎么自己看界面」：<a target="_blank" rel="noopener" href="https://blog.github.com/changelog/2026-12-15-pull-request-artifacts-public-preview/">Pull request artifacts 进入公开预览</a>，以及 <a target="_blank" rel="noopener" href="https://blog.github.com/changelog/2026-12-15-github-copilot-computer-use-available-on-linux-and-in-the-cloud-select-an-option/">GitHub Copilot 在 cloud sessions 中支持 computer use</a>。对大前端来说，真正有用的不是再多一篇「Agent 很强」的口号，而是：<strong>先把验证路径和证据约定写清楚，再让 Agent 把截图、录屏和性能数据挂到 PR 上，评审时对照证据，而不是只盯着 diff。</strong></p>
+<p>本文依据截至 <strong>2026-12-16</strong> 的上述来源，结合海星出游（北京智旅星途科技有限公司）大前端负责的 H5、Flutter 与 Native 混合客户端，以酒店详情、景区详情、行程编辑为例，写一份「给 AI 改动附上验收证据」的实践笔记。<strong>这是建议稿，不是已经做过的团队实测。作者没有在这三个页面上跑通完整的 Agent 验证闭环；文中清单刻意留空，供团队自己填。附上证据不等于跳过人工评审；登录、支付、正式下单、合并、发布仍须人确认。</strong></p>
+<p><img src="/images/agent-verify-evidence-hero.jpg" alt="封面：验证路径 → 改动证据 → 挂到 PR Artifacts，建议方法而非已完成的团队实测"></p>
+<p><em>概念配图：左侧是可重复的验证路径（启动应用、进入目标页面、收集证据），中间是截图、录屏与性能 trace，右侧把证据挂到 PR 并绑定 commit。页脚标明这是建议方法。</em></p>
+<span id="more"></span>
+
+<h2 id="四层边界里，本篇主要落在-Agent-能力与交付物，不是模型榜单"><a href="#四层边界里，本篇主要落在-Agent-能力与交付物，不是模型榜单" class="headerlink" title="四层边界里，本篇主要落在 Agent 能力与交付物，不是模型榜单"></a>四层边界里，本篇主要落在 Agent 能力与交付物，不是模型榜单</h2><p>继续沿用前几篇的分层，避免把不同东西揉成一句「某工具更强」：</p>
+<ol>
+<li><strong>模型能力</strong>：推理、代码生成质量。本篇不比较哪家模型分数更高。</li>
+<li><strong>Agent 能力</strong>：能否启动应用、进入目标页面、截图或录屏、采集性能数据、把证据挂回 PR。这是本文重点。</li>
+<li><strong>默认权限 &#x2F; 审批</strong>：工具默认允不允许跑浏览器、开模拟器、写仓库、发评论，和配置之后能不能做不是一回事。权限差异只说明默认审批不同，不说明某一侧做不到。</li>
+<li><strong>计费</strong>：额度、订阅、按量计费以各产品官方最新公告为准。本文不讨论具体账单数字。</li>
+</ol>
+<p>PR Artifacts 和 Copilot computer use 属于「Agent 或工作流能把什么交付物放到评审现场」这一层。它们不替代模型变强，也不自动取消人工确认点。</p>
+<h2 id="指南原文在说什么：先搭验证路径，再约定证据"><a href="#指南原文在说什么：先搭验证路径，再约定证据" class="headerlink" title="指南原文在说什么：先搭验证路径，再约定证据"></a>指南原文在说什么：先搭验证路径，再约定证据</h2><p>Grok Build 指南的核心段落可以压成三条（均来自原文，不是转述发挥）：</p>
+<ol>
+<li><strong>没有观察能力，就只能等人反馈。</strong> 原文：「Until an agent can observe the consequences of its own work, it has no way to tell a good theory from a plausible mistake.」「Without that feedback, the engineer becomes the agent’s eyes and every attempt eventually comes back through that person.」</li>
+<li><strong>先建一条验证路径。</strong> 原文：「Build one verification path. Choose a feature an agent works on often. Give it a reliable way to launch the app, reach that feature, and capture evidence of what happened. Ask an agent unfamiliar with the setup to use it.」对 Web 应用，原文举例：让它跑应用并抓性能 trace，改完再抓一次，自己看有没有改善。</li>
+<li><strong>动手前先约定证据。</strong> 原文：「Specify the evidence before the fix. For the next task, decide what would convince an engineer the change worked. Have the agent produce that artifact as part of its work.」并写明：「A video of a repaired user flow or a trace showing a performance improvement can convey more than a claim that the tests passed, and often more than a long diff.」</li>
+</ol>
+<p>指南还强调：小而可靠的 CLI，往往比「点哪里」的长说明更有用；Agent 需要一张「怎么到达功能」的地图，否则会自信地测到旁边的页面上。这些都属于<strong>工程基础设施</strong>，值得按关键链路来维护。</p>
+<p>另一条和日常纠错相关：同一类错误反复出现时，不要只停在对话纠正。指南用「倒金字塔」描述约束强度——代码库与 API 最底层、静态分析其次、规则与 skill 再往上、最窄的是只存在于某次 review 评论里的纠正。原文建议：把反复纠正变成 lint，清掉旧实例后在 CI 强制执行；更深的问题则改 API，让错误路径更难写出来。</p>
+<h2 id="GitHub-同日补上的两块拼图：证据挂哪里、Agent-怎么看见界面"><a href="#GitHub-同日补上的两块拼图：证据挂哪里、Agent-怎么看见界面" class="headerlink" title="GitHub 同日补上的两块拼图：证据挂哪里、Agent 怎么看见界面"></a>GitHub 同日补上的两块拼图：证据挂哪里、Agent 怎么看见界面</h2><h3 id="PR-Artifacts：公开预览里放截图、录屏与分析"><a href="#PR-Artifacts：公开预览里放截图、录屏与分析" class="headerlink" title="PR Artifacts：公开预览里放截图、录屏与分析"></a>PR Artifacts：公开预览里放截图、录屏与分析</h3><p><a target="_blank" rel="noopener" href="https://blog.github.com/changelog/2026-12-15-pull-request-artifacts-public-preview/">Pull request artifacts 公开预览 changelog</a>（<strong>2026 年 12 月 15 日</strong>）写明：</p>
+<ul>
+<li>PR 上有 <strong>Artifacts</strong> 标签页，给人、应用和 Agent 挂分析、演示和其他交互式证据。</li>
+<li>Artifact 是挂在 PR 上的 <strong>Markdown 或 HTML</strong> 附件；Markdown 可含图片和视频，HTML 还可以更交互。</li>
+<li><strong>每个 artifact 可以绑定到具体 commit</strong>，从而知道它描述的是哪一版。</li>
+<li>示例用途包括：界面改动前后的截图（桌面与移动布局并排）、页面加载等性能指标的可视化分析、架构图、code tour、Copilot code review 总览等。</li>
+<li>公开预览对 github.com 上的所有人开放；在 Feature Preview 里启用「Pull Request Artifacts」。</li>
+<li>发布方式包括：REST API <code>PUT /repos/{owner}/{repo}/pulls/{pr_number}/artifacts/{name}</code>、GitHub CLI 扩展 <code>gh-pr-artifact</code>（<code>gh pr-artifact</code>）、GitHub MCP Server <strong>v2.3.0 或更高</strong> 打开 <code>pull_request_artifacts</code> 特性。也可用 GitHub Actions、Agentic Workflows、Copilot automations 自动发布。</li>
+</ul>
+<p>changelog 原文还写：随着 Agent 写代码和做 review 变多，评审人可以把更多时间花在「改动做了什么、对产品有什么影响」上，而不是逐行读 diff；当 Agent 附上它检查过什么的证明时，评审人可以核对其工作，并聚焦真正重要的问题。</p>
+<h3 id="Copilot-computer-use：cloud-sessions-里跑应用并分享截图-视频"><a href="#Copilot-computer-use：cloud-sessions-里跑应用并分享截图-视频" class="headerlink" title="Copilot computer use：cloud sessions 里跑应用并分享截图 &#x2F; 视频"></a>Copilot computer use：cloud sessions 里跑应用并分享截图 &#x2F; 视频</h3><p>同日另一篇 changelog 标题为 <a target="_blank" rel="noopener" href="https://blog.github.com/changelog/2026-12-15-github-copilot-computer-use-available-on-linux-and-in-the-cloud-select-an-option/">GitHub Copilot now supports computer use in cloud sessions</a>。正文写明：</p>
+<ul>
+<li>可以让 Copilot 在云端运行、测试和调试应用，而不必先在本机装好环境。</li>
+<li>computer use 下，Copilot 能直接操作桌面应用，并使用云端沙箱里预装的浏览器。</li>
+<li>还能分享这些交互的<strong>截图和视频</strong>，方便你查看改动看起来怎样、行为怎样。</li>
+<li>可用范围：支持 cloud sessions 的 Copilot 界面，包括 GitHub Copilot app、Visual Studio Code、github.com、GitHub Mobile。</li>
+</ul>
+<p>本稿只采用 changelog 正文里的上述表述。URL 路径里出现了 linux 等字样，但正文没有展开本机 Linux 桌面的额外细则；未在正文出现的平台细节，本文不补写。</p>
+<h2 id="建议做法：三条页面，先约定证据再动手"><a href="#建议做法：三条页面，先约定证据再动手" class="headerlink" title="建议做法：三条页面，先约定证据再动手"></a>建议做法：三条页面，先约定证据再动手</h2><p>以下是建议方法，不是已经跑通的流程。目标不是「Agent 自己合并」，而是让每一次 AI 改动都带着<strong>可核验的证据</strong>回到 PR。</p>
+<h3 id="三类页面各自准备什么验证路径"><a href="#三类页面各自准备什么验证路径" class="headerlink" title="三类页面各自准备什么验证路径"></a>三类页面各自准备什么验证路径</h3><table>
+<thead>
+<tr>
+<th>页面</th>
+<th>常见端</th>
+<th>建议的可重复启动方式</th>
+<th>建议事先约定的证据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>酒店详情</td>
+<td>偏 H5，必要时对齐 Flutter 卡片</td>
+<td>浏览器自动化：固定入口 URL 或路由、固定测试账号（若需登录则用测试环境）、固定视口宽度（如桌面与窄屏各一套）</td>
+<td>改前 &#x2F; 改后截图（桌面与移动并排）；房型展开 &#x2F; 售罄态录屏；首屏或关键接口的性能数据</td>
+</tr>
+<tr>
+<td>景区详情</td>
+<td>H5 或 Flutter</td>
+<td>Web 同上；Flutter 可用集成测试、golden &#x2F; 截图工具，或在可重复的模拟器脚本里打开目标页</td>
+<td>接口数据态、空态、错误态截图；门票套餐切换录屏；页面加载性能</td>
+</tr>
+<tr>
+<td>行程编辑</td>
+<td>偏 Flutter</td>
+<td>集成测试或截图工具；脚本需能进入编辑态、构造「有未保存改动」的状态</td>
+<td>增删改、排序录屏；未保存离开提示截图；关键操作耗时或性能 trace</td>
+</tr>
+</tbody></table>
+<p><img src="/images/agent-verify-evidence-types.jpg" alt="三类页面约定要交付的证据：酒店详情、景区详情、行程编辑"></p>
+<p><em>概念配图：三类页面各自约定截图、录屏与性能证据；页脚提醒动手前先约定「什么证据能让工程师相信改动有效」。</em></p>
+<h3 id="动手前写进任务说明的四句话"><a href="#动手前写进任务说明的四句话" class="headerlink" title="动手前写进任务说明的四句话"></a>动手前写进任务说明的四句话</h3><p>给编码 Agent 的说明里，建议固定带上这四句（按团队工具改成具体命令名）：</p>
+<ol>
+<li><strong>验证路径</strong>：用哪条命令或脚本启动，怎样进入本需求对应的页面，禁止只改代码不跑起来。</li>
+<li><strong>完成证据</strong>：本需求至少交付哪些截图 &#x2F; 录屏 &#x2F; 性能数据；桌面与移动是否都要；是否要改前对照。</li>
+<li><strong>挂载位置</strong>：证据写进 PR 描述，或发布为 PR Artifact，并绑定到对应 commit；文件命名规则写死。</li>
+<li><strong>人工确认点</strong>：登录（若涉及真实账号体系）、支付、正式下单、合并、发布、改线上配置，必须停下来等人确认，Agent 不得自行完成。</li>
+</ol>
+<p>这对应指南里的「Specify the evidence before the fix」，也对应 PR Artifacts changelog 里「agents can attach proof of what it checked」的评审方式。</p>
+<h3 id="评审时怎样对照证据，而不是只读-diff"><a href="#评审时怎样对照证据，而不是只读-diff" class="headerlink" title="评审时怎样对照证据，而不是只读 diff"></a>评审时怎样对照证据，而不是只读 diff</h3><p>建议评审顺序：</p>
+<ol>
+<li><strong>先看约定的证据是否齐全。</strong> 缺截图、缺录屏、缺性能对照的，先退回补齐，不进入细节争论。</li>
+<li><strong>再看证据是否绑定到正确 commit。</strong> PR Artifacts 支持按 commit 挂载；避免看的是旧版截图、diff 却是新 commit。</li>
+<li><strong>对照完成定义勾是 &#x2F; 否。</strong> 例如酒店详情：「390px 无横向溢出」「售罄态文案与样式正确」「从列表返回后筛选态保留」。能被录屏或截图直接证伪的项，优先看证据。</li>
+<li><strong>最后才深入 diff。</strong> 把时间留给架构、安全、数据一致性、桥接边界这些证据不容易一眼证明的地方。</li>
+<li><strong>同一类问题第二次出现时，记一条「应固化」。</strong> 能写成 lint、测试或 CI 检查的，不要只留在评论里。</li>
+</ol>
+<h2 id="哪些检查适合固化，让-Agent-下次少犯同样的错"><a href="#哪些检查适合固化，让-Agent-下次少犯同样的错" class="headerlink" title="哪些检查适合固化，让 Agent 下次少犯同样的错"></a>哪些检查适合固化，让 Agent 下次少犯同样的错</h2><p>指南的倒金字塔，落到出行客户端大前端，可以粗分成三档：</p>
+<table>
+<thead>
+<tr>
+<th>复发问题类型</th>
+<th>更合适的固化位置</th>
+<th>例子（示意，不是已上线规则）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>能静态判定的坏味道</td>
+<td>lint &#x2F; 格式化 &#x2F; 结构检查</td>
+<td>禁用某类任意类型压制、禁止复制历史 workaround 注释、强制组件目录约定</td>
+</tr>
+<tr>
+<td>能自动跑起来验证的行为</td>
+<td>单测、组件测、集成测、截图 &#x2F; golden</td>
+<td>房型折叠态、行程未保存拦截、空态与错误态快照</td>
+</tr>
+<tr>
+<td>必须看真实环境才放心的项</td>
+<td>人工确认 + 可选预发巡检</td>
+<td>支付、正式下单、真实登录态、对客文案与合规</td>
+</tr>
+</tbody></table>
+<p>原则是：工程师已经在评论里纠正过两次以上的点，优先问「能不能变成检查」，而不是再写一条更长的 prose 规则。指南原文也提醒：规则堆多了要做 ablation——关掉一条再跑同样任务，没差别就删掉或挪到可强制执行的地方。</p>
+<h2 id="一份可复用的「Agent-改动验收证据清单」"><a href="#一份可复用的「Agent-改动验收证据清单」" class="headerlink" title="一份可复用的「Agent 改动验收证据清单」"></a>一份可复用的「Agent 改动验收证据清单」</h2><p><img src="/images/agent-verify-evidence-checklist.jpg" alt="Agent 改动验收证据清单：验证路径、证据约定、挂载、评审、固化、人工确认"></p>
+<p><em>概念配图：六组验收项——验证路径、证据约定、证据挂载、评审方式、固化检查、人工确认。页脚标明：附上证据不等于跳过人工评审。</em></p>
+<table>
+<thead>
+<tr>
+<th>分组</th>
+<th>要完成的事</th>
+<th>完成标记</th>
+<th>负责人</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>验证路径</td>
+<td>本需求有可重复的启动方式；脚本或文档能进入目标页面；不熟悉环境的 Agent 也能按说明用起来</td>
+<td>☐</td>
+<td></td>
+</tr>
+<tr>
+<td>证据约定</td>
+<td>动手前写明要交付的截图 &#x2F; 录屏 &#x2F; 性能数据；写明桌面与移动是否都要、是否要改前对照</td>
+<td>☐</td>
+<td></td>
+</tr>
+<tr>
+<td>证据产出</td>
+<td>Agent（或工作流）实际产出约定证据；文件命名可读；敏感信息已脱敏</td>
+<td>☐</td>
+<td></td>
+</tr>
+<tr>
+<td>证据挂载</td>
+<td>挂到 PR 描述或 PR Artifacts；能绑定到对应 commit；评审人不用翻聊天记录找附件</td>
+<td>☐</td>
+<td></td>
+</tr>
+<tr>
+<td>评审方式</td>
+<td>先核对证据是否齐全且对应正确版本，再按完成定义勾是 &#x2F; 否，最后才深入 diff</td>
+<td>☐</td>
+<td></td>
+</tr>
+<tr>
+<td>固化检查</td>
+<td>复发项评估是否可进 lint &#x2F; 测试 &#x2F; CI；能强制执行的不长期停在评论</td>
+<td>☐</td>
+<td></td>
+</tr>
+<tr>
+<td>人工确认点</td>
+<td>登录（真实账号体系）、支付、正式下单、合并、发布、改线上配置必须人确认，并写进给 Agent 的说明</td>
+<td>☐</td>
+<td></td>
+</tr>
+<tr>
+<td>结论口径</td>
+<td>只对本次任务、本次工具与版本下结论；不把「附了证据」写成「可以免审」</td>
+<td>☐</td>
+<td></td>
+</tr>
+</tbody></table>
+<h2 id="怎样放进日常的-AI-Coding-流程"><a href="#怎样放进日常的-AI-Coding-流程" class="headerlink" title="怎样放进日常的 AI Coding 流程"></a>怎样放进日常的 AI Coding 流程</h2><ol>
+<li><strong>先选一个高频页面搭第一条验证路径。</strong> 指南原文就是这个顺序。酒店详情或景区详情这种 H5 页，通常比一上来就打通全部 Flutter + Native 桥接更合适。</li>
+<li><strong>每个交给 Agent 的需求，默认带证据约定。</strong> 没有约定证据的需求，不算准备完成。</li>
+<li><strong>PR 模板增加「证据」一节。</strong> 有 PR Artifacts 就挂 Artifact 并绑定 commit；暂未启用预览能力时，至少把截图和录屏链到 PR 描述，并写明对应 commit。</li>
+<li><strong>评审清单把「证据是否齐全」放在读 diff 之前。</strong></li>
+<li><strong>周会只复盘复发项，不复盘单次手感。</strong> 问的是：哪条纠正应该变成检查，而不是谁又提醒了一次。</li>
+</ol>
+<h2 id="参考来源"><a href="#参考来源" class="headerlink" title="参考来源"></a>参考来源</h2><p>以下链接核对日期：<strong>2026-12-16</strong></p>
+<ol>
+<li><a target="_blank" rel="noopener" href="https://grok.com/news/reinvent-the-sdlc-around-superintelligence">Grok Build 工程指南：Reinventing the SDLC around superintelligence（标注 2026 年 12 月 14 日；验证路径、动手前约定证据、录屏与性能 trace、倒金字塔约束、把复发纠正固化为 lint&#x2F;CI）</a></li>
+<li><a target="_blank" rel="noopener" href="https://x.com/build/status/2132587857533690062">Grok Build（@build）在 X 上的介绍帖（2026-12-14 21:25:41 UTC，北京时间 2026-12-15 05:25:41；指向上述指南）</a></li>
+<li><a target="_blank" rel="noopener" href="https://blog.github.com/changelog/2026-12-15-pull-request-artifacts-public-preview/">GitHub Changelog：Pull request artifacts are now in public preview（2026 年 12 月 15 日；Artifacts 标签页、Markdown&#x2F;HTML、可含图片与视频、可绑定 commit、并排桌面&#x2F;移动截图与性能分析示例、启用方式与 REST&#x2F;CLI&#x2F;MCP 发布方式）</a></li>
+<li><a target="_blank" rel="noopener" href="https://blog.github.com/changelog/2026-12-15-github-copilot-computer-use-available-on-linux-and-in-the-cloud-select-an-option/">GitHub Changelog：GitHub Copilot now supports computer use in cloud sessions（2026 年 12 月 15 日；云端运行&#x2F;测试&#x2F;调试、操作桌面应用与预装浏览器、分享截图与视频、适用于支持 cloud sessions 的 Copilot 界面）</a></li>
+</ol>
+<hr>
+<p><strong>孙升隆（SSLoong）</strong>，devloong.com，技术负责人。本文依据截至 2026-12-16 的 Grok Build 工程指南、@build 的 X 帖，以及 GitHub 关于 PR Artifacts 与 Copilot computer use 的 changelog 整理。这是面向出行客户端大前端的「给 Agent 改动附上验收证据」建议稿，<strong>不是海星出游已完成的团队实测</strong>，文中清单均为待填。如原文与本文有出入，以原文为准。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/%E7%BC%96%E7%A0%81-Agent/" rel="tag"># 编码 Agent</a>
+              <a href="/tags/%E5%A4%A7%E5%89%8D%E7%AB%AF/" rel="tag"># 大前端</a>
+              <a href="/tags/%E9%85%92%E5%BA%97%E8%AF%A6%E6%83%85/" rel="tag"># 酒店详情</a>
+              <a href="/tags/%E6%99%AF%E5%8C%BA%E8%AF%A6%E6%83%85/" rel="tag"># 景区详情</a>
+              <a href="/tags/%E8%A1%8C%E7%A8%8B%E7%BC%96%E8%BE%91/" rel="tag"># 行程编辑</a>
+              <a href="/tags/%E9%AA%8C%E8%AF%81%E8%B7%AF%E5%BE%84/" rel="tag"># 验证路径</a>
+              <a href="/tags/PR-Artifacts/" rel="tag"># PR Artifacts</a>
+              <a href="/tags/%E6%88%AA%E5%9B%BE%E5%BD%95%E5%B1%8F/" rel="tag"># 截图录屏</a>
+              <a href="/tags/%E6%80%A7%E8%83%BD%E6%95%B0%E6%8D%AE/" rel="tag"># 性能数据</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/15/Flutter%20Bench%20%E7%BB%99%E7%BC%96%E7%A0%81%20Agent%20%E7%9A%84%20Flutter%20%E4%BA%A4%E4%BB%98%E6%89%93%E5%88%86%EF%BC%9A%E6%80%8E%E6%A0%B7%E5%80%9F%E7%94%A8%E5%AE%83%E7%9A%84%E4%BB%BB%E5%8A%A1%E8%AE%BE%E8%AE%A1%E5%92%8C%E8%AF%84%E5%88%86%E6%80%9D%E8%B7%AF%EF%BC%8C%E9%AA%8C%E6%94%B6%E9%85%92%E5%BA%97%E3%80%81%E6%99%AF%E5%8C%BA%E4%B8%8E%E8%A1%8C%E7%A8%8B%E9%A1%B5%E9%9D%A2/" rel="prev" title="Flutter Bench 给编码 Agent 的 Flutter 交付打分：怎样借用它的任务设计和评分思路，验收酒店、景区与行程页面">
+                  <i class="fa fa-angle-left"></i> Flutter Bench 给编码 Agent 的 Flutter 交付打分：怎样借用它的任务设计和评分思路，验收酒店、景区与行程页面
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/17/Agent%20%E6%9B%BF%E4%BD%A0%E7%82%B9%E4%BA%86%E3%80%8C%E6%89%B9%E5%87%86%E3%80%8D%E4%B9%8B%E5%90%8E%EF%BC%9A%E7%BB%99%E7%BC%96%E7%A0%81%20Agent%20%E5%88%92%E6%B8%85%E8%87%AA%E5%8A%A8%E6%94%BE%E8%A1%8C%E4%B8%8E%E4%BA%BA%E5%B7%A5%E7%A1%AE%E8%AE%A4%E7%9A%84%E8%BE%B9%E7%95%8C/" rel="next" title="Agent 替你点了「批准」之后：给编码 Agent 划清自动放行与人工确认的边界">
+                  Agent 替你点了「批准」之后：给编码 Agent 划清自动放行与人工确认的边界 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments gitalk-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">八块腹肌的孙先生</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/pisces/" rel="noopener" target="_blank">NexT.Pisces</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+  <a role="button" class="book-mark-link book-mark-link-fixed"></a>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.css" integrity="sha256-AJnUHL7dBv6PGaeyPQJcgQPDjt/Hn/PvYZde1iqfp8U=" crossorigin="anonymous">
+
+<script class="next-config" data-name="gitalk" type="application/json">{"enable":true,"github_id":"SSLoong","repo":"blog-comments","client_id":"Ov23liv7PxlsFOW0hJb5","client_secret":"a01e6c6817e6a0c9b0025a23dff6b69f940e1d29","admin_user":"SSLoong","distraction_free_mode":true,"proxy":"https://cors-anywhere.azm.workers.dev/https://github.com/login/oauth/access_token","language":"zh-CN","body":null,"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.min.js","integrity":"sha256-MVK9MGD/XJaGyIghSVrONSnoXoGh3IFxLw0zfvzpxR4="},"path_md5":"e74f752fa626e8a3fbdf192bb6c3390a"}</script>
+<script src="/js/third-party/comments/gitalk.js" defer></script>
+
+<script src="/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05"></script><script>L2Dwidget.init({"pluginRootPath":"live2dw/","pluginJsPath":"lib/","pluginModelPath":"assets/","tagMode":false,"model":{"jsonPath":"/live2dw/assets/wanko.model.json"},"display":{"position":"right","width":150,"height":300},"mobile":{"show":false},"log":false});</script></body>
+</html>
