@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png">
+  <link rel="mask-icon" href="/images/logo-mine.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"devloong.com","root":"/","images":"/images","scheme":"Pisces","darkmode":"auto","version":"8.29.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":"always","style":"mac","show_result":true},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":true,"color":"#fc6423","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"gitalk","storage":true,"lazyload":false,"nav":null,"activeClass":"gitalk"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="Claude Code v2.1.352（北京时间 2026 年 12 月 18 日 02:35 发布）新增了在设置文件中对 MCP 工具单个参数写 deny 与 ask 规则的支持，示例为 mcp__github__create_pull_request(repo:acme*)；同版本还为 &#x2F;diff 增加了按会话涉及仓库切换的标签页，并新增 &#x2F;code-review --stack，一次审查一">
+<meta property="og:type" content="article">
+<meta property="og:title" content="给编码 Agent 装上「参数级权限」与「质量巡检」：多仓混合客户端的 MCP 治理实践">
+<meta property="og:url" content="https://devloong.com/2026/12/18/%E7%BB%99%E7%BC%96%E7%A0%81%20Agent%20%E8%A3%85%E4%B8%8A%E3%80%8C%E5%8F%82%E6%95%B0%E7%BA%A7%E6%9D%83%E9%99%90%E3%80%8D%E4%B8%8E%E3%80%8C%E8%B4%A8%E9%87%8F%E5%B7%A1%E6%A3%80%E3%80%8D%EF%BC%9A%E5%A4%9A%E4%BB%93%E6%B7%B7%E5%90%88%E5%AE%A2%E6%88%B7%E7%AB%AF%E7%9A%84%20MCP%20%E6%B2%BB%E7%90%86%E5%AE%9E%E8%B7%B5/index.html">
+<meta property="og:site_name" content="Loong&#39;s Blog">
+<meta property="og:description" content="Claude Code v2.1.352（北京时间 2026 年 12 月 18 日 02:35 发布）新增了在设置文件中对 MCP 工具单个参数写 deny 与 ask 规则的支持，示例为 mcp__github__create_pull_request(repo:acme*)；同版本还为 &#x2F;diff 增加了按会话涉及仓库切换的标签页，并新增 &#x2F;code-review --stack，一次审查一">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://devloong.com/images/mcp-param-permission-quality-hero.jpg">
+<meta property="og:image" content="https://devloong.com/images/mcp-param-level-guardrail.jpg">
+<meta property="og:image" content="https://devloong.com/images/multi-repo-quality-loop.jpg">
+<meta property="article:published_time" content="2026-12-18T02:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-29T10:16:59.981Z">
+<meta property="article:author" content="八块腹肌的孙先生">
+<meta property="article:tag" content="Claude Code">
+<meta property="article:tag" content="GitHub MCP Server">
+<meta property="article:tag" content="MCP">
+<meta property="article:tag" content="代码质量">
+<meta property="article:tag" content="参数级权限">
+<meta property="article:tag" content="多仓">
+<meta property="article:tag" content="大前端">
+<meta property="article:tag" content="混合客户端">
+<meta property="article:tag" content="编码 Agent">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://devloong.com/images/mcp-param-permission-quality-hero.jpg">
+
+
+<link rel="canonical" href="https://devloong.com/2026/12/18/%E7%BB%99%E7%BC%96%E7%A0%81%20Agent%20%E8%A3%85%E4%B8%8A%E3%80%8C%E5%8F%82%E6%95%B0%E7%BA%A7%E6%9D%83%E9%99%90%E3%80%8D%E4%B8%8E%E3%80%8C%E8%B4%A8%E9%87%8F%E5%B7%A1%E6%A3%80%E3%80%8D%EF%BC%9A%E5%A4%9A%E4%BB%93%E6%B7%B7%E5%90%88%E5%AE%A2%E6%88%B7%E7%AB%AF%E7%9A%84%20MCP%20%E6%B2%BB%E7%90%86%E5%AE%9E%E8%B7%B5/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://devloong.com/2026/12/18/%E7%BB%99%E7%BC%96%E7%A0%81%20Agent%20%E8%A3%85%E4%B8%8A%E3%80%8C%E5%8F%82%E6%95%B0%E7%BA%A7%E6%9D%83%E9%99%90%E3%80%8D%E4%B8%8E%E3%80%8C%E8%B4%A8%E9%87%8F%E5%B7%A1%E6%A3%80%E3%80%8D%EF%BC%9A%E5%A4%9A%E4%BB%93%E6%B7%B7%E5%90%88%E5%AE%A2%E6%88%B7%E7%AB%AF%E7%9A%84%20MCP%20%E6%B2%BB%E7%90%86%E5%AE%9E%E8%B7%B5/","path":"2026/12/18/给编码 Agent 装上「参数级权限」与「质量巡检」：多仓混合客户端的 MCP 治理实践/","title":"给编码 Agent 装上「参数级权限」与「质量巡检」：多仓混合客户端的 MCP 治理实践"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>给编码 Agent 装上「参数级权限」与「质量巡检」：多仓混合客户端的 MCP 治理实践 | Loong's Blog</title>
+  
+
+
+
+
+
+
+
+
+  
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/bookmark.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Loong's Blog</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%88%E5%88%86%E5%B1%82%EF%BC%9A%E8%BF%99%E6%AC%A1%E5%8F%98%E5%8C%96%E6%94%B9%E7%9A%84%E6%98%AF%E6%9D%83%E9%99%90%E8%A7%84%E5%88%99%E7%9A%84%E7%B2%92%E5%BA%A6%EF%BC%8C%E4%B8%8D%E6%98%AF%E6%A8%A1%E5%9E%8B%E8%83%BD%E5%8A%9B"><span class="nav-number">1.</span> <span class="nav-text">先分层：这次变化改的是权限规则的粒度，不是模型能力</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%82%E6%95%B0%E7%BA%A7%E6%9D%83%E9%99%90%EF%BC%9A%E4%BB%8E%E3%80%8C%E6%95%B4%E4%B8%AA%E5%B7%A5%E5%85%B7%E3%80%8D%E6%94%B6%E5%8F%A3%E5%88%B0%E3%80%8C%E6%9F%90%E4%B8%AA%E5%8F%82%E6%95%B0%E3%80%8D"><span class="nav-number">2.</span> <span class="nav-text">参数级权限：从「整个工具」收口到「某个参数」</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A0%B8%E5%AE%9E%E8%BF%87%E7%9A%84%E8%AF%AD%E6%B3%95%E4%B8%8E%E9%99%90%E5%88%B6"><span class="nav-number">2.1.</span> <span class="nav-text">核实过的语法与限制</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%BB%93%E5%90%88%E5%A4%9A%E4%BB%93%E6%B7%B7%E5%90%88%E5%AE%A2%E6%88%B7%E7%AB%AF%EF%BC%9A%E5%90%8C%E4%B8%80%E4%B8%AA%E5%B7%A5%E5%85%B7%EF%BC%8C%E4%B8%8D%E5%90%8C%E5%8F%82%E6%95%B0%E9%A3%8E%E9%99%A9%E4%B8%8D%E5%90%8C"><span class="nav-number">2.2.</span> <span class="nav-text">结合多仓混合客户端：同一个工具，不同参数风险不同</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%A4%9A%E4%BB%93-diff-%E4%B8%8E%E5%A0%86%E5%8F%A0-PR-%E5%AE%A1%E6%9F%A5"><span class="nav-number">3.</span> <span class="nav-text">多仓 &#x2F;diff 与堆叠 PR 审查</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%94%A8-list-code-quality-findings-%E5%81%9A%E5%8F%AA%E8%AF%BB%E5%B7%A1%E6%A3%80%E9%97%AD%E7%8E%AF"><span class="nav-number">4.</span> <span class="nav-text">用 list_code_quality_findings 做只读巡检闭环</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B7%A5%E5%85%B7%E8%83%BD%E5%81%9A%E4%BB%80%E4%B9%88"><span class="nav-number">4.1.</span> <span class="nav-text">工具能做什么</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%AF%AD%E8%A8%80%E8%A6%86%E7%9B%96%E8%A6%81%E5%85%88%E7%A1%AE%E8%AE%A4"><span class="nav-number">4.2.</span> <span class="nav-text">语言覆盖要先确认</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%BB%BA%E8%AE%AE%E7%9A%84%E9%97%AD%E7%8E%AF"><span class="nav-number">4.3.</span> <span class="nav-text">建议的闭环</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%A4%9A%E4%BB%93%E6%B7%B7%E5%90%88%E5%AE%A2%E6%88%B7%E7%AB%AF-MCP-%E6%B2%BB%E7%90%86%E4%B8%8E%E8%B4%A8%E9%87%8F%E5%B7%A1%E6%A3%80%E6%B8%85%E5%8D%95"><span class="nav-number">5.</span> <span class="nav-text">多仓混合客户端 MCP 治理与质量巡检清单</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-number">6.</span> <span class="nav-text">小结</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E6%9D%A5%E6%BA%90"><span class="nav-number">7.</span> <span class="nav-text">参考来源</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="八块腹肌的孙先生"
+      src="/images/icon.jpeg">
+  <p class="site-author-name" itemprop="name">八块腹肌的孙先生</p>
+  <div class="site-description" itemprop="description">永远相信，美好的事情即将发生</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">45</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">8</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">157</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/SSLoong" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;SSLoong" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://weibo.com/u/5043118685" title="Weibo → https:&#x2F;&#x2F;weibo.com&#x2F;u&#x2F;5043118685" rel="noopener me" target="_blank"><i class="fab fa-weibo fa-fw"></i>Weibo</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://devloong.com/2026/12/18/%E7%BB%99%E7%BC%96%E7%A0%81%20Agent%20%E8%A3%85%E4%B8%8A%E3%80%8C%E5%8F%82%E6%95%B0%E7%BA%A7%E6%9D%83%E9%99%90%E3%80%8D%E4%B8%8E%E3%80%8C%E8%B4%A8%E9%87%8F%E5%B7%A1%E6%A3%80%E3%80%8D%EF%BC%9A%E5%A4%9A%E4%BB%93%E6%B7%B7%E5%90%88%E5%AE%A2%E6%88%B7%E7%AB%AF%E7%9A%84%20MCP%20%E6%B2%BB%E7%90%86%E5%AE%9E%E8%B7%B5/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/icon.jpeg">
+      <meta itemprop="name" content="八块腹肌的孙先生">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Loong's Blog">
+      <meta itemprop="description" content="永远相信，美好的事情即将发生">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="给编码 Agent 装上「参数级权限」与「质量巡检」：多仓混合客户端的 MCP 治理实践 | Loong's Blog">
+      <meta itemprop="description" content="Claude Code v2.1.352（北京时间 2026 年 12 月 18 日 02:35 发布）新增了在设置文件中对 MCP 工具单个参数写 deny 与 ask 规则的支持，示例为 mcp__github__create_pull_request(repo:acme*)；同版本还为 &#x2F;diff 增加了按会话涉及仓库切换的标签页，并新增 &#x2F;code-review --stack，一次审查一个分支及其所堆叠的分支。GitHub 于北京时间 2026 年 12 月 18 日 05:38 发布 changelog，GitHub MCP Server 新增 list_code_quality_findings，让 Agent 直接列出仓库的代码质量发现；使用前提是启用 code_quality 工具集、仓库已开启 GitHub Code Quality，并有查看发现的权限。本文结合海星出游 H5、Flutter 与 Native 多仓并行的混合客户端，讨论怎样把高危写操作按参数收口，把只读巡检和独立分支上的局部修复交给 Agent，并在合并前由人对照 diff 和证据把关。文末给出一份「多仓混合客户端 MCP 治理与质量巡检清单」。这是建议方案，不是团队实测。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          给编码 Agent 装上「参数级权限」与「质量巡检」：多仓混合客户端的 MCP 治理实践
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-18 10:00:00" itemprop="dateCreated datePublished" datetime="2026-12-18T10:00:00+08:00">2026-12-18</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-29 18:16:59" itemprop="dateModified" datetime="2026-12-29T18:16:59+08:00">2026-12-29</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/AI%E7%BC%96%E7%A8%8B/" itemprop="url" rel="index"><span itemprop="name">AI编程</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+            <div class="post-description">Claude Code v2.1.352（北京时间 2026 年 12 月 18 日 02:35 发布）新增了在设置文件中对 MCP 工具单个参数写 deny 与 ask 规则的支持，示例为 mcp__github__create_pull_request(repo:acme*)；同版本还为 /diff 增加了按会话涉及仓库切换的标签页，并新增 /code-review --stack，一次审查一个分支及其所堆叠的分支。GitHub 于北京时间 2026 年 12 月 18 日 05:38 发布 changelog，GitHub MCP Server 新增 list_code_quality_findings，让 Agent 直接列出仓库的代码质量发现；使用前提是启用 code_quality 工具集、仓库已开启 GitHub Code Quality，并有查看发现的权限。本文结合海星出游 H5、Flutter 与 Native 多仓并行的混合客户端，讨论怎样把高危写操作按参数收口，把只读巡检和独立分支上的局部修复交给 Agent，并在合并前由人对照 diff 和证据把关。文末给出一份「多仓混合客户端 MCP 治理与质量巡检清单」。这是建议方案，不是团队实测。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>北京时间 <strong>2026 年 12 月 18 日 02:35</strong>（发布时间 2026-12-17 18:35:15 UTC），<a target="_blank" rel="noopener" href="https://github.com/anthropics/claude-code/releases/tag/v2.1.352">Claude Code 发布 v2.1.352</a>。和本文相关的有三条：</p>
+<ul>
+<li>「Added support in settings files for deny and ask rules on one parameter of an MCP tool, such as <code>mcp__github__create_pull_request(repo:acme*)</code>」：设置文件里可以针对 MCP 工具的<strong>一个参数</strong>写 deny 或 ask 规则。</li>
+<li>「Added tabs to <code>/diff</code> for your session’s repositories, such as one added with <code>/add-dir</code>, and <code>/diff</code> support for sessions started in a folder that holds several repositories」：<code>/diff</code> 增加了按会话涉及仓库切换的标签页，也支持在包含多个仓库的文件夹里启动的会话。</li>
+<li>「Added <code>/code-review --stack</code> to review a branch and those it is stacked on in one run, with findings grouped by branch. With <code>--comment</code>, each finding goes to its own branch’s pull request」：一次审查一个分支以及它所堆叠的分支，结果按分支分组；配合 <code>--comment</code> 时，每条发现会写到对应分支自己的 PR 上。</li>
+</ul>
+<p>同一天稍晚，北京时间 <strong>2026 年 12 月 18 日 05:38</strong>（2026-12-17 21:38:38 UTC），GitHub 发布 <a target="_blank" rel="noopener" href="https://blog.github.com/changelog/2026-12-17-list-github-code-quality-findings-with-the-github-mcp-server/">changelog</a>：GitHub MCP Server 新增 <code>list_code_quality_findings</code> 工具，「so your AI agents can find and triage GitHub Code Quality findings in a repository without you looking up finding numbers first」，也就是 Agent 不用你先去查发现编号，就能列出并梳理仓库里的代码质量发现。</p>
+<p>两条更新放在一起，指向同一个工程判断：</p>
+<blockquote>
+<p><strong>以前管 MCP，常常只能在「整个工具放开」和「整个工具禁掉」之间二选一。现在可以把高危写操作按参数收口，同时把只读巡检和独立分支上的局部修复放心交给 Agent 去跑。</strong></p>
+</blockquote>
+<p>本文依据截至 <strong>2026-12-18</strong> 的上述来源，结合海星出游（北京智旅星途科技有限公司）大前端负责的 H5、Flutter 与 Native 多仓并行的混合客户端，以酒店详情、景区详情、行程编辑等跨仓改动为例，写一份 MCP 治理实践笔记。<strong>这是建议落地方案，不是已经做过的团队实测。文中的规则示例和清单都是示意，需要按所用工具、版本和项目实际配置调整；文中不引用任何实测指标。</strong></p>
+<p><img src="/images/mcp-param-permission-quality-hero.jpg" alt="封面：参数级权限与质量巡检，多仓混合客户端的 MCP 治理"></p>
+<p><em>概念配图：编码 Agent 通过 MCP 工具操作 H5、Flutter、Native 仓库；参数级权限把只读查询照常执行、敏感参数先询问、指向生产分支的调用拒绝，质量巡检则是拉取质量发现、独立分支修复、人工审查合并。页脚标明这是建议方案而非实测。</em></p>
+<span id="more"></span>
+
+<h2 id="先分层：这次变化改的是权限规则的粒度，不是模型能力"><a href="#先分层：这次变化改的是权限规则的粒度，不是模型能力" class="headerlink" title="先分层：这次变化改的是权限规则的粒度，不是模型能力"></a>先分层：这次变化改的是权限规则的粒度，不是模型能力</h2><p>沿用前几篇的分层，避免把几件事混成一句「Agent 更强了」：</p>
+<ol>
+<li><strong>模型能力</strong>：写代码、理解需求、判断问题严重程度的质量。这两条更新都没有改变模型本身。</li>
+<li><strong>Agent 能力</strong>：能否调用 MCP 工具、读写多个仓库、跑测试。GitHub MCP Server 新增的 <code>list_code_quality_findings</code> 属于这一层：Agent 多了一个只读的信息来源，可以自己列出质量发现，不必等人把编号告诉它。</li>
+<li><strong>权限 &#x2F; 审批配置</strong>：Claude Code 的参数级 deny &#x2F; ask 规则属于这一层。它决定某个 MCP 调用在特定参数下是直接拒绝，还是先弹窗询问。参数级规则是<strong>收紧</strong>手段，不是放宽；某个调用原本是否需要询问，仍由你已有的权限模式和规则决定。</li>
+<li><strong>版本 &#x2F; 订阅 &#x2F; 功能前提</strong>：<ul>
+<li>参数级 MCP 规则需要 Claude Code <strong>v2.1.352 及以上</strong>。</li>
+<li><code>list_code_quality_findings</code> 出现在 GitHub MCP Server <strong>v2.4.1</strong>（发布于 2026-12-17 13:32:37 UTC，即北京时间 2026-12-17 21:32）。<code>code_quality</code> 不在默认工具集里（默认是 context、repos、issues、pull_requests、users），需要显式启用。</li>
+<li>changelog 写明还需要<strong>仓库已开启 GitHub Code Quality</strong>，并且调用方<strong>有查看其发现的权限</strong>；GitHub Code Quality 适用于 GitHub Team 和 GitHub Enterprise Cloud，不支持 GitHub Enterprise Server。changelog 没有把这个工具标为公开预览。</li>
+</ul>
+</li>
+</ol>
+<p>所以不要把「多了参数级规则」理解成某一侧从此可以自主执行。它改变的是规则能写多细，边界本身仍然要人来定。</p>
+<h2 id="参数级权限：从「整个工具」收口到「某个参数」"><a href="#参数级权限：从「整个工具」收口到「某个参数」" class="headerlink" title="参数级权限：从「整个工具」收口到「某个参数」"></a>参数级权限：从「整个工具」收口到「某个参数」</h2><h3 id="核实过的语法与限制"><a href="#核实过的语法与限制" class="headerlink" title="核实过的语法与限制"></a>核实过的语法与限制</h3><p>release note 只给了一个示例：<code>mcp__github__create_pull_request(repo:acme*)</code>。要写对规则，还得看官方<a target="_blank" rel="noopener" href="https://code.claude.com/docs/en/permissions">权限文档</a>里「Match by input parameter」一节对参数匹配的说明：</p>
+<ul>
+<li>参数级规则用于 <strong>deny 和 ask</strong>，写法是 <code>Tool(param:value)</code>。文档原话是「An allow rule for one parameter value wouldn’t establish that the call is safe overall, so allow rules continue to use each tool’s own specifier syntax」，即<strong>参数级规则不支持 allow</strong>。</li>
+<li>参数名必须是工具输入的<strong>顶层字段</strong>，嵌套在对象或数组里的字段无法匹配。</li>
+<li><strong>一条规则只写一个参数</strong>，要同时约束两个参数就写两条规则。</li>
+<li>值里可以用 <code>*</code> 通配任意字符；不带 <code>*</code> 时是精确匹配。</li>
+<li>模型<strong>省略</strong>的参数不会被匹配。</li>
+<li>比较的是模型发出的<strong>原始输入</strong>，不做归一化。</li>
+</ul>
+<p>还有一处需要特别说明：<strong>截至本文写作时，权限文档这一节仍写着「When Claude Code loads a settings file, it skips any <code>mcp__</code> rule that has parentheses」，并说要匹配 MCP 工具参数，需要通过 <code>--disallowedTools</code> 传入 deny 规则。</strong> 这和 v2.1.352 release note 里「在设置文件中支持」的说法不一致，看起来是文档尚未同步。落地时建议：</p>
+<ol>
+<li>先确认 Claude Code 版本不低于 v2.1.352；</li>
+<li>写好规则后启动交互会话，看是否出现无效设置提示，或运行 <code>claude doctor</code>，确认带括号的 <code>mcp__</code> 规则没有被跳过；</li>
+<li>用一次无害的调用验证规则确实生效，再把它当作边界。</li>
+</ol>
+<p>同一份文档还说明了规则的判定顺序：<strong>deny，然后 ask，然后 allow</strong>，先匹配到的决定结果，规则写得更具体也不会改变顺序。因此不能指望用一条更窄的 allow 规则，从 deny 里「挖」出一个例外。</p>
+<p><img src="/images/mcp-param-level-guardrail.jpg" alt="工具级一刀切 vs 参数级 deny &#x2F; ask 收口"></p>
+<p><em>概念配图：左侧是工具级的两种选择，全部放行会连生产分支一起放行，整个禁用则连正常建 PR 也做不了；右侧按参数区分，功能分支按原有规则处理，敏感目标用 ask 询问，生产分支或正式环境用 deny 拒绝。底部注明参数级规则只支持 deny 与 ask，不支持 allow。</em></p>
+<h3 id="结合多仓混合客户端：同一个工具，不同参数风险不同"><a href="#结合多仓混合客户端：同一个工具，不同参数风险不同" class="headerlink" title="结合多仓混合客户端：同一个工具，不同参数风险不同"></a>结合多仓混合客户端：同一个工具，不同参数风险不同</h3><p>以 GitHub MCP Server 的 <code>create_pull_request</code> 为例。Agent 给酒店详情的 H5 仓库、Flutter 仓库或 Native 仓库开一个指向开发分支的 PR，是日常操作；但同一个工具如果把目标分支指向 <code>main</code>、发布分支，或者目标仓库换成了另一个项目，风险就不一样了。工具级规则只能整体放开或整体禁掉，参数级规则可以只卡住高风险的那部分参数。</p>
+<p>下面是<strong>示意配置</strong>。GitHub MCP Server README 列出的 <code>create_pull_request</code> 顶层参数包括 <code>base</code>（要合并进的分支）、<code>head</code>、<code>owner</code>、<code>repo</code> 等，示例据此使用 <code>base</code> 和 <code>repo</code>；其他工具的参数名以各自实际的输入字段为准。写之前建议按官方文档的方法，用 <code>claude -p</code> 配合 <code>--output-format stream-json</code> 看一眼模型实际发出的参数名和值：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;permissions&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;deny&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">      <span class="string">&quot;mcp__github__create_pull_request(base:main)&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="string">&quot;mcp__github__create_pull_request(base:release/*)&quot;</span></span><br><span class="line">    <span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;ask&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">      <span class="string">&quot;mcp__github__create_pull_request(repo:*)&quot;</span></span><br><span class="line">    <span class="punctuation">]</span></span><br><span class="line">  <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<p>这个示意想表达的分级思路是：</p>
+<table>
+<thead>
+<tr>
+<th align="left">参数特征</th>
+<th align="left">建议处理</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">只读工具，如列出质量发现、读取文件</td>
+<td align="left">按原有规则处理</td>
+<td align="left">只读操作风险低，不必为它增加询问</td>
+</tr>
+<tr>
+<td align="left">写操作指向开发分支、功能分支</td>
+<td align="left">按原有规则处理</td>
+<td align="left">出错可以撤回，仍受分支保护和 CI 约束</td>
+</tr>
+<tr>
+<td align="left">写操作的目标仓库、目标分支需要人确认</td>
+<td align="left">ask</td>
+<td align="left">调用时先询问，由人判断是否符合当前任务</td>
+</tr>
+<tr>
+<td align="left">目标是 <code>main</code>、发布分支、正式环境相关目标</td>
+<td align="left">deny</td>
+<td align="left">直接拒绝，改由有权限的人在 PR 流程里完成</td>
+</tr>
+</tbody></table>
+<p>有几点边界要记住：</p>
+<ul>
+<li><strong>参数级 deny 不是唯一防线。</strong> 由于省略的参数不会被匹配，比较的又是原始输入，单靠参数规则可能漏掉换一种写法的调用。真正兜底的仍然是 GitHub 侧的分支保护、ruleset、CODEOWNERS，以及 MCP Server 自身的权限范围和只读模式（GitHub MCP Server 支持 <code>--read-only</code>，且只读模式优先于显式启用的工具）。</li>
+<li><strong>签名、证书、发版相关的操作多数不经过 MCP。</strong> 它们往往是本地脚本或 CI 任务，要靠 Bash 规则、沙箱和 CI 权限来管，不要以为写了几条 MCP 参数规则就全覆盖了。</li>
+<li><strong>规则本身也要受保护。</strong> 能改设置文件的 Agent，等于能改边界。项目级设置的修改应当进入代码评审。</li>
+</ul>
+<h2 id="多仓-diff-与堆叠-PR-审查"><a href="#多仓-diff-与堆叠-PR-审查" class="headerlink" title="多仓 /diff 与堆叠 PR 审查"></a>多仓 <code>/diff</code> 与堆叠 PR 审查</h2><p>出行客户端的一个需求经常跨仓：酒店详情页的「房型价格」展示，可能同时改 H5、Flutter 页面和 Native 容器的桥接参数；景区详情的门票套餐、行程编辑的跨端跳转也类似。多仓并行时，人工把关最费力的往往不是读某一处 diff，而是在几个仓库之间来回切换，确认每处改动是否对得上。</p>
+<p>v2.1.352 给 <code>/diff</code> 加上了按会话涉及仓库切换的标签页，例如通过 <code>/add-dir</code> 加入的仓库，也支持在包含多个仓库的文件夹里启动的会话。这让审查者可以在同一个会话里按仓库逐个看改动，减少切换成本。release note 没有描述标签页的具体交互，本文不展开。</p>
+<p>如果改动被拆成堆叠 PR，比如先改 Flutter 公共组件，再在其上改酒店详情页，<code>/code-review --stack</code> 可以一次审查一个分支和它所堆叠的分支，并按分支分组给出结果；配合 <code>--comment</code> 时，每条发现写到对应分支自己的 PR 上。需要注意，<code>/code-review</code> 给出的是 AI 审查意见，它能帮助发现问题，但不能替代合并前的人工判断。</p>
+<p>我的建议是：跨仓需求在 PR 描述里写清涉及哪些仓库、彼此的依赖顺序；审查时按仓库逐个看 <code>/diff</code>，再回头核对跨仓接口是否一致，比如桥接参数名、字段类型和默认值。</p>
+<h2 id="用-list-code-quality-findings-做只读巡检闭环"><a href="#用-list-code-quality-findings-做只读巡检闭环" class="headerlink" title="用 list_code_quality_findings 做只读巡检闭环"></a>用 <code>list_code_quality_findings</code> 做只读巡检闭环</h2><h3 id="工具能做什么"><a href="#工具能做什么" class="headerlink" title="工具能做什么"></a>工具能做什么</h3><p>根据 changelog 和 <a target="_blank" rel="noopener" href="https://github.com/github/github-mcp-server#tools">GitHub MCP Server README</a>，<code>list_code_quality_findings</code> 属于 <code>code_quality</code> 工具集，支持的参数是：</p>
+<ul>
+<li><code>owner</code>、<code>repo</code>：必填；</li>
+<li><code>state</code>：按状态过滤，默认 open；changelog 提到可以列出 open 或 dismissed 的发现；</li>
+<li><code>direction</code>：按创建时间排序，<code>desc</code>（默认，最新在前）或 <code>asc</code>；</li>
+<li><code>perPage</code>：每页数量，最少 1，最多 100；</li>
+<li><code>after</code>：分页游标。</li>
+</ul>
+<p>OAuth 范围为 <code>repo</code>。拿到列表后，可以把某条发现交给已有的 <code>get_code_quality_finding</code> 查看详情，再着手修复。changelog 给的示例提问是「What open code quality findings are there in this repository?」和「Show me the 10 most recent code quality findings and fix the first one.」</p>
+<p>注意：<strong>工具参数里没有按严重程度或文件路径过滤的选项。</strong> 如果需要按严重程度或改动范围筛选，只能由 Agent 在拿到返回结果后自行判断，具体返回哪些字段以实际调用结果为准。</p>
+<h3 id="语言覆盖要先确认"><a href="#语言覆盖要先确认" class="headerlink" title="语言覆盖要先确认"></a>语言覆盖要先确认</h3><p>GitHub 文档写明，Code Quality 基于 CodeQL 规则的分析支持 C#、Go、Java、JavaScript、Python、Ruby、TypeScript；另外会对仓库最近改动的代码做 AI 分析，覆盖规则分析之外的语言。对混合客户端来说，H5 的 JavaScript &#x2F; TypeScript 在规则分析范围内，而 Flutter 的 Dart、iOS 的 Swift &#x2F; Objective-C、Android 的 Kotlin 不在上面的规则分析语言列表里，更多依赖 AI 分析。接入前建议先在各仓库实际看一下能拉到哪些发现，再决定巡检重点放在哪里。</p>
+<p><img src="/images/multi-repo-quality-loop.jpg" alt="多仓质量巡检闭环"></p>
+<p><em>概念配图：只读拉取代码质量发现，按状态与范围筛选，独立分支修复并跑测试，用多仓 <code>/diff</code> 按仓库审查，最后由 CI 与人工决定合并；H5、Flutter、Native 仓库分别走这条闭环，巡检修复不混入业务需求 PR。</em></p>
+<h3 id="建议的闭环"><a href="#建议的闭环" class="headerlink" title="建议的闭环"></a>建议的闭环</h3><ol>
+<li><strong>只读拉取</strong>：给巡检任务启用 <code>code_quality</code> 工具集，并尽量让 GitHub MCP Server 处于只读模式，只拉取 open 状态的发现。</li>
+<li><strong>筛选与排序</strong>：按返回结果里的信息，挑出与酒店详情、景区详情、行程编辑等近期改动相关、影响面清楚的发现；一次只处理少量、边界清楚的问题。</li>
+<li><strong>独立分支修复</strong>：每个仓库单独开分支修复，不和业务需求改动混在同一个 PR 里；修复后在本地跑 lint、单元测试和相关页面的构建。</li>
+<li><strong>附上证据</strong>：PR 描述里写清修复了哪几条发现、改了哪些文件、跑了哪些检查，必要时附上页面截图。</li>
+<li><strong>按仓库审查</strong>：用多仓 <code>/diff</code> 或 PR 页面逐个仓库看 diff，确认修复没有顺手改动无关逻辑。</li>
+<li><strong>CI 与人工合并</strong>：照常走 CI 和分支保护，由人决定是否合并。巡检修复不因为「只是清理质量问题」就降低合并门槛。</li>
+</ol>
+<p>巡检本身是只读的，风险主要出在修复阶段：Agent 可能为了消除一条发现而改动行为。所以闭环的终点仍然是人看 diff 和证据，而不是 Agent 报告「已修复」。</p>
+<h2 id="多仓混合客户端-MCP-治理与质量巡检清单"><a href="#多仓混合客户端-MCP-治理与质量巡检清单" class="headerlink" title="多仓混合客户端 MCP 治理与质量巡检清单"></a>多仓混合客户端 MCP 治理与质量巡检清单</h2><p>以下是建议清单，按项目实际工具和版本调整：</p>
+<p><strong>版本与前提</strong></p>
+<ul>
+<li><input disabled="" type="checkbox"> Claude Code 升级到 v2.1.352 及以上，再用参数级 MCP 规则；写好后检查规则没有被当作无效设置跳过。</li>
+<li><input disabled="" type="checkbox"> 本地 GitHub MCP Server 升级到包含 <code>list_code_quality_findings</code> 的版本（v2.4.1 起）；远程 Server 确认已启用 <code>code_quality</code> 工具集。</li>
+<li><input disabled="" type="checkbox"> 确认各仓库已开启 GitHub Code Quality，调用账号有查看发现的权限，组织计划满足 GitHub Team 或 GitHub Enterprise Cloud 的要求。</li>
+<li><input disabled="" type="checkbox"> 确认各仓库的主要语言能被 Code Quality 覆盖到什么程度。</li>
+</ul>
+<p><strong>参数级权限</strong></p>
+<ul>
+<li><input disabled="" type="checkbox"> 列出 Agent 会调用的 MCP 写工具，逐个确认它们的顶层参数名。</li>
+<li><input disabled="" type="checkbox"> 只读工具按原有规则处理；写操作按目标仓库、目标分支区分：开发分支照常，需要确认的用 ask，<code>main</code>、发布分支等目标用 deny。</li>
+<li><input disabled="" type="checkbox"> 参数级规则只用 deny 和 ask，不写参数级 allow；一条规则只写一个参数。</li>
+<li><input disabled="" type="checkbox"> 分支保护、ruleset、CODEOWNERS 和 MCP Server 只读模式作为兜底，不只依赖参数规则。</li>
+<li><input disabled="" type="checkbox"> 签名、证书、发版脚本等不经过 MCP 的高危操作，用 Bash 规则、沙箱和 CI 权限单独管住。</li>
+<li><input disabled="" type="checkbox"> 权限设置文件的修改进入代码评审。</li>
+</ul>
+<p><strong>多仓审查</strong></p>
+<ul>
+<li><input disabled="" type="checkbox"> 跨仓需求在 PR 描述里写清涉及的仓库和依赖顺序。</li>
+<li><input disabled="" type="checkbox"> 用多仓 <code>/diff</code> 标签页按仓库逐个看改动，再核对跨仓接口。</li>
+<li><input disabled="" type="checkbox"> 堆叠 PR 可用 <code>/code-review --stack</code> 辅助审查，结果仍由人判断。</li>
+</ul>
+<p><strong>质量巡检</strong></p>
+<ul>
+<li><input disabled="" type="checkbox"> 巡检任务只读拉取质量发现，尽量使用只读模式。</li>
+<li><input disabled="" type="checkbox"> 修复放在各仓库的独立分支，不混入业务需求 PR。</li>
+<li><input disabled="" type="checkbox"> 修复 PR 附上修复的发现、改动文件和检查结果。</li>
+<li><input disabled="" type="checkbox"> 合并前由人对照 diff 和证据，照常经过 CI 和分支保护。</li>
+</ul>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>Claude Code v2.1.352 把 MCP 权限规则的粒度从工具细化到了单个参数，同时让多仓改动和堆叠分支更容易按仓库、按分支看清；GitHub MCP Server 的 <code>list_code_quality_findings</code> 则让 Agent 能自己找出代码质量问题。对 H5、Flutter 与 Native 多仓并行的混合客户端来说，比较稳妥的用法是：<strong>高危写操作按参数收紧，只读巡检和独立分支上的局部修复交给 Agent，合并的决定留给人和 CI。</strong> 参数级规则能减少一刀切带来的麻烦，但它只是边界的一部分，文档与版本的差异、参数被省略或换写法的情况，都需要在落地时逐项验证。</p>
+<h2 id="参考来源"><a href="#参考来源" class="headerlink" title="参考来源"></a>参考来源</h2><ol>
+<li><a target="_blank" rel="noopener" href="https://github.com/anthropics/claude-code/releases/tag/v2.1.352">Claude Code v2.1.352 Release（发布时间 2026-12-17 18:35:15 UTC，北京时间 2026-12-18 02:35:15；MCP 工具单参数 deny&#x2F;ask 规则、<code>/diff</code> 多仓库标签页、<code>/code-review --stack</code>）</a></li>
+<li><a target="_blank" rel="noopener" href="https://code.claude.com/docs/en/permissions">Claude Code 文档：Configure permissions（参数匹配规则、参数级规则仅用于 deny&#x2F;ask、deny → ask → allow 判定顺序、设置文件跳过带括号 <code>mcp__</code> 规则的旧说明）</a></li>
+<li><a target="_blank" rel="noopener" href="https://blog.github.com/changelog/2026-12-17-list-github-code-quality-findings-with-the-github-mcp-server/">GitHub Changelog：List GitHub Code Quality findings with the GitHub MCP server（发布时间 2026-12-17 21:38:38 UTC，北京时间 2026-12-18 05:38:38）</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/github/github-mcp-server#tools">GitHub MCP Server README：code_quality 工具集、<code>list_code_quality_findings</code> 参数、默认工具集与只读模式</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/github/github-mcp-server/releases/tag/v2.4.1">GitHub MCP Server v2.4.1 Release（新增 <code>list_code_quality_findings</code>）</a></li>
+<li><a target="_blank" rel="noopener" href="https://docs.github.com/code-security/concepts/code-quality/code-quality">GitHub 文档：GitHub Code Quality（规则分析支持的语言与 AI 分析）</a></li>
+</ol>
+<hr>
+<p><strong>孙升隆（SSLoong）</strong>，devloong.com，技术负责人。本文依据截至 2026-12-18 的 Claude Code v2.1.352 发布说明、Claude Code 权限文档、GitHub changelog 与 GitHub MCP Server 文档整理。这是面向出行客户端大前端的「多仓混合客户端 MCP 治理与质量巡检」建议方案，<strong>不是海星出游已完成的团队实测</strong>，文中规则示例与清单均为示意。如原文与本文有出入，以原文为准。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/%E7%BC%96%E7%A0%81-Agent/" rel="tag"># 编码 Agent</a>
+              <a href="/tags/%E6%B7%B7%E5%90%88%E5%AE%A2%E6%88%B7%E7%AB%AF/" rel="tag"># 混合客户端</a>
+              <a href="/tags/%E5%A4%A7%E5%89%8D%E7%AB%AF/" rel="tag"># 大前端</a>
+              <a href="/tags/Claude-Code/" rel="tag"># Claude Code</a>
+              <a href="/tags/MCP/" rel="tag"># MCP</a>
+              <a href="/tags/%E5%8F%82%E6%95%B0%E7%BA%A7%E6%9D%83%E9%99%90/" rel="tag"># 参数级权限</a>
+              <a href="/tags/GitHub-MCP-Server/" rel="tag"># GitHub MCP Server</a>
+              <a href="/tags/%E4%BB%A3%E7%A0%81%E8%B4%A8%E9%87%8F/" rel="tag"># 代码质量</a>
+              <a href="/tags/%E5%A4%9A%E4%BB%93/" rel="tag"># 多仓</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/17/Agent%20%E6%9B%BF%E4%BD%A0%E7%82%B9%E4%BA%86%E3%80%8C%E6%89%B9%E5%87%86%E3%80%8D%E4%B9%8B%E5%90%8E%EF%BC%9A%E7%BB%99%E7%BC%96%E7%A0%81%20Agent%20%E5%88%92%E6%B8%85%E8%87%AA%E5%8A%A8%E6%94%BE%E8%A1%8C%E4%B8%8E%E4%BA%BA%E5%B7%A5%E7%A1%AE%E8%AE%A4%E7%9A%84%E8%BE%B9%E7%95%8C/" rel="prev" title="Agent 替你点了「批准」之后：给编码 Agent 划清自动放行与人工确认的边界">
+                  <i class="fa fa-angle-left"></i> Agent 替你点了「批准」之后：给编码 Agent 划清自动放行与人工确认的边界
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/18/Next.js%2017%20%E5%B0%86%E7%A7%BB%E9%99%A4%20webpack%EF%BC%9ATurbopack%20%E8%BF%81%E7%A7%BB%E7%9A%84%E7%9C%9F%E6%AD%A3%E5%8D%A1%E7%82%B9%E4%B8%8D%E6%98%AF%20Loader%EF%BC%8C%E8%80%8C%E6%98%AF%E8%87%AA%E5%AE%9A%E4%B9%89%E6%8F%92%E4%BB%B6%E4%B8%8E%E6%9E%84%E5%BB%BA%E9%93%BE%E8%B7%AF/" rel="next" title="Next.js 17 将移除 webpack：Turbopack 迁移的真正卡点不是 Loader，而是自定义插件与构建链路">
+                  Next.js 17 将移除 webpack：Turbopack 迁移的真正卡点不是 Loader，而是自定义插件与构建链路 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments gitalk-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">八块腹肌的孙先生</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/pisces/" rel="noopener" target="_blank">NexT.Pisces</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+  <a role="button" class="book-mark-link book-mark-link-fixed"></a>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.css" integrity="sha256-AJnUHL7dBv6PGaeyPQJcgQPDjt/Hn/PvYZde1iqfp8U=" crossorigin="anonymous">
+
+<script class="next-config" data-name="gitalk" type="application/json">{"enable":true,"github_id":"SSLoong","repo":"blog-comments","client_id":"Ov23liv7PxlsFOW0hJb5","client_secret":"a01e6c6817e6a0c9b0025a23dff6b69f940e1d29","admin_user":"SSLoong","distraction_free_mode":true,"proxy":"https://cors-anywhere.azm.workers.dev/https://github.com/login/oauth/access_token","language":"zh-CN","body":null,"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.min.js","integrity":"sha256-MVK9MGD/XJaGyIghSVrONSnoXoGh3IFxLw0zfvzpxR4="},"path_md5":"d277c62e214477c48e603d654bdf6695"}</script>
+<script src="/js/third-party/comments/gitalk.js" defer></script>
+
+<script src="/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05"></script><script>L2Dwidget.init({"pluginRootPath":"live2dw/","pluginJsPath":"lib/","pluginModelPath":"assets/","tagMode":false,"model":{"jsonPath":"/live2dw/assets/wanko.model.json"},"display":{"position":"right","width":150,"height":300},"mobile":{"show":false},"log":false});</script></body>
+</html>

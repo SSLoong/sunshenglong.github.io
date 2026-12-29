@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png">
+  <link rel="mask-icon" href="/images/logo-mine.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"devloong.com","root":"/","images":"/images","scheme":"Pisces","darkmode":"auto","version":"8.29.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":"always","style":"mac","show_result":true},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":true,"color":"#fc6423","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"gitalk","storage":true,"lazyload":false,"nav":null,"activeClass":"gitalk"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="2026 年 12 月 17 日 TypeScript 7.1 正式版发布，补齐了 7.0 缺失的模块化编程 API 与一等公民 Content Mappers，并在 7.0 基础上再降 16.9%–54.2% 检查耗时与 26.6%–49.2% 内存。本文从大前端工程与 AI Coding Agent 验收闭环视角，拆解真正卡住升级的生态适配窗口与 --runExternalCode 权限边界，">
+<meta property="og:type" content="article">
+<meta property="og:title" content="TypeScript 7.1 补齐编程 API 与 Content Mappers：卡住大前端升级的已不是速度，而是工具链适配与权限边界">
+<meta property="og:url" content="https://devloong.com/2026/12/25/TypeScript%207.1%20%E8%A1%A5%E9%BD%90%E7%BC%96%E7%A8%8B%20API%20%E4%B8%8E%20Content%20Mappers%EF%BC%9A%E5%8D%A1%E4%BD%8F%E5%A4%A7%E5%89%8D%E7%AB%AF%E5%8D%87%E7%BA%A7%E7%9A%84%E5%B7%B2%E4%B8%8D%E6%98%AF%E9%80%9F%E5%BA%A6%EF%BC%8C%E8%80%8C%E6%98%AF%E5%B7%A5%E5%85%B7%E9%93%BE%E9%80%82%E9%85%8D%E4%B8%8E%E6%9D%83%E9%99%90%E8%BE%B9%E7%95%8C/index.html">
+<meta property="og:site_name" content="Loong&#39;s Blog">
+<meta property="og:description" content="2026 年 12 月 17 日 TypeScript 7.1 正式版发布，补齐了 7.0 缺失的模块化编程 API 与一等公民 Content Mappers，并在 7.0 基础上再降 16.9%–54.2% 检查耗时与 26.6%–49.2% 内存。本文从大前端工程与 AI Coding Agent 验收闭环视角，拆解真正卡住升级的生态适配窗口与 --runExternalCode 权限边界，">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://devloong.com/images/ts71-api-content-mappers-hero.jpg">
+<meta property="og:image" content="https://devloong.com/images/ts71-toolchain-and-mappers.jpg">
+<meta property="og:image" content="https://devloong.com/images/ts71-benchmarks-upgrade-paths.jpg">
+<meta property="article:published_time" content="2026-12-25T02:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-29T10:16:58.392Z">
+<meta property="article:author" content="八块腹肌的孙先生">
+<meta property="article:tag" content="AI Coding">
+<meta property="article:tag" content="Content Mappers">
+<meta property="article:tag" content="TypeScript">
+<meta property="article:tag" content="前端工程化">
+<meta property="article:tag" content="大前端">
+<meta property="article:tag" content="工具链">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://devloong.com/images/ts71-api-content-mappers-hero.jpg">
+
+
+<link rel="canonical" href="https://devloong.com/2026/12/25/TypeScript%207.1%20%E8%A1%A5%E9%BD%90%E7%BC%96%E7%A8%8B%20API%20%E4%B8%8E%20Content%20Mappers%EF%BC%9A%E5%8D%A1%E4%BD%8F%E5%A4%A7%E5%89%8D%E7%AB%AF%E5%8D%87%E7%BA%A7%E7%9A%84%E5%B7%B2%E4%B8%8D%E6%98%AF%E9%80%9F%E5%BA%A6%EF%BC%8C%E8%80%8C%E6%98%AF%E5%B7%A5%E5%85%B7%E9%93%BE%E9%80%82%E9%85%8D%E4%B8%8E%E6%9D%83%E9%99%90%E8%BE%B9%E7%95%8C/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://devloong.com/2026/12/25/TypeScript%207.1%20%E8%A1%A5%E9%BD%90%E7%BC%96%E7%A8%8B%20API%20%E4%B8%8E%20Content%20Mappers%EF%BC%9A%E5%8D%A1%E4%BD%8F%E5%A4%A7%E5%89%8D%E7%AB%AF%E5%8D%87%E7%BA%A7%E7%9A%84%E5%B7%B2%E4%B8%8D%E6%98%AF%E9%80%9F%E5%BA%A6%EF%BC%8C%E8%80%8C%E6%98%AF%E5%B7%A5%E5%85%B7%E9%93%BE%E9%80%82%E9%85%8D%E4%B8%8E%E6%9D%83%E9%99%90%E8%BE%B9%E7%95%8C/","path":"2026/12/25/TypeScript 7.1 补齐编程 API 与 Content Mappers：卡住大前端升级的已不是速度，而是工具链适配与权限边界/","title":"TypeScript 7.1 补齐编程 API 与 Content Mappers：卡住大前端升级的已不是速度，而是工具链适配与权限边界"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>TypeScript 7.1 补齐编程 API 与 Content Mappers：卡住大前端升级的已不是速度，而是工具链适配与权限边界 | Loong's Blog</title>
+  
+
+
+
+
+
+
+
+
+  
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/bookmark.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Loong's Blog</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E5%85%88%E7%9C%8B%E6%B8%85-7-1-%E5%88%B0%E5%BA%95%E8%A1%A5%E4%BA%86%E4%BB%80%E4%B9%88%EF%BC%9A%E4%B8%8D%E6%98%AF%E6%97%A7-API-%E5%9B%9E%E5%BD%92%EF%BC%8C%E8%80%8C%E6%98%AF%E6%A8%A1%E5%9D%97%E5%8C%96%E9%87%8D%E5%86%99"><span class="nav-number">1.</span> <span class="nav-text">一、先看清 7.1 到底补了什么：不是旧 API 回归，而是模块化重写</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81Content-Mappers-%E7%9A%84%E7%9C%9F%E6%AD%A3%E6%84%8F%E4%B9%89%EF%BC%9A%E7%BB%9F%E4%B8%80-IDE-%E4%B8%8E-CLI%EF%BC%8C%E4%BD%86%E4%B9%9F%E5%BC%95%E5%85%A5%E4%BA%86%E6%96%B0%E7%9A%84%E5%AE%89%E5%85%A8%E9%97%B8%E9%97%A8"><span class="nav-number">2.</span> <span class="nav-text">二、Content Mappers 的真正意义：统一 IDE 与 CLI，但也引入了新的安全闸门</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E5%AE%98%E6%96%B9%E5%AE%9E%E6%B5%8B%E6%94%B6%E7%9B%8A%E6%9C%89%E5%A4%9A%E5%A4%A7%EF%BC%9F%E5%9C%A8-7-0-%E4%B9%8B%E4%B8%8A%E8%BF%98%E8%83%BD%E5%86%8D%E7%A0%8D%E4%B8%80%E6%88%AA"><span class="nav-number">3.</span> <span class="nav-text">三、官方实测收益有多大？在 7.0 之上还能再砍一截</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E5%8D%87%E7%BA%A7%E5%89%8D%E5%88%AB%E6%BC%8F%E6%8E%89%E7%9A%84-4-%E4%B8%AA%E8%AF%AD%E8%A8%80%E4%B8%8E%E7%A0%B4%E5%9D%8F%E6%80%A7%E5%8F%98%E6%9B%B4%E7%BB%86%E8%8A%82"><span class="nav-number">4.</span> <span class="nav-text">四、升级前别漏掉的 4 个语言与破坏性变更细节</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E4%B8%89%E7%B1%BB%E5%89%8D%E7%AB%AF%E4%BB%93%E5%BA%93%E7%9A%84%E5%AE%9E%E6%93%8D%E5%8D%87%E7%BA%A7%E5%88%86%E6%B5%81"><span class="nav-number">5.</span> <span class="nav-text">五、三类前端仓库的实操升级分流</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E7%BA%AF-React-Node-TypeScript-%E4%B8%9A%E5%8A%A1%E4%BB%93-%E2%86%92-%E5%8F%AF%E7%9B%B4%E6%8E%A5%E8%AF%95%E7%82%B9%E5%8D%87%E7%BA%A7-7-1"><span class="nav-number">5.1.</span> <span class="nav-text">1. 纯 React &#x2F; Node &#x2F; TypeScript 业务仓 → 可直接试点升级 7.1</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E9%87%8D%E5%BA%A6-typescript-eslint-%E7%B1%BB%E5%9E%8B%E6%84%9F%E7%9F%A5%E8%A7%84%E5%88%99%E6%88%96%E8%87%AA%E7%A0%94-AST-%E5%B7%A5%E5%85%B7%E4%BB%93-%E2%86%92-%E5%88%86%E6%B5%81%E8%BF%87%E6%B8%A1%EF%BC%8C%E7%AD%89%E6%8F%92%E4%BB%B6%E9%80%82%E9%85%8D"><span class="nav-number">5.2.</span> <span class="nav-text">2. 重度 typescript-eslint 类型感知规则或自研 AST 工具仓 → 分流过渡，等插件适配</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-Vue-Svelte-Astro-CSS-Modules-%E6%B7%B7%E5%90%88%E4%BB%93-%E2%86%92-%E5%85%88%E5%81%9A-PoC%EF%BC%8C%E5%85%88%E5%AE%9A%E6%9D%83%E9%99%90%E5%9F%BA%E7%BA%BF"><span class="nav-number">5.3.</span> <span class="nav-text">3. Vue &#x2F; Svelte &#x2F; Astro &#x2F; CSS Modules 混合仓 → 先做 PoC，先定权限基线</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E6%9D%A5%E6%BA%90"><span class="nav-number">6.</span> <span class="nav-text">参考来源</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="八块腹肌的孙先生"
+      src="/images/icon.jpeg">
+  <p class="site-author-name" itemprop="name">八块腹肌的孙先生</p>
+  <div class="site-description" itemprop="description">永远相信，美好的事情即将发生</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">45</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">8</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">157</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/SSLoong" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;SSLoong" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://weibo.com/u/5043118685" title="Weibo → https:&#x2F;&#x2F;weibo.com&#x2F;u&#x2F;5043118685" rel="noopener me" target="_blank"><i class="fab fa-weibo fa-fw"></i>Weibo</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://devloong.com/2026/12/25/TypeScript%207.1%20%E8%A1%A5%E9%BD%90%E7%BC%96%E7%A8%8B%20API%20%E4%B8%8E%20Content%20Mappers%EF%BC%9A%E5%8D%A1%E4%BD%8F%E5%A4%A7%E5%89%8D%E7%AB%AF%E5%8D%87%E7%BA%A7%E7%9A%84%E5%B7%B2%E4%B8%8D%E6%98%AF%E9%80%9F%E5%BA%A6%EF%BC%8C%E8%80%8C%E6%98%AF%E5%B7%A5%E5%85%B7%E9%93%BE%E9%80%82%E9%85%8D%E4%B8%8E%E6%9D%83%E9%99%90%E8%BE%B9%E7%95%8C/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/icon.jpeg">
+      <meta itemprop="name" content="八块腹肌的孙先生">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Loong's Blog">
+      <meta itemprop="description" content="永远相信，美好的事情即将发生">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="TypeScript 7.1 补齐编程 API 与 Content Mappers：卡住大前端升级的已不是速度，而是工具链适配与权限边界 | Loong's Blog">
+      <meta itemprop="description" content="2026 年 12 月 17 日 TypeScript 7.1 正式版发布，补齐了 7.0 缺失的模块化编程 API 与一等公民 Content Mappers，并在 7.0 基础上再降 16.9%–54.2% 检查耗时与 26.6%–49.2% 内存。本文从大前端工程与 AI Coding Agent 验收闭环视角，拆解真正卡住升级的生态适配窗口与 --runExternalCode 权限边界，给出三类仓库的实操分流路径。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          TypeScript 7.1 补齐编程 API 与 Content Mappers：卡住大前端升级的已不是速度，而是工具链适配与权限边界
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-25 10:00:00" itemprop="dateCreated datePublished" datetime="2026-12-25T10:00:00+08:00">2026-12-25</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-29 18:16:58" itemprop="dateModified" datetime="2026-12-29T18:16:58+08:00">2026-12-29</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E5%A4%A7%E5%89%8D%E7%AB%AF/" itemprop="url" rel="index"><span itemprop="name">大前端</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+            <div class="post-description">2026 年 12 月 17 日 TypeScript 7.1 正式版发布，补齐了 7.0 缺失的模块化编程 API 与一等公民 Content Mappers，并在 7.0 基础上再降 16.9%–54.2% 检查耗时与 26.6%–49.2% 内存。本文从大前端工程与 AI Coding Agent 验收闭环视角，拆解真正卡住升级的生态适配窗口与 --runExternalCode 权限边界，给出三类仓库的实操分流路径。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p><img src="/images/ts71-api-content-mappers-hero.jpg" alt="TypeScript 7.1 模块化编程 API、Content Mappers 与 --runExternalCode 权限闸门"></p>
+<p>2026 年 12 月 17 日，Microsoft 正式发布 <strong>TypeScript 7.1</strong> 稳定版（截至 12 月 23 日，<code>npm install -D typescript</code> 默认已安装 <code>7.1.2</code>）。</p>
+<p>如果说今年早些时候用 Go 重写的 TypeScript 7.0 证明了「原生编译器确实能把类型检查提速一个量级（官方口径相对 TS 6 往往接近 10 倍）」，那么很多大前端项目当时按兵不动的原因也同样明确：<strong>7.0 只交付了更快的 <code>tsc</code>，没有交付编程 API</strong>。结果就是——编译器跑得飞快，但依赖编译器语义分析的 <code>typescript-eslint</code> 类型感知规则、内部自定义 AST 脚本，以及 <code>.vue</code> &#x2F; <code>.svelte</code> &#x2F; <code>.astro</code> 的命令行类型检查全被挡在门外，团队要么留在 TS 6，要么被迫维护割裂的双版本工具链。</p>
+<p>TypeScript 7.1 终于把这两块最关键的拼图补上了：<strong>全新的模块化编程 API</strong>，以及把 Volar 核心思路升格为一等公民的 <strong>Content Mappers（内容映射器）</strong>。但把官方公告和生态现状完整核对一遍后，我的判断很直接：</p>
+<blockquote>
+<p><strong>TypeScript 7.1 已经消除了「架构上能不能用」的障碍，但它不是「全仓一键 <code>npm i -D typescript</code> 就能收工」的版本。当下真正卡住大前端升级的已不是编译速度，而是三件更工程化的事：下游 Lint&#x2F;插件基于新 API 的适配窗口、<code>--runExternalCode</code> 带来的外部代码执行权限边界，以及更严格的分布式条件类型与 <code>lib.d.ts</code> 变更。</strong></p>
+</blockquote>
+<span id="more"></span>
+
+<hr>
+<h2 id="一、先看清-7-1-到底补了什么：不是旧-API-回归，而是模块化重写"><a href="#一、先看清-7-1-到底补了什么：不是旧-API-回归，而是模块化重写" class="headerlink" title="一、先看清 7.1 到底补了什么：不是旧 API 回归，而是模块化重写"></a>一、先看清 7.1 到底补了什么：不是旧 API 回归，而是模块化重写</h2><p><img src="/images/ts71-toolchain-and-mappers.jpg" alt="TypeScript 7.0 与 7.1 工具链架构与权限边界对比"></p>
+<p>很多人看到「7.1 补齐了编程 API」，第一反应是以为旧的 <code>import ts from &quot;typescript&quot;</code> 又能原封不动跑起来了。事实并非如此。TypeScript 7.1 彻底放弃了过去的单体 API，而是拆分成了 <strong>7 个职责清晰的入口</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>入口路径</th>
+<th>职责与定位</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>typescript/sync</code></td>
+<td>同步编译器客户端，支持编译选项解析、type-checker 与 <code>Program</code> API</td>
+</tr>
+<tr>
+<td><code>typescript/async</code></td>
+<td>基于 <code>Promise</code> 的异步等价客户端</td>
+</tr>
+<tr>
+<td><code>typescript/fs</code></td>
+<td>请求作用域（request-scoped）的全量与分层文件系统抽象</td>
+</tr>
+<tr>
+<td><code>typescript/ast</code></td>
+<td>AST 节点类型与枚举（如 <code>SyntaxKind</code>、<code>ScriptTarget</code>）</td>
+</tr>
+<tr>
+<td><code>typescript/ast/is</code></td>
+<td>AST 节点类型守卫</td>
+</tr>
+<tr>
+<td><code>typescript/ast/factory</code></td>
+<td><code>create*</code> 与不可变 <code>update*</code> 工厂函数</td>
+</tr>
+<tr>
+<td><code>typescript/wasm</code></td>
+<td>实验性 WebAssembly（<code>wasip1</code>）入口，配合 <code>@typescript/typescript-wasip1-wasm</code> 使用</td>
+</tr>
+</tbody></table>
+<p>写过自定义代码扫描、Codemod 或内部静态分析脚本的同学，升级 7.1 API 时有两个必须提前知道的工程细节：</p>
+<ol>
+<li><strong>必须显式释放 Go 侧资源，不能依赖 JS 垃圾回收</strong>：在 7.1 中，<code>API</code> 与 <code>Program</code> 实例都是 <code>Disposable</code> 对象。因为底层需要在 Go 与 JavaScript 运行时之间维持句柄与内存账本，如果放任不管等着 JS GC 回收，会直接在 Go 侧造成内存泄漏。官方明确要求要么使用 <code>using</code> 声明在作用域结束时自动释放，要么手动调用 <code>api.close()</code> &#x2F; <code>program.dispose()</code> &#x2F; <code>api[Symbol.dispose]()</code>，且 <code>Program</code> 释放后不可再次使用：</li>
+</ol>
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; <span class="variable constant_">API</span>, formatDiagnosticsWithColorAndContext, <span class="keyword">type</span> <span class="title class_">Diagnostic</span> &#125; <span class="keyword">from</span> <span class="string">&quot;typescript/sync&quot;</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">using</span> api = <span class="keyword">new</span> <span class="title function_">API</span>();</span><br><span class="line"><span class="keyword">const</span> parsed = api.<span class="title function_">parseCommandLine</span>(process.<span class="property">argv</span>.<span class="title function_">slice</span>(<span class="number">2</span>));</span><br><span class="line"><span class="keyword">using</span> program = api.<span class="title function_">createProgram</span>(parsed.<span class="property">fileNames</span>, parsed.<span class="property">options</span>);</span><br><span class="line"></span><br><span class="line"><span class="keyword">const</span> <span class="attr">diagnostics</span>: <span class="title class_">Diagnostic</span>[] = [</span><br><span class="line">  ...program.<span class="title function_">getGlobalDiagnostics</span>(),</span><br><span class="line">  ...program.<span class="title function_">getProgramDiagnostics</span>(),</span><br><span class="line">  ...program.<span class="title function_">getSyntacticDiagnostics</span>(),</span><br><span class="line">  ...program.<span class="title function_">getSemanticDiagnostics</span>(),</span><br><span class="line">];</span><br><span class="line"><span class="keyword">if</span> (diagnostics.<span class="property">length</span> &gt; <span class="number">0</span>) &#123;</span><br><span class="line">  <span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="title function_">formatDiagnosticsWithColorAndContext</span>(diagnostics, api));</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ol start="2">
+<li><strong>API 已经稳定发布，但生态适配仍需要时间窗口</strong>：Microsoft 在 7.1 公告里也坦诚说明，更详尽的 API 文档目前仍在评审中（under review）。这意味着依赖旧单体 API 的下游重量级工具（例如 <code>typescript-eslint</code> 的类型感知规则，以及各类自研构建&#x2F;校验插件）不可能在 7.1 发布当天全部完成迁移。<strong>技术决策上必须把「编译器已提供 API」和「你的 ESLint 插件已支持新 API」拆成两件事来核对。</strong></li>
+</ol>
+<p>此外，7.1 还提供了面向增量变更的 <strong>Snapshots</strong> 模型（不必在文件微调后重建整个编译世界），以及实验性的 <strong>WebAssembly（<code>wasip1</code>）包</strong> <code>@typescript/typescript-wasip1-wasm</code>（内含 <code>lib/tsc.wasm</code>，可在浏览器、VS Code Web 以及 <code>wasmtime</code> &#x2F; <code>wasmer</code> &#x2F; <code>wazero</code> 等 WASI 运行时里运行），这对在线 Playground、低代码 IDE 和浏览器端实时类型校验会是长期利好。</p>
+<hr>
+<h2 id="二、Content-Mappers-的真正意义：统一-IDE-与-CLI，但也引入了新的安全闸门"><a href="#二、Content-Mappers-的真正意义：统一-IDE-与-CLI，但也引入了新的安全闸门" class="headerlink" title="二、Content Mappers 的真正意义：统一 IDE 与 CLI，但也引入了新的安全闸门"></a>二、Content Mappers 的真正意义：统一 IDE 与 CLI，但也引入了新的安全闸门</h2><p>在多框架并存的大前端仓库里，最让人头疼的一直是「非 <code>.ts</code> 文件的类型检查割裂」：<code>.vue</code>、<code>.svelte</code>、<code>.astro</code>、<code>.mdx</code> 和 CSS Modules 里都嵌着 JS&#x2F;TS 代码，过去编辑器里靠 Volar 接管或绕路实现补全和报错，到了命令行 CI 又得换一套独立 checker（各自对接不同的内部 API），经常出现「VS Code 里没报错、CI 挂了」或者反过来的情况。</p>
+<p>TypeScript 7.1 把 Volar 的核心抽象直接吸收成了编译器的一等插件点——<strong>Content Mappers</strong>。项目只要在 <code>tsconfig.json</code> 里注册映射器，就能把特定后缀的文件转换成带源码位置映射（spans）的虚拟 TS 表示，让编辑器和 <code>tsc</code> 命令行走同一套检查链路：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;compilerOptions&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="comment">// ...</span></span><br><span class="line">  <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;contentMappers&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">    <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;package&quot;</span><span class="punctuation">:</span> <span class="string">&quot;@vue/content-mapper&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;options&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;target&quot;</span><span class="punctuation">:</span> <span class="number">3.5</span></span><br><span class="line">      <span class="punctuation">&#125;</span></span><br><span class="line">    <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;package&quot;</span><span class="punctuation">:</span> <span class="string">&quot;css-modules-content-mapper&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;extensions&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">&quot;.module.css&quot;</span><span class="punctuation">]</span></span><br><span class="line">    <span class="punctuation">&#125;</span></span><br><span class="line">  <span class="punctuation">]</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<p>官方披露目前已有 Astro、CSS Modules、Ember、MDX、Svelte（npm 上已出现 <code>@sveltejs/ts-content-mapper</code>）、Vue 等框架与工具链的原型或实现，但同时也特别提醒：<strong>其中不少目前仍处于预发布版（pre-releases）阶段</strong>。</p>
+<p>更重要的是，很多文章只夸 Content Mappers 方便，却忽略了官方同步划下的一条<strong>安全红线</strong>：</p>
+<ul>
+<li><strong>Content Mapper 本质上是 TypeScript 调度的外部可执行代码</strong>；</li>
+<li>在命令行里，默认不会自动跑映射器，必须显式传入：<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">tsc --runExternalCode</span><br></pre></td></tr></table></figure></li>
+<li>在 VS Code 里，除了需要 <strong>Workspace Trust（工作区信任）</strong>，还需要明确授予 Content Mapper 运行权限；管理员或开发者也可以通过 <code>js/ts.contentMappers.enabled</code> 设置一键彻底禁用。</li>
+</ul>
+<p>这条权限边界放在 <strong>AI Coding Agent 工程闭环</strong> 里尤其值得警惕：</p>
+<ol>
+<li><strong>正向收益很大</strong>：过去编码 Agent 改完代码后在本地或沙箱里跑 <code>tsc --noEmit</code> 做自检，只能覆盖 <code>.ts</code> &#x2F; <code>.tsx</code>，很容易漏掉 <code>.vue</code> 模板绑定或 CSS Modules 类名拼错的问题。Content Mappers 成熟后，一条 <code>tsc</code> 命令就能把混合前端仓库的验收闭环补齐。</li>
+<li><strong>风险同样真实</strong>：如果你把 <code>tsc --runExternalCode --noEmit</code> 直接写进全局 Agent 验证模板，等于授权 Agent 在拉取任意 PR 或外部依赖后执行 <code>tsconfig.json</code> 里声明的第三方可执行代码。一旦某个仓库的映射器包版本没锁死，或者被恶意 PR 篡改了 <code>contentMappers</code> 配置，就会把「静态类型检查」变成「任意代码执行入口」。</li>
+</ol>
+<p>所以，<strong><code>--runExternalCode</code> 必须按仓授权、锁死版本、在隔离沙箱里开启，绝不能当作无害参数全局默认打开。</strong></p>
+<hr>
+<h2 id="三、官方实测收益有多大？在-7-0-之上还能再砍一截"><a href="#三、官方实测收益有多大？在-7-0-之上还能再砍一截" class="headerlink" title="三、官方实测收益有多大？在 7.0 之上还能再砍一截"></a>三、官方实测收益有多大？在 7.0 之上还能再砍一截</h2><p><img src="/images/ts71-benchmarks-upgrade-paths.jpg" alt="TypeScript 7.1 官方基准对比与三类仓库升级分流路径"></p>
+<p>如果只看纯性能，TypeScript 7.1 依然拿出了非常扎实的数据。以下是 Microsoft 官方在 2026 年 12 月 17 日公告中公布的基准测试（默认 4 个类型检查线程，<code>--noEmit</code> 模式，对比对象是已经是 Go 原生版的 TS 7.0）：</p>
+<table>
+<thead>
+<tr>
+<th>开源代码库</th>
+<th>耗时（TS 7.0 → 7.1）</th>
+<th>加速比 &#x2F; 耗时降幅</th>
+<th>内存（TS 7.0 → 7.1）</th>
+<th>内存降幅</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>mui-docs</code></td>
+<td>19.1s → 8.77s</td>
+<td><strong>2.2x（-54.2%）</strong></td>
+<td>7,043 → 3,580 MiB</td>
+<td><strong>-49.2%</strong></td>
+</tr>
+<tr>
+<td><code>sentry</code></td>
+<td>17.5s → 12.8s</td>
+<td><strong>1.4x（-26.6%）</strong></td>
+<td>6,459 → 4,668 MiB</td>
+<td><strong>-27.7%</strong></td>
+</tr>
+<tr>
+<td><code>t3code-server</code></td>
+<td>23.0s → 16.9s</td>
+<td><strong>1.4x（-26.5%）</strong></td>
+<td>6,716 → 4,768 MiB</td>
+<td><strong>-29.0%</strong></td>
+</tr>
+<tr>
+<td><code>vscode</code></td>
+<td>19.4s → 14.9s</td>
+<td><strong>1.3x（-23.0%）</strong></td>
+<td>8,401 → 6,162 MiB</td>
+<td><strong>-26.6%</strong></td>
+</tr>
+<tr>
+<td><code>bluesky</code></td>
+<td>3.97s → 3.30s</td>
+<td><strong>1.2x（-16.9%）</strong></td>
+<td>2,036 → 1,466 MiB</td>
+<td><strong>-28.0%</strong></td>
+</tr>
+</tbody></table>
+<p>这组数字对大前端工程有两个很直接的含金量：</p>
+<ul>
+<li><strong>内存降幅比耗时降幅更关键</strong>：在大型 Monorepo 的 CI Runner 和开发机上，<code>tsc</code> 经常不是慢死而是 OOM 死。<code>mui-docs</code> 内存直接砍掉近一半（-49.2%），<code>vscode</code> 从 8.4 GiB 降到 6.16 GiB（-26.6%），意味着 CI 容器规格不用动就能腾出明显余量，同时跑多会话并行开发或 AI Coding Agent 验收时不容易互相抢内存。</li>
+<li><strong>高频 <code>tsc --noEmit</code> 闭环直接省时间</strong>：在编码 Agent 每次改完几个文件就跑一次全量类型检查的工作流里，单次检查从 19 秒压到 8–15 秒，累积下来的等待成本下降非常直观。</li>
+</ul>
+<hr>
+<h2 id="四、升级前别漏掉的-4-个语言与破坏性变更细节"><a href="#四、升级前别漏掉的-4-个语言与破坏性变更细节" class="headerlink" title="四、升级前别漏掉的 4 个语言与破坏性变更细节"></a>四、升级前别漏掉的 4 个语言与破坏性变更细节</h2><p>除了 API 和 Content Mappers，7.1 还有 4 项容易在升级时踩坑或直接派上用场的改动：</p>
+<ol>
+<li><strong>Ambient Module 支持 Import Attributes</strong>：过去用 <code>declare module &quot;*.css&quot;</code> 声明通配模块时，无法区分打包器默认的 CSS Modules 和浏览器原生 <code>CSSStyleSheet</code> 导入，甚至漏写 <code>with { type: &quot;text&quot; }</code> 也不会报错。7.1 允许直接按导入属性声明：<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">declare</span> <span class="variable language_">module</span> <span class="string">&quot;*&quot;</span> <span class="keyword">with</span> &#123; <span class="attr">type</span>: <span class="string">&quot;css&quot;</span> &#125; &#123;</span><br><span class="line">  <span class="keyword">const</span> <span class="attr">content</span>: <span class="title class_">CSSStyleSheet</span>;</span><br><span class="line">  <span class="keyword">export</span> <span class="keyword">default</span> content;</span><br><span class="line">&#125;</span><br><span class="line"><span class="keyword">declare</span> <span class="variable language_">module</span> <span class="string">&quot;*&quot;</span> <span class="keyword">with</span> &#123; <span class="attr">type</span>: <span class="string">&quot;text&quot;</span> &#125; &#123;</span><br><span class="line">  <span class="keyword">const</span> <span class="attr">content</span>: <span class="built_in">string</span>;</span><br><span class="line">  <span class="keyword">export</span> <span class="keyword">default</span> content;</span><br><span class="line">&#125;</span><br><span class="line"><span class="keyword">declare</span> <span class="variable language_">module</span> <span class="string">&quot;*&quot;</span> <span class="keyword">with</span> &#123; <span class="attr">type</span>: <span class="string">&quot;bytes&quot;</span> &#125; &#123;</span><br><span class="line">  <span class="keyword">const</span> <span class="attr">content</span>: <span class="title class_">Uint8Array</span>;</span><br><span class="line">  <span class="keyword">export</span> <span class="keyword">default</span> content;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+同时要注意官方说明：这类带 <code>with</code> 的通配声明不会校验磁盘上是否存在对应文件。</li>
+<li><strong>分布式条件类型参数检查更严格（可能引入新报错）</strong>：过去在类似 <code>type Issue&lt;A extends number, B extends A&gt; = A extends B ? never : Show&lt;A, B&gt;</code> 的写法里，<code>A</code> 在条件类型分支中被拆开（distributed）后，编译器仍错误地认为 <code>B</code> 满足分布后的 <code>A</code> 约束。7.1 修正了这个问题，会在该分支直接报错——<strong>存量类型体操较重的公共库升级后，优先排查这类泛型约束</strong>。</li>
+<li><strong><code>lib.d.ts</code> DOM 类型更新 + <code>--target es2026</code> &#x2F; <code>--lib es2026</code> 稳定</strong>：DOM 类型定义有更新，升级后如出现少量浏览器 API 类型不兼容，先核对是否由 <code>lib.d.ts</code> 变更引起；此外新增了 <code>--disableDynamicImportExtensionRewriting</code>、Source Phase Imports（<code>import source</code> &#x2F; <code>import.source()</code>）以及 <code>Promise.allKeyed</code> &#x2F; <code>Iterator.zip</code> 等新库方法支持。</li>
+</ol>
+<hr>
+<h2 id="五、三类前端仓库的实操升级分流"><a href="#五、三类前端仓库的实操升级分流" class="headerlink" title="五、三类前端仓库的实操升级分流"></a>五、三类前端仓库的实操升级分流</h2><p>回到工程落地本身，建议直接按仓库的工具链耦合度分三档推进，不要一刀切：</p>
+<h3 id="1-纯-React-Node-TypeScript-业务仓-→-可直接试点升级-7-1"><a href="#1-纯-React-Node-TypeScript-业务仓-→-可直接试点升级-7-1" class="headerlink" title="1. 纯 React &#x2F; Node &#x2F; TypeScript 业务仓 → 可直接试点升级 7.1"></a>1. 纯 React &#x2F; Node &#x2F; TypeScript 业务仓 → 可直接试点升级 7.1</h3><ul>
+<li><strong>前提</strong>：不依赖自定义 TS 编译器插件，且没有被未适配的 <code>typescript-eslint</code> 类型感知规则卡住。</li>
+<li><strong>动作</strong>：先在一条非阻塞 CI Job 里切到 <code>typescript@7.1.2</code> 跑 <code>tsc --noEmit</code>，消化掉 <code>lib.d.ts</code> 和分布式条件类型收紧带来的少量存量报错，验证通过后即可切换，第一时间吃满耗时和内存红利，并接入 AI Coding Agent 的本地&#x2F;CI 类型校验闭环。</li>
+</ul>
+<h3 id="2-重度-typescript-eslint-类型感知规则或自研-AST-工具仓-→-分流过渡，等插件适配"><a href="#2-重度-typescript-eslint-类型感知规则或自研-AST-工具仓-→-分流过渡，等插件适配" class="headerlink" title="2. 重度 typescript-eslint 类型感知规则或自研 AST 工具仓 → 分流过渡，等插件适配"></a>2. 重度 <code>typescript-eslint</code> 类型感知规则或自研 AST 工具仓 → 分流过渡，等插件适配</h3><ul>
+<li><strong>前提</strong>：强依赖编译器语义 API 做 Lint、Codemod 或代码生成。</li>
+<li><strong>动作</strong>：不要强行在主分支一刀切升级。先盘点仓库里所有直接引用 <code>typescript</code> 编程 API 的依赖和内部脚本；自研脚本可以按新入口（<code>typescript/sync</code> 或 <code>typescript/async</code> + <code>using</code> 显式释放）排期迁移；第三方 Lint 插件则先等其发布正式支持 7.1 API 的版本。过渡期内如果 Monorepo CI 类型检查确实太慢，可评估只在独立检查链路验证 7.1，等 Lint 链对齐后再统一版本。</li>
+</ul>
+<h3 id="3-Vue-Svelte-Astro-CSS-Modules-混合仓-→-先做-PoC，先定权限基线"><a href="#3-Vue-Svelte-Astro-CSS-Modules-混合仓-→-先做-PoC，先定权限基线" class="headerlink" title="3. Vue &#x2F; Svelte &#x2F; Astro &#x2F; CSS Modules 混合仓 → 先做 PoC，先定权限基线"></a>3. Vue &#x2F; Svelte &#x2F; Astro &#x2F; CSS Modules 混合仓 → 先做 PoC，先定权限基线</h3><ul>
+<li><strong>前提</strong>：希望用 Content Mappers 统一编辑器与 <code>tsc</code> CLI 检查。</li>
+<li><strong>动作</strong>：<ol>
+<li><strong>先选非核心仓做 PoC</strong>：确认对应框架的 content mapper 是否已从 pre-release 趋于稳定，验证报错位置映射（spans）和增量检查速度是否满足预期；</li>
+<li><strong>先写清 <code>--runExternalCode</code> 权限基线</strong>：锁定映射器包的精确版本和来源，在 <code>package.json</code> &#x2F; CI 脚本里显式声明允许的仓库白名单，在 VS Code 团队配置里明确 <code>js/ts.contentMappers.enabled</code> 策略；</li>
+<li><strong>把好 AI Agent 沙箱关</strong>：在 Agent 自动验收脚本中，仅对已审计、锁版本的白名单仓库启用 <code>tsc --runExternalCode --noEmit</code>，对未审计仓库或外部 PR 保持关闭。</li>
+</ol>
+</li>
+</ul>
+<hr>
+<h2 id="参考来源"><a href="#参考来源" class="headerlink" title="参考来源"></a>参考来源</h2><ol>
+<li>Microsoft TypeScript 官方博客：<a target="_blank" rel="noopener" href="https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/">Announcing TypeScript 7.1</a>（2026 年 12 月 17 日）</li>
+<li>Visual Studio Magazine：<a target="_blank" rel="noopener" href="https://visualstudiomagazine.com/articles/2026/12/23/typescript-7-1-ships-with-the-api-that-7-0-left-out.aspx">TypeScript 7.1 Ships With the API That 7.0 Left Out</a>（2026 年 12 月 23 日）</li>
+</ol>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/%E5%A4%A7%E5%89%8D%E7%AB%AF/" rel="tag"># 大前端</a>
+              <a href="/tags/TypeScript/" rel="tag"># TypeScript</a>
+              <a href="/tags/%E5%89%8D%E7%AB%AF%E5%B7%A5%E7%A8%8B%E5%8C%96/" rel="tag"># 前端工程化</a>
+              <a href="/tags/%E5%B7%A5%E5%85%B7%E9%93%BE/" rel="tag"># 工具链</a>
+              <a href="/tags/Content-Mappers/" rel="tag"># Content Mappers</a>
+              <a href="/tags/AI-Coding/" rel="tag"># AI Coding</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/18/Next.js%2017%20%E5%B0%86%E7%A7%BB%E9%99%A4%20webpack%EF%BC%9ATurbopack%20%E8%BF%81%E7%A7%BB%E7%9A%84%E7%9C%9F%E6%AD%A3%E5%8D%A1%E7%82%B9%E4%B8%8D%E6%98%AF%20Loader%EF%BC%8C%E8%80%8C%E6%98%AF%E8%87%AA%E5%AE%9A%E4%B9%89%E6%8F%92%E4%BB%B6%E4%B8%8E%E6%9E%84%E5%BB%BA%E9%93%BE%E8%B7%AF/" rel="prev" title="Next.js 17 将移除 webpack：Turbopack 迁移的真正卡点不是 Loader，而是自定义插件与构建链路">
+                  <i class="fa fa-angle-left"></i> Next.js 17 将移除 webpack：Turbopack 迁移的真正卡点不是 Loader，而是自定义插件与构建链路
+                </a>
+            </div>
+            <div class="post-nav-item">
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments gitalk-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">八块腹肌的孙先生</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/pisces/" rel="noopener" target="_blank">NexT.Pisces</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+  <a role="button" class="book-mark-link book-mark-link-fixed"></a>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.css" integrity="sha256-AJnUHL7dBv6PGaeyPQJcgQPDjt/Hn/PvYZde1iqfp8U=" crossorigin="anonymous">
+
+<script class="next-config" data-name="gitalk" type="application/json">{"enable":true,"github_id":"SSLoong","repo":"blog-comments","client_id":"Ov23liv7PxlsFOW0hJb5","client_secret":"a01e6c6817e6a0c9b0025a23dff6b69f940e1d29","admin_user":"SSLoong","distraction_free_mode":true,"proxy":"https://cors-anywhere.azm.workers.dev/https://github.com/login/oauth/access_token","language":"zh-CN","body":null,"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.min.js","integrity":"sha256-MVK9MGD/XJaGyIghSVrONSnoXoGh3IFxLw0zfvzpxR4="},"path_md5":"29c9c7cec7c26285de13cf00a5eba1af"}</script>
+<script src="/js/third-party/comments/gitalk.js" defer></script>
+
+<script src="/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05"></script><script>L2Dwidget.init({"pluginRootPath":"live2dw/","pluginJsPath":"lib/","pluginModelPath":"assets/","tagMode":false,"model":{"jsonPath":"/live2dw/assets/wanko.model.json"},"display":{"position":"right","width":150,"height":300},"mobile":{"show":false},"log":false});</script></body>
+</html>
