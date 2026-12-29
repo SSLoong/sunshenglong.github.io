@@ -3,7 +3,6 @@ title: TypeScript 7.1 补齐编程 API 与 Content Mappers：卡住大前端升�
 date: 2026-12-25 10:00:00
 categories:
   - 大前端
-cover: /images/ts71-api-content-mappers-hero.jpg
 tags:
   - TypeScript
   - 前端工程化
